@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methodology and Data Documentation | American Economic Geography</title><meta name="description" content="Data sources, definitions, derived variables, methods and reproducibility.">
+<link rel="stylesheet" href="assets/style.css"></head>
+<body data-base="" data-page="methodology">
+<div id="site-header"></div>
+<main id="main">
+
+<div class="kicker">Technical documentation</div>
+<h1>Methodology and Data Documentation</h1>
+<h2>Technology stack</h2>
+<ul class="tight">
+<li><b>Python 3 (pandas, NumPy, requests)</b> retrieves, cleans, merges and summarises the data (<code>pipeline/build_data.py</code>).</li>
+<li><b>pytest</b> unit-tests the parsing and derivation functions on small synthetic fixtures (<code>tests/</code>). Fixtures never enter the website or published data.</li>
+<li><b>Static site</b> (HTML, CSS, JavaScript) with <b>D3 v7</b> and <b>TopoJSON</b> for interactive maps and charts; no server needed.</li>
+<li><b>GitHub Actions</b> runs the tests and the pipeline, commits updated data, and deploys to GitHub Pages.</li>
+</ul>
+<h2>Datasets used in this build</h2>
+<div class="scroll"><table><thead><tr><th>Dataset</th><th>Coverage</th><th>Used for</th></tr></thead><tbody>
+<tr><td>Census Bureau Population Estimates Program, county totals and components of change (Vintage 2025 file CO-EST2025-alldata; falls back to Vintage 2024 if unavailable)</td><td>County-level, 50 states and DC, April 1, 2020 estimates base to July 1 of the last year</td><td>Population level and change; estimated domestic and international migration; natural change</td></tr>
+<tr><td>American Community Survey 5-year estimates via the Census Data API: B01003 (population), B19013 (median household income), B25077 (median home value), B25064 (median gross rent), B25071 (median gross rent as % of income), B25001 (housing units)</td><td>All counties; latest available 5-year release and the non-overlapping release five years earlier</td><td>Income, housing cost, affordability, housing-unit growth</td></tr>
+<tr><td>BLS Quarterly Census of Employment and Wages, annual averages, all industries (industry code 10), total covered ownership (code 0), county level (aggregation level 70), via the QCEW open-data API</td><td>All counties; latest available year and 2019</td><td>Establishments, employment, total wages</td></tr>
+</tbody></table></div>
+<h3>Planned but not yet included</h3>
+<p>Census Business Dynamics Statistics (establishment births and deaths), FHFA house price indexes, BEA regional income and GDP, County Business Patterns, QCEW by industry, and IRS Statistics of Income county migration data. None of these has been retrieved or analysed in this build, and no results on this site depend on them.</p>
+<h2>Data status of the latest run</h2>
+<div id="data-status"></div>
+<h2>Derived variables</h2>
+<div class="scroll"><table><thead><tr><th>Variable</th><th>Definition</th></tr></thead><tbody>
+<tr><td>pop_change_pct</td><td>(latest July 1 estimate / April 2020 estimates base &minus; 1) &times; 100</td></tr>
+<tr><td>dom_mig_rate, intl_mig_rate, natural_rate</td><td>Sum of annual estimated components since 2020 divided by the 2020 base, &times; 100</td></tr>
+<tr><td>emp_change_pct, estab_change_pct</td><td>Percent change in QCEW annual-average employment / establishments, 2019 to latest year</td></tr>
+<tr><td>price_to_income</td><td>Median home value / median household income (ACS latest)</td></tr>
+<tr><td>income_change_pct, home_value_change_pct</td><td>Nominal percent change between the two ACS 5-year releases</td></tr>
+<tr><td>hu_vs_pop_gap</td><td>Percent growth in ACS housing units minus percent growth in ACS population (percentage points)</td></tr>
+<tr><td>wage_per_worker</td><td>QCEW total annual wages / annual-average employment (nominal)</td></tr>
+<tr><td>typology</td><td>Growing = population change and employment change both above the median of counties with complete data; lower cost = price-to-income at or below that median</td></tr>
+</tbody></table></div>
+<h2>Methods</h2>
+<ul class="tight">
+<li><b>Joins.</b> All sources are merged on the 5-digit county FIPS code. Counties missing from a source simply have missing values for that source.</li>
+<li><b>Missing and suppressed values.</b> ACS negative sentinel codes and QCEW suppressed records are set to missing, never zero.</li>
+<li><b>Rankings.</b> Percent-change rankings require a 2020 base of at least 10,000 to avoid tiny-county noise; absolute rankings have no filter.</li>
+<li><b>Correlations.</b> Spearman rank correlations with pairwise complete observations. They describe association only.</li>
+<li><b>Maps.</b> Colour scales are clipped at the 5th and 95th percentiles. County geometry is from the us-atlas package, itself derived from Census Bureau cartographic boundaries; counties whose codes differ between geometry and data are shown in grey.</li>
+<li><b>Scenario.</b> Chapter 6 extends each region's observed compound annual growth rate to 2035. It is a mechanical illustration with no behavioural model and no uncertainty interval.</li>
+</ul>
+<h2>Reproducing the results</h2>
+<pre><code>pip install -r requirements.txt
+pytest tests
+python pipeline/build_data.py       # writes docs/data/*.json and data/processed/counties.csv
+python -m http.server --directory docs   # view the site at http://localhost:8000</code></pre>
+<p>An optional <code>CENSUS_API_KEY</code> environment variable raises Census API rate limits.</p>
+<h2>Integration of the author's existing research</h2>
+<p>Existing files (an R script, Census county population data, processed migration datasets and IRS migration link inventories) are not part of this build. The folder <code>data/user-provided/</code> is the designated integration point.</p>
+</main>
+<div id="site-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="assets/chapters.js"></script>
+<script src="assets/app.js"></script>
+</body></html>

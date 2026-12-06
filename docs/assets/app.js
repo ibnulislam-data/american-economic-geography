@@ -1,0 +1,195 @@
+/* Site shell, data loading, and D3 visualisations. Requires d3 v7 and topojson-client (loaded by each page that draws charts). */
+(function () {
+  "use strict";
+  const BASE = document.body.dataset.base || "", PAGE = document.body.dataset.page || "index";
+  const C = window.CHAPTERS, F = window.F, W = window.W, med = window.med;
+  const $ = (s, r = document) => r.querySelector(s);
+  const NOFILL = "#cfcfcf", TYP = { "Growing, lower cost": "#2a9d8f", "Growing, higher cost": "#e9c46a", "Lagging, lower cost": "#8ab6d6", "Lagging, higher cost": "#c0504d" };
+  const LABELS = ["Migration", "Business", "Jobs", "Housing", "Prosperity", "Future"];
+  function h(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) { if (k === "html") e.innerHTML = v; else if (k === "class") e.className = v; else e.setAttribute(k, v); }
+    for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(k));
+    return e;
+  }
+  const fmtv = (f, v) => v == null ? "\u2014" : (F[f] || F.plain)(v);
+  const fill = (s, S) => { const w = S ? W(S) : {}; return s.replace(/\{(pop|acs|qcew)\}/g, (_, k) => w[k] || "n/a"); };
+
+  /* ---------- shell ---------- */
+  function shell(ctx) {
+    const links = [["index.html", "Overview"], ...C.map((c, i) => ["chapters/" + c.slug + ".html", LABELS[i]]),
+      ["explorer.html", "Regions & Counties"], ["methodology.html", "Methodology"], ["sources.html", "Sources"], ["limitations.html", "Limitations"], ["conclusion.html", "Conclusion"]];
+    const nav = h("nav", { "aria-label": "Primary" }, links.map(([href, t]) => {
+      const a = h("a", { href: BASE + href }, t);
+      if (href.replace(/^chapters\//, "").replace(".html", "") === PAGE) a.setAttribute("aria-current", "page");
+      return a;
+    }));
+    const hd = $("#site-header"); if (hd) hd.replaceWith(h("header", { class: "site" }, h("div", { class: "in" }, h("a", { class: "brand", href: BASE + "index.html" }, "American Economic Geography"), nav)));
+    const ft = $("#site-footer"); if (ft) ft.replaceWith(h("footer", { class: "site" },
+      ctx ? `County data retrieved ${ctx.meta.retrieved_utc} (UTC) from U.S. Census Bureau and BLS public sources. ` : "Data have not been generated in this build. ",
+      "Descriptive research; correlations are not causal. ", h("a", { href: "https://github.com/ibnulislam-data/american-economic-geography" }, "Source code and pipeline")));
+    document.body.append(h("div", { class: "tip", id: "tip" }));
+  }
+  async function loadData() {
+    try {
+      const rs = await Promise.all(["counties", "summary", "meta"].map(n => fetch(BASE + "data/" + n + ".json")));
+      if (rs.some(r => !r.ok)) throw new Error("missing");
+      const [rows, S, meta] = await Promise.all(rs.map(r => r.json()));
+      return { rows, S, meta };
+    } catch (e) { return null; }
+  }
+  const noData = () => h("div", { class: "note" }, h("b", {}, "No data in this build. "), "The data files (docs/data/*.json) have not been generated yet. Run ",
+    h("code", {}, "python pipeline/build_data.py"), " or the GitHub Actions workflow, then reload. If you opened this page directly from disk, serve it with ", h("code", {}, "python -m http.server --directory docs"), " so the browser can fetch the data.");
+  const has = (rows, k) => rows.some(r => r[k] != null);
+
+  /* ---------- tooltip ---------- */
+  function tip(ev, html) { const t = $("#tip"); t.innerHTML = html; t.style.display = "block"; t.style.left = Math.min(ev.clientX + 12, window.innerWidth - 270) + "px"; t.style.top = (ev.clientY + 12) + "px"; }
+  const tipHide = () => { $("#tip").style.display = "none"; };
+
+  /* ---------- map ---------- */
+  let topoP; const loadTopo = () => topoP || (topoP = fetch("https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/counties-10m.json").then(r => { if (!r.ok) throw new Error("geometry"); return r.json(); }));
+  function scaleFor(spec, vals) {
+    const s = vals.filter(v => v != null && isFinite(v)).sort((a, b) => a - b), q = p => d3.quantile(s, p);
+    if (spec.mode === "div") { const m = Math.max(Math.abs(q(.05)), Math.abs(q(.95))) || 1; return { color: d3.scaleDiverging(d3.interpolateRdBu).domain([-m, 0, m]).clamp(true), domain: [-m, m] }; }
+    return { color: d3.scaleSequential(d3.interpolateYlGnBu).domain([q(.05), q(.95)]).clamp(true), domain: [q(.05), q(.95)] };
+  }
+  function mapViz(rows, specs, S) {
+    const avail = specs.filter(s => has(rows, s.key));
+    if (!avail.length) return h("div", { class: "note" }, "The data needed for this map were not available in the latest pipeline run (see Methodology, data status).");
+    const host = h("div", {}), sel = h("select", { "aria-label": "Map variable" }, avail.map((s, i) => h("option", { value: i }, fill(s.label, S))));
+    const box = h("div", { class: "viz" }, h("h3", {}, "County map"), h("div", { class: "ctl" }, h("label", {}, "Show: "), sel), host,
+      h("p", { class: "src" }, "Grey = no matching data (including counties whose boundaries or codes changed between sources, e.g. Connecticut). Colour scales are clipped at the 5th and 95th percentiles. Hover for values."));
+    async function draw() {
+      const spec = avail[+sel.value]; host.textContent = "Loading map\u2026";
+      let topo; try { topo = await loadTopo(); } catch (e) { host.textContent = "County geometry could not be loaded (requires access to cdn.jsdelivr.net)."; return; }
+      const feats = topojson.feature(topo, topo.objects.counties).features, by = new Map(rows.map(r => [r.fips, r]));
+      const sc = spec.mode === "cat" ? null : scaleFor(spec, rows.map(r => r[spec.key]));
+      const col = r => { const v = r && r[spec.key]; return v == null ? NOFILL : spec.mode === "cat" ? (TYP[v] || NOFILL) : sc.color(v); };
+      const path = d3.geoPath(d3.geoAlbersUsa().scale(1280).translate([480, 300]));
+      const svg = d3.create("svg").attr("viewBox", "0 0 960 650").attr("role", "img").attr("aria-label", fill(spec.label, S));
+      svg.append("g").selectAll("path").data(feats).join("path").attr("d", path).attr("fill", d => col(by.get(d.id)))
+        .on("mousemove", (ev, d) => { const r = by.get(d.id); tip(ev, r ? `<b>${r.county}, ${r.state}</b><br>${fmtv(spec.fmt, r[spec.key])}` : "No data"); }).on("mouseleave", tipHide);
+      svg.append("path").attr("d", path(topojson.mesh(topo, topo.objects.states, (a, b) => a !== b))).attr("fill", "none").attr("stroke", "#fff").attr("stroke-width", .7).attr("pointer-events", "none");
+      const lg = svg.append("g").attr("transform", "translate(250,615)").style("font", "12px sans-serif").style("fill", "currentColor");
+      if (spec.mode === "cat") Object.entries(TYP).forEach(([k, c], i) => { lg.append("rect").attr("x", (i % 2) * 230 - 40).attr("y", Math.floor(i / 2) * 16 - 12).attr("width", 11).attr("height", 11).attr("fill", c); lg.append("text").attr("x", (i % 2) * 230 - 24).attr("y", Math.floor(i / 2) * 16 - 2).text(k); });
+      else {
+        const id = "g" + Math.random().toString(36).slice(2), [lo, hi] = sc.domain, grad = svg.append("defs").append("linearGradient").attr("id", id);
+        for (let i = 0; i <= 10; i++) grad.append("stop").attr("offset", i * 10 + "%").attr("stop-color", sc.color(lo + (hi - lo) * i / 10));
+        lg.append("rect").attr("x", 0).attr("y", -12).attr("width", 360).attr("height", 10).attr("fill", `url(#${id})`);
+        lg.append("text").attr("x", 0).attr("y", 14).text(fmtv(spec.fmt, lo)); lg.append("text").attr("x", 360).attr("y", 14).attr("text-anchor", "end").text(fmtv(spec.fmt, hi));
+      }
+      host.replaceChildren(svg.node());
+    }
+    sel.addEventListener("change", draw); draw(); return box;
+  }
+
+  /* ---------- bars, scatter, tables ---------- */
+  function barList(title, list, fmt) {
+    const max = Math.max(...list.map(d => Math.abs(d.value))) || 1, g = h("div", { class: "bars" });
+    list.forEach(d => g.append(h("span", {}, d.name), h("span", {}, h("div", { class: "bar" + (d.value < 0 ? " neg" : ""), style: `width:${Math.abs(d.value) / max * 100}%` })), h("span", { class: "n" }, fmtv(fmt, d.value))));
+    return h("div", { class: "viz" }, h("h3", {}, title), g);
+  }
+  function spearman(a, b) {
+    const rk = v => { const ix = v.map((x, i) => [x, i]).sort((p, q) => p[0] - q[0]), r = new Array(v.length); let i = 0; while (i < ix.length) { let j = i; while (j + 1 < ix.length && ix[j + 1][0] === ix[i][0]) j++; const avg = (i + j) / 2 + 1; for (let k = i; k <= j; k++) r[ix[k][1]] = avg; i = j + 1; } return r; };
+    const x = rk(a), y = rk(b), mx = d3.mean(x), my = d3.mean(y); let sxy = 0, sxx = 0, syy = 0;
+    for (let i = 0; i < x.length; i++) { sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) ** 2; syy += (y[i] - my) ** 2; }
+    return sxy / Math.sqrt(sxx * syy);
+  }
+  function scatter(rows, sp, S) {
+    const d = rows.filter(r => r[sp.x] != null && r[sp.y] != null && isFinite(r[sp.x]) && isFinite(r[sp.y]));
+    if (d.length < 20) return h("div", { class: "note" }, "Not enough data for this scatter plot in the latest pipeline run.");
+    const q = (k, p) => d3.quantile(d.map(r => r[k]).sort((a, b) => a - b), p), xr = [q(sp.x, .01), q(sp.x, .99)], yr = [q(sp.y, .01), q(sp.y, .99)];
+    const shown = d.filter(r => r[sp.x] >= xr[0] && r[sp.x] <= xr[1] && r[sp.y] >= yr[0] && r[sp.y] <= yr[1]);
+    const m = { t: 10, r: 10, b: 48, l: 60 }, w = 960, ht = 520, x = d3.scaleLinear(xr, [m.l, w - m.r]).nice(), y = d3.scaleLinear(yr, [ht - m.b, m.t]).nice();
+    const svg = d3.create("svg").attr("viewBox", `0 0 ${w} ${ht}`).attr("role", "img").style("color", "var(--muted)").style("font", "12px sans-serif");
+    svg.append("g").attr("transform", `translate(0,${ht - m.b})`).call(d3.axisBottom(x).ticks(8)); svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(8));
+    svg.append("text").attr("x", w / 2).attr("y", ht - 10).attr("text-anchor", "middle").attr("fill", "currentColor").text(fill(sp.xl, S));
+    svg.append("text").attr("transform", `translate(14,${ht / 2}) rotate(-90)`).attr("text-anchor", "middle").attr("fill", "currentColor").text(fill(sp.yl, S));
+    svg.append("g").selectAll("circle").data(shown).join("circle").attr("cx", r => x(r[sp.x])).attr("cy", r => y(r[sp.y])).attr("r", 2.4).attr("fill", "var(--accent)").attr("fill-opacity", .35)
+      .on("mousemove", (ev, r) => tip(ev, `<b>${r.county}, ${r.state}</b><br>${sp.xl.split("(")[0].trim()}: ${r[sp.x].toFixed(2)}<br>${sp.yl.split("(")[0].trim()}: ${r[sp.y].toFixed(2)}`)).on("mouseleave", tipHide);
+    const rho = spearman(d.map(r => r[sp.x]), d.map(r => r[sp.y]));
+    return h("div", { class: "viz" }, h("h3", {}, fill(sp.yl, S) + " vs. " + fill(sp.xl, S)), svg.node(),
+      h("p", { class: "src" }, `n = ${F.int(d.length)} counties; Spearman \u03c1 = ${F.num(rho)} (descriptive association, not causation). Axes show the 1st\u201399th percentile range; ${F.int(d.length - shown.length)} outlying counties are not plotted but are included in \u03c1.`));
+  }
+  function table(head, body, cls) {
+    return h("div", { class: "scroll" }, h("table", { class: cls || "" }, h("thead", {}, h("tr", {}, head.map((t, i) => h("th", { class: i ? "n" : "" }, t)))), h("tbody", {}, body.map(r => h("tr", {}, r.map((c, i) => h("td", { class: i ? "n" : "" }, c)))))));
+  }
+  function corrMatrix(S) {
+    const c = S.correlations, nm = { pop_change_pct: "Pop. change", dom_mig_rate: "Dom. migration", emp_change_pct: "Employment chg.", estab_change_pct: "Estab. chg.", income_change_pct: "Income chg.", home_value_change_pct: "Home value chg.", price_to_income: "Price/income", med_income: "Median income" };
+    const t = table(["", ...c.keys.map(k => nm[k] || k)], c.matrix.map((row, i) => [nm[c.keys[i]] || c.keys[i], ...row.map(v => v == null ? "\u2014" : h("span", { style: `display:block;background:${d3.interpolateRdBu((v + 1) / 2)};color:#111;padding:.1rem .3rem`, }, v.toFixed(2)))]), "heat");
+    return h("div", { class: "viz" }, h("h3", {}, "Rank correlation matrix"), t, h("p", { class: "src" }, c.method + ". Descriptive only; correlation does not establish causation."));
+  }
+
+  /* ---------- pages ---------- */
+  function chapterPage(ctx) {
+    const i = C.findIndex(x => x.slug === PAGE), c = C[i], m = $("#main"), S = ctx && ctx.S;
+    m.append(h("div", { class: "kicker" }, `Chapter ${c.num} of ${C.length}`), h("h1", {}, c.title), h("p", { class: "lede" }, c.question), ...c.intro.map(p => h("p", {}, p)));
+    m.append(h("h2", {}, "Key measures"), h("ul", { class: "tight" }, c.measures.map(([t, d]) => h("li", {}, h("b", {}, t + ": "), d))));
+    if (!ctx) m.append(noData());
+    else if (!has(ctx.rows, c.needs[0])) m.append(h("div", { class: "note" }, "The source for this chapter did not load in the latest pipeline run. See the data status table on the Methodology page. No results are shown rather than substituting other data."));
+    else {
+      const f = c.findings(ctx); m.append(h("h2", {}, "Findings from the data"), h("ul", { class: "tight" }, f.map(t => h("li", { html: t }))),
+        h("p", { class: "src" }, "Sentences above are generated from the processed data at page load. Interpretation is limited to description."));
+      if (c.maps.length) m.append(h("h2", {}, "Map"), mapViz(ctx.rows, c.maps, S));
+      if (c.rankings.length) { m.append(h("h2", {}, "Rankings")); c.rankings.forEach(([k, t, f2]) => { if (S.rankings[k]) m.append(barList(t, S.rankings[k], f2)); }); }
+      c.scatters.forEach(sp => { if (!m.querySelector("h2.sc")) m.append(h("h2", { class: "sc" }, "Relationships")); m.append(scatter(ctx.rows, sp, S)); });
+      if (c.special === "typology" && S.typology) {
+        m.append(h("h2", {}, "Typology summary"), table(["Group", "Counties", "Share of population"], S.typology.groups.map(g => [h("span", {}, h("span", { style: `display:inline-block;width:.8em;height:.8em;background:${TYP[g.group]};margin-right:.4em` }), g.group), F.int(g.n), F.share(g.pop_share)])), corrMatrix(S));
+      }
+      if (c.special === "scenario") {
+        const tot = S.scenario.rows.reduce((a, r) => a + r.pop_2035, 0), tn = S.regions.reduce((a, r) => a + r.pop_latest, 0), w = S.windows.pop_years[1];
+        m.append(h("h2", {}, "Mechanical extrapolation (not a forecast)"), table(["Region", `Population ${w}`, "Extrapolated 2035", `Share ${w}`, "Share 2035"], S.scenario.rows.map(r => { const cur = S.regions.find(x => x.region === r.region); return [r.region, F.int(cur.pop_latest), F.int(r.pop_2035), F.share(cur.pop_latest / tn), F.share(r.pop_2035 / tot)]; })),
+          h("div", { class: "note" }, S.scenario.note), h("h2", {}, "What would change the picture"),
+          h("ul", { class: "tight" }, ["Housing supply: where permitting and construction respond to demand, growth can continue without pushing price-to-income ratios as high; where supply is constrained, growth and affordability may trade off. (Hypothesis consistent with the housing literature; not tested here.)", "Remote and hybrid work, which can separate where people live from where firms are located.", "Population aging and lower birth rates, which reduce natural increase and raise the importance of migration.", "Immigration policy and international migration flows.", "Local fiscal capacity and infrastructure."].map(t => h("li", {}, t))));
+      }
+    }
+    m.append(h("h2", {}, "Caveats"), h("ul", { class: "tight" }, c.caveats.map(t => h("li", {}, t))));
+    const p = C[i - 1], n = C[i + 1];
+    m.append(h("div", { class: "pager" }, p ? h("a", { href: p.slug + ".html" }, "\u2190 " + p.title) : h("a", { href: "../index.html" }, "\u2190 Overview"), n ? h("a", { href: n.slug + ".html" }, n.title + " \u2192") : h("a", { href: "../conclusion.html" }, "Conclusion \u2192")));
+  }
+  function homePage(ctx) {
+    const st = $("#stats"), cards = $("#chapter-cards"), status = $("#status");
+    cards.append(...C.map(c => h("a", { class: "card", href: "chapters/" + c.slug + ".html" }, h("small", {}, "Chapter " + c.num), h("h3", {}, c.title), h("p", {}, c.short))));
+    if (!ctx) { status.append(noData()); return; }
+    const n = ctx.S.national, w = ctx.S.windows, s = (b, t) => h("div", { class: "stat" }, h("b", {}, b), h("span", {}, t));
+    st.append(s(F.int(ctx.S.n_counties), "counties and county equivalents in the dataset"), s(F.pct((n.pop_latest / n.pop_base - 1) * 100, 2), `population change, April 2020 \u2192 July ${w.pop_years[1]} (Census PEP)`),
+      s(F.int(n.counties_gaining), "counties gained population"), ...(n.emp_base ? [s(F.pct((n.emp_latest / n.emp_base - 1) * 100), `covered employment change, ${w.qcew[0]}\u2013${w.qcew[1]} (BLS QCEW)`)] : []));
+    const failed = Object.values(ctx.meta.sources).filter(x => x.status === "failed");
+    status.append(h("div", { class: "note" + (failed.length ? "" : " ok") }, failed.length ? `${failed.length} data source(s) failed in the latest run; affected sections are omitted rather than filled in. See Methodology \u2192 data status.` : "All configured data sources loaded in the latest pipeline run."));
+  }
+  function explorerPage(ctx) {
+    const m = $("#main"); if (!ctx) { m.append(noData()); return; }
+    const S = ctx.S, rr = window.regionRows(S);
+    $("#regions").append(table(["Region", "Population (latest)", "Total change", "Domestic migration", "International migration", "Natural change", "Covered employment change", "Median price/income"],
+      rr.map(r => { const s0 = S.regions.find(x => x.region === r.region); return [r.region, F.int(r.pop_latest), F.pct(r.g, 2), F.pct(r.dm, 2), F.pct(r.im, 2), F.pct(r.nc, 2), s0.emp_base ? F.pct((s0.emp_latest / s0.emp_base - 1) * 100) : "\u2014", s0.median_price_to_income != null ? F.ratio(s0.median_price_to_income) : "\u2014"]; })));
+    const cases = $("#cases");
+    [["pop_gain_abs", "Largest absolute gains", "int"], ["pop_loss_abs", "Largest absolute losses", "int"], ["pop_gain_pct", "Fastest growth (10k+ base)", "pct"], ["pop_loss_pct", "Fastest decline (10k+ base)", "pct"]].forEach(([k, t, f]) => cases.append(h("div", { class: "card" }, h("h3", {}, t), h("ol", { class: "tight" }, S.rankings[k].slice(0, 5).map(d => h("li", {}, `${d.name}: ${fmtv(f, d.value)}`))))));
+    const cols = [["pop_latest", "Population", "int"], ["pop_change_pct", "Pop. change", "pct"], ["dom_mig_rate", "Net domestic migration", "pct"], ["emp_change_pct", "Employment change", "pct"], ["price_to_income", "Price/income", "ratio"]];
+    const q = h("input", { type: "search", placeholder: "Search county or state\u2026", "aria-label": "Search counties" }), so = h("select", { "aria-label": "Sort by" }, cols.map(([k, t]) => h("option", { value: k }, "Sort: " + t))), out = h("div", {});
+    const render = () => { const t = q.value.toLowerCase(), k = so.value; const d = ctx.rows.filter(r => (r.county + ", " + r.state).toLowerCase().includes(t)).sort((a, b) => (b[k] ?? -Infinity) - (a[k] ?? -Infinity)).slice(0, 30);
+      out.replaceChildren(table(["County", ...cols.map(c => c[1])], d.map(r => [r.county + ", " + r.state, ...cols.map(([k2, , f]) => fmtv(f, r[k2]))])), h("p", { class: "src" }, `Showing up to 30 of ${F.int(ctx.rows.length)} counties. \u2014 = not available.`)); };
+    q.addEventListener("input", render); so.addEventListener("change", render); $("#counties").append(h("div", { class: "ctl" }, q, so), out); render();
+  }
+  function methodPage(ctx) {
+    const t = $("#data-status"); if (!t) return;
+    if (!ctx) { t.append(noData()); return; }
+    const w = ctx.S.windows;
+    t.append(h("p", {}, `Last pipeline run: ${ctx.meta.retrieved_utc} (UTC). Windows used: population ${w.pop_years.join("\u2013")}; ACS ${w.acs ? (w.acs[0] - 4) + "\u2013" + w.acs[0] + " vs " + (w.acs[1] - 4) + "\u2013" + w.acs[1] : "not available"}; QCEW ${w.qcew ? w.qcew.join(" vs ") : "not available"}.`),
+      table(["Source", "Status", "URL / error"], Object.values(ctx.meta.sources).map(s => [s.label || "(not attempted)", s.status || "\u2014", h("span", {}, s.url ? h("a", { href: s.url }, s.url) : "", s.error ? h("div", { class: "src" }, s.error) : "")])));
+  }
+  function conclusionPage(ctx) {
+    const r = $("#recap"); if (!r) return; if (!ctx) { r.append(noData()); return; }
+    C.forEach(c => { if (!has(ctx.rows, c.needs[0]) || c.special === "scenario") return; r.append(h("h3", {}, `${c.num}. ${c.title}`), h("ul", { class: "tight" }, c.findings(ctx).map(t => h("li", { html: t })))); });
+  }
+
+  (async function () {
+    const ctx = await loadData(); shell(ctx);
+    try {
+      if (C.some(c => c.slug === PAGE)) chapterPage(ctx);
+      else if (PAGE === "index") homePage(ctx);
+      else if (PAGE === "explorer") explorerPage(ctx);
+      else if (PAGE === "methodology") methodPage(ctx);
+      else if (PAGE === "conclusion") conclusionPage(ctx);
+    } catch (e) { console.error(e); $("#main").append(h("div", { class: "note" }, "A display error occurred: " + e.message)); }
+  })();
+})();

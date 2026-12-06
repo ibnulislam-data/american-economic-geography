@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""Build county-level datasets for the American Economic Geography project.
+
+Retrieves public data (Census PEP, ACS 5-year, BLS QCEW), merges them on 5-digit
+county FIPS, derives indicators, and writes JSON for the website.
+Every source is optional except Census PEP; failures are recorded in meta.json,
+never filled with substitute values.
+"""
+import io
+import json
+import os
+import sys
+import datetime as dt
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import requests
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "docs" / "data"
+PROC = ROOT / "data" / "processed"
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; american-economic-geography research project; "
+                         "+https://github.com/ibnulislam-data/american-economic-geography)"}
+REGIONS = {1: "Northeast", 2: "Midwest", 3: "South", 4: "West"}
+POPEST_URLS = [
+    ("2025", "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-alldata.csv"),
+    ("2024", "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/counties/totals/co-est2024-alldata.csv"),
+]
+ACS_VARS = {"B01003_001E": "acs_pop", "B19013_001E": "med_income", "B25077_001E": "med_home_value",
+            "B25064_001E": "med_rent", "B25071_001E": "rent_burden", "B25001_001E": "housing_units"}
+
+
+def get(url, **kw):
+    r = requests.get(url, headers=HEADERS, timeout=180, **kw)
+    r.raise_for_status()
+    return r
+
+
+# ---------- parsers (pure functions, unit-tested) ----------
+def parse_popest(df):
+    df = df[pd.to_numeric(df["SUMLEV"], errors="coerce") == 50].copy()
+    df["fips"] = df["STATE"].astype(str).str.zfill(2) + df["COUNTY"].astype(str).str.zfill(3)
+    years = sorted(int(c[11:]) for c in df.columns if c.startswith("POPESTIMATE") and c[11:].isdigit())
+    y1 = years[-1]
+    mig = [y for y in years if y > 2020]
+    s = lambda p: sum(pd.to_numeric(df[f"{p}{y}"], errors="coerce") for y in mig)
+    out = pd.DataFrame({
+        "fips": df["fips"], "state": df["STNAME"], "county": df["CTYNAME"],
+        "region": pd.to_numeric(df["REGION"], errors="coerce").map(REGIONS),
+        "pop_base": pd.to_numeric(df["ESTIMATESBASE2020"], errors="coerce"),
+        "pop_latest": pd.to_numeric(df[f"POPESTIMATE{y1}"], errors="coerce"),
+        "dom_mig": s("DOMESTICMIG"), "intl_mig": s("INTERNATIONALMIG"), "natural": s("NATURALCHG"),
+    })
+    out.attrs["last_year"] = y1
+    return out
+
+
+def parse_acs(rows):
+    df = pd.DataFrame(rows[1:], columns=rows[0])
+    df["fips"] = df["state"] + df["county"]
+    for v, n in ACS_VARS.items():
+        df[n] = pd.to_numeric(df[v], errors="coerce")
+        df.loc[df[n] < 0, n] = np.nan  # Census uses large negative sentinels for N/A
+    return df[["fips", *ACS_VARS.values()]]
+
+
+def parse_qcew(df):
+    df = df[(df["own_code"] == 0) & (df["agglvl_code"] == 70)].copy()
+    est = [c for c in df.columns if c.startswith("annual_avg_estabs")][0]
+    out = pd.DataFrame({"fips": df["area_fips"].astype(str).str.zfill(5), "estabs": df[est].astype(float),
+                        "employment": df["annual_avg_emplvl"].astype(float),
+                        "wages": df["total_annual_wages"].astype(float)})
+    if "disclosure_code" in df.columns:  # 'N' = suppressed; values are not real zeros
+        out.loc[df["disclosure_code"].astype(str).str.strip().eq("N").values, ["estabs", "employment", "wages"]] = np.nan
+    return out.drop_duplicates("fips")
+
+
+def pct(new, old):
+    return (new / old.where(old > 0) - 1) * 100
+
+
+def derive(pop, acs_new, acs_old, q_new, q_old):
+    df = pop.copy()
+    df["pop_change_abs"] = df.pop_latest - df.pop_base
+    df["pop_change_pct"] = pct(df.pop_latest, df.pop_base)
+    for k in ("dom_mig", "intl_mig", "natural"):
+        df[f"{k}_rate"] = df[k] / df.pop_base.where(df.pop_base > 0) * 100
+    if acs_new is not None:
+        df = df.merge(acs_new, on="fips", how="left")
+        df["price_to_income"] = df.med_home_value / df.med_income
+    if acs_new is not None and acs_old is not None:
+        o = acs_old.add_suffix("_base").rename(columns={"fips_base": "fips"})
+        df = df.merge(o, on="fips", how="left")
+        df["income_change_pct"] = pct(df.med_income, df.med_income_base)
+        df["home_value_change_pct"] = pct(df.med_home_value, df.med_home_value_base)
+        df["acs_pop_change_pct"] = pct(df.acs_pop, df.acs_pop_base)
+        df["housing_units_change_pct"] = pct(df.housing_units, df.housing_units_base)
+        df["hu_vs_pop_gap"] = df.housing_units_change_pct - df.acs_pop_change_pct
+    if q_new is not None:
+        df = df.merge(q_new, on="fips", how="left")
+        df["wage_per_worker"] = df.wages / df.employment.where(df.employment > 0)
+    if q_new is not None and q_old is not None:
+        o = q_old.add_suffix("_base").rename(columns={"fips_base": "fips"})
+        df = df.merge(o, on="fips", how="left")
+        df["emp_change_abs"] = df.employment - df.employment_base
+        df["emp_change_pct"] = pct(df.employment, df.employment_base)
+        df["estab_change_abs"] = df.estabs - df.estabs_base
+        df["estab_change_pct"] = pct(df.estabs, df.estabs_base)
+    return df
+
+
+def typology(df):
+    """Descriptive 2x2: growth (population AND employment growth above the median) x price-to-income."""
+    need = ["pop_change_pct", "emp_change_pct", "price_to_income"]
+    if not all(c in df for c in need):
+        return df, None
+    ok = df[need].notna().all(axis=1)
+    med = {c: float(df.loc[ok, c].median()) for c in need}
+    grow = (df.pop_change_pct > med["pop_change_pct"]) & (df.emp_change_pct > med["emp_change_pct"])
+    cheap = df.price_to_income <= med["price_to_income"]
+    lab = np.select([grow & cheap, grow & ~cheap, ~grow & cheap], ["Growing, lower cost", "Growing, higher cost",
+                    "Lagging, lower cost"], default="Lagging, higher cost")
+    df["typology"] = np.where(ok, lab, None)
+    return df, med
+
+
+def rank(df, col, n=10, asc=False, min_pop=0):
+    d = df[df.pop_base >= min_pop].dropna(subset=[col]).sort_values(col, ascending=asc).head(n)
+    return [{"fips": r.fips, "name": f"{r.county}, {r.state}", "value": round(float(r[col]), 2)} for _, r in d.iterrows()]
+
+
+def summarize(df, meta):
+    S = {"n_counties": int(len(df)), "windows": meta["windows"]}
+    S["national"] = {"pop_base": float(df.pop_base.sum()), "pop_latest": float(df.pop_latest.sum()),
+                     "dom_mig_counties_positive": int((df.dom_mig > 0).sum()),
+                     "intl_mig_total": float(df.intl_mig.sum()), "natural_total": float(df.natural.sum())}
+    gain = df.loc[df.pop_change_abs > 0, "pop_change_abs"].sort_values(ascending=False)
+    S["national"]["counties_gaining"] = int(len(gain))
+    S["national"]["top50_share_of_gross_gain"] = float(gain.head(50).sum() / gain.sum()) if len(gain) else None
+    both = df.dropna(subset=["employment", "employment_base"]) if "employment_base" in df else None
+    if both is not None and len(both):
+        S["national"].update(emp_base=float(both.employment_base.sum()), emp_latest=float(both.employment.sum()),
+                             estabs_base=float(both.estabs_base.sum()), estabs_latest=float(both.estabs.sum()), n_emp=int(len(both)))
+    rows = []
+    for name, g in df.groupby("region"):
+        r = {"region": name, "n": int(len(g)), "pop_base": float(g.pop_base.sum()), "pop_latest": float(g.pop_latest.sum()),
+             "dom_mig": float(g.dom_mig.sum()), "intl_mig": float(g.intl_mig.sum()), "natural": float(g.natural.sum())}
+        if "employment_base" in g:
+            gg = g.dropna(subset=["employment", "employment_base"])
+            r.update(emp_base=float(gg.employment_base.sum()), emp_latest=float(gg.employment.sum()))
+        if "med_income" in g:
+            r["median_of_county_median_income"] = float(g.med_income.median())
+            r["median_price_to_income"] = float(g.price_to_income.median())
+        rows.append(r)
+    S["regions"] = rows
+    yrs = meta["windows"]["pop_years"]
+    S["scenario"] = {"note": "Mechanical extrapolation of each region's compound annual growth over the observed window. "
+                     "NOT a forecast: it ignores changes in births, deaths, migration and the economy.",
+                     "horizon_year": 2035, "rows": [
+        {"region": r["region"], "pop_2035": r["pop_latest"] * (r["pop_latest"] / r["pop_base"]) ** (((2035 - yrs[1]) / (yrs[1] - yrs[0] + 0.25)))}
+        for r in rows if r["pop_base"] > 0]}
+    S["rankings"] = {
+        "pop_gain_abs": rank(df, "pop_change_abs"), "pop_loss_abs": rank(df, "pop_change_abs", asc=True),
+        "pop_gain_pct": rank(df, "pop_change_pct", min_pop=10000), "pop_loss_pct": rank(df, "pop_change_pct", asc=True, min_pop=10000)}
+    for c in ("emp_change_abs", "estab_change_abs"):
+        if c in df:
+            S["rankings"][c + "_top"] = rank(df, c)
+            S["rankings"][c + "_bottom"] = rank(df, c, asc=True)
+    keys = [k for k in ["pop_change_pct", "dom_mig_rate", "emp_change_pct", "estab_change_pct", "income_change_pct",
+                        "home_value_change_pct", "price_to_income", "med_income"] if k in df]
+    c = df[keys].corr(method="spearman")
+    S["correlations"] = {"method": "Spearman rank, pairwise complete observations", "keys": keys,
+                         "matrix": [[None if pd.isna(v) else round(float(v), 3) for v in row] for row in c.values]}
+    if "typology" in df:
+        t = df.dropna(subset=["typology"]).groupby("typology").agg(n=("fips", "size"), pop=("pop_latest", "sum"))
+        S["typology"] = {"thresholds": meta["typology_thresholds"],
+                         "groups": [{"group": k, "n": int(v.n), "pop_share": float(v["pop"] / t["pop"].sum())} for k, v in t.iterrows()]}
+    return S
+
+
+def clean(df):
+    d = df.round(3).astype(object).where(df.notna(), None)
+    return json.loads(json.dumps(d.to_dict("records"), allow_nan=False, default=lambda o: o.item() if hasattr(o, "item") else str(o)))
+
+
+# ---------- retrieval ----------
+def attempt(sources, key, label, fn, url):
+    try:
+        res = fn()
+        sources[key].update(status="ok", url=url, label=label)
+        return res
+    except Exception as e:  # recorded, never papered over
+        sources[key].update(status="failed", url=url, label=label, error=str(e)[:300])
+        return None
+
+
+def main():
+    now = dt.datetime.now(dt.timezone.utc)
+    src = {k: {} for k in ("popest", "acs_new", "acs_base", "qcew_new", "qcew_base")}
+    pop = None
+    for vint, url in POPEST_URLS:
+        pop = attempt(src, "popest", f"Census Population Estimates Program, Vintage {vint}, county totals and components",
+                      lambda u=url: parse_popest(pd.read_csv(io.BytesIO(get(u).content), encoding="latin-1", dtype=str)), url)
+        if pop is not None:
+            break
+    if pop is None:
+        print(json.dumps(src, indent=1)); sys.exit("Census PEP unavailable: nothing to publish")
+    y1 = pop.attrs["last_year"]
+
+    key = os.environ.get("CENSUS_API_KEY")
+    def acs(year):
+        p = {"get": "NAME," + ",".join(ACS_VARS), "for": "county:*"}
+        if key: p["key"] = key
+        return parse_acs(get(f"https://api.census.gov/data/{year}/acs/acs5", params=p).json())
+    acs_new, acs_year = None, None
+    for y in (2024, 2023, 2022):
+        acs_new = attempt(src, "acs_new", f"ACS 5-year estimates {y - 4}-{y} (B01003, B19013, B25077, B25064, B25071, B25001)",
+                          lambda y=y: acs(y), f"https://api.census.gov/data/{y}/acs/acs5")
+        if acs_new is not None:
+            acs_year = y; break
+    acs_old = attempt(src, "acs_base", f"ACS 5-year estimates {acs_year - 9}-{acs_year - 5}", lambda: acs(acs_year - 5),
+                      f"https://api.census.gov/data/{acs_year - 5}/acs/acs5") if acs_year else None
+
+    def qcew(year):
+        return parse_qcew(pd.read_csv(io.BytesIO(get(f"https://data.bls.gov/cew/data/api/{year}/a/industry/10.csv").content), dtype={"area_fips": str}))
+    q_new, q_year = None, None
+    for y in (2025, 2024, 2023):
+        q_new = attempt(src, "qcew_new", f"BLS QCEW annual averages {y}, all industries, total covered",
+                        lambda y=y: qcew(y), f"https://data.bls.gov/cew/data/api/{y}/a/industry/10.csv")
+        if q_new is not None:
+            q_year = y; break
+    q_old = attempt(src, "qcew_base", "BLS QCEW annual averages 2019, all industries, total covered", lambda: qcew(2019),
+                    "https://data.bls.gov/cew/data/api/2019/a/industry/10.csv")
+
+    df = derive(pop, acs_new, acs_old, q_new, q_old)
+    df, med = typology(df)
+    meta = {"retrieved_utc": now.strftime("%Y-%m-%d"), "sources": src, "typology_thresholds": med,
+            "windows": {"pop_years": [2020, y1], "acs": [acs_year - 5, acs_year] if acs_year else None,
+                        "qcew": [2019, q_year] if q_year else None}}
+    OUT.mkdir(parents=True, exist_ok=True); PROC.mkdir(parents=True, exist_ok=True)
+    df.to_csv(PROC / "counties.csv", index=False)
+    (OUT / "counties.json").write_text(json.dumps(clean(df), separators=(",", ":")))
+    (OUT / "summary.json").write_text(json.dumps(summarize(df, meta), indent=1, allow_nan=False, default=lambda o: o.item()))
+    (OUT / "meta.json").write_text(json.dumps(meta, indent=1))
+    print(f"wrote {len(df)} counties; sources: " + ", ".join(f"{k}={v.get('status')}" for k, v in src.items()))
+
+
+if __name__ == "__main__":
+    main()
