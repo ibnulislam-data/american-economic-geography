@@ -1,6 +1,6 @@
 # Real-data source audit
 
-Run (UTC): 2026-12-07T07:21:37.989600Z
+Run (UTC): 2026-12-07T07:25:36.838844Z
 
 | Source | OK | Key facts |
 |---|---|---|
@@ -18,6 +18,6 @@ Run (UTC): 2026-12-07T07:21:37.989600Z
 | qcew_zip_2019 | True | status=200; content_length=150370964; bytes=150370964; n_members=2232; sample_members=['2019.annual.by_industry/', '2019.annual.by_industry/2019.annual 10 10 Total, all industries.csv', '2019.annual.by_industry/2019.annual 101 101 Goods-producing.csv', '2019.annual.by_industry/2019.annual 1011 1011 Natural resources and mining.csv', '2019.annual.by_industry/2019.annual 1012 1012 Construction.csv'] |
 | qcew_zip_2025 | True | status=200; content_length=119556141; bytes=119556141; n_members=2160; sample_members=['2025.annual.by_industry/', '2025.annual.by_industry/2025.annual 10 10 Total, all industries.csv', '2025.annual.by_industry/2025.annual 101 101 Goods-producing.csv', '2025.annual.by_industry/2025.annual 1011 1011 Natural resources and mining.csv', '2025.annual.by_industry/2025.annual 1012 1012 Construction.csv'] |
 | us_atlas_counties | True | n=3231; ct_ids=['09001', '09003', '09005', '09007', '09009', '09011', '09013', '09015'] |
-| cpi_urs_page | False | status=403; bytes=1321; data_links=[]; mentions_allitems=False |
-| cpi_urs_page_alt | False | status=403; bytes=1321; data_links=[]; mentions_allitems=False |
+| cpi_urs_page | False | status=403; bytes=1325; data_links=[]; mentions_allitems=False |
+| cpi_urs_page_alt | False | status=403; bytes=1325; data_links=[]; mentions_allitems=False |
 | cpi_u_api_annual_avg | True | status=200; message=[]; annual=[('2024', '313.689'), ('2023', '304.702'), ('2022', '292.655'), ('2021', '270.970'), ('2020', '258.811'), ('2019', '255.657')] |
