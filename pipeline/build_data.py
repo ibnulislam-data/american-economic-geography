@@ -359,9 +359,7 @@ def summarize(df, meta):
     c = df[keys].corr(method="spearman")
     S["correlations"] = {"method": "Spearman rank, pairwise complete observations", "keys": keys,
                          "matrix": [[None if pd.isna(v) else round(float(v), 3) for v in row] for row in c.values]}
-    S["weighted"] = weighted_summary(df, ["pop_change_pct", "dom_mig_rate", "emp_change_pct", "income_change_pct", "income_change_real_pct",
-                                          "home_value_change_real_pct", "rent_change_real_pct", "price_to_income", "rent_burden",
-                                          "wage_change_real_pct", "wage_change_pct"])
+    S["weighted"] = weighted_summary(df, REGIONAL_COLS)
     S["significance"] = significance_summary(df)
     inf = meta.get("inflation") or {}
     S["inflation"] = {k: inf[k] for k in ("index", "primary_index_status", "real_columns", "validated", "validation", "factors", "caveat_2025", "site_default") if k in inf}
