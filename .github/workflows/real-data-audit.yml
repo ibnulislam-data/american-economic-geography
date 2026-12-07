@@ -37,6 +37,8 @@ jobs:
           python tests/browser/smoke_browser.py 2>&1 | tee audit/browser_smoke_output.txt || true
       - name: Accessibility audit (real CDNs, all 13 pages, light and dark)
         run: python tests/browser/a11y_audit.py 2>&1 | tee audit/a11y_audit_output.txt || true
+      - name: Visualization inventory (counts what is actually rendered)
+        run: python tests/browser/inventory.py 2>&1 | tee audit/inventory_output.txt || true
       - name: Commit results to feature branch
         run: |
           git config user.name "github-actions[bot]"

@@ -1,0 +1,232 @@
+{
+ "chapters/business-dynamics.html": {
+  "map_panels": 0,
+  "charts": 0,
+  "chart_kinds": [],
+  "bar_lists": 2,
+  "tables": 1,
+  "selects": [
+   {
+    "label": "Map variable",
+    "options": 1
+   }
+  ],
+  "map_views": 1,
+  "radio_groups": [
+   "basis",
+   "weight"
+  ],
+  "checkboxes": 1,
+  "search_inputs": 0
+ },
+ "chapters/employment.html": {
+  "map_panels": 0,
+  "charts": 0,
+  "chart_kinds": [],
+  "bar_lists": 2,
+  "tables": 1,
+  "selects": [
+   {
+    "label": "Map variable",
+    "options": 3
+   }
+  ],
+  "map_views": 3,
+  "radio_groups": [
+   "basis",
+   "weight"
+  ],
+  "checkboxes": 1,
+  "search_inputs": 0
+ },
+ "chapters/future.html": {
+  "map_panels": 0,
+  "charts": 0,
+  "chart_kinds": [],
+  "bar_lists": 0,
+  "tables": 1,
+  "selects": [],
+  "map_views": 0,
+  "radio_groups": [],
+  "checkboxes": 0,
+  "search_inputs": 0
+ },
+ "chapters/geography-of-prosperity.html": {
+  "map_panels": 0,
+  "charts": 0,
+  "chart_kinds": [],
+  "bar_lists": 0,
+  "tables": 1,
+  "selects": [
+   {
+    "label": "Map variable",
+    "options": 3
+   }
+  ],
+  "map_views": 3,
+  "radio_groups": [
+   "basis",
+   "weight"
+  ],
+  "checkboxes": 1,
+  "search_inputs": 0
+ },
+ "chapters/housing-affordability.html": {
+  "map_panels": 0,
+  "charts": 0,
+  "chart_kinds": [],
+  "bar_lists": 0,
+  "tables": 1,
+  "selects": [
+   {
+    "label": "Map variable",
+    "options": 7
+   }
+  ],
+  "map_views": 7,
+  "radio_groups": [
+   "basis",
+   "weight"
+  ],
+  "checkboxes": 1,
+  "search_inputs": 0
+ },
+ "chapters/population-migration.html": {
+  "map_panels": 0,
+  "charts": 0,
+  "chart_kinds": [],
+  "bar_lists": 4,
+  "tables": 1,
+  "selects": [
+   {
+    "label": "Map variable",
+    "options": 4
+   }
+  ],
+  "map_views": 4,
+  "radio_groups": [
+   "basis",
+   "weight"
+  ],
+  "checkboxes": 1,
+  "search_inputs": 0
+ },
+ "conclusion.html": {
+  "map_panels": 0,
+  "charts": 0,
+  "chart_kinds": [],
+  "bar_lists": 0,
+  "tables": 0,
+  "selects": [],
+  "map_views": 0,
+  "radio_groups": [],
+  "checkboxes": 0,
+  "search_inputs": 0
+ },
+ "explorer.html": {
+  "map_panels": 0,
+  "charts": 0,
+  "chart_kinds": [],
+  "bar_lists": 1,
+  "tables": 2,
+  "selects": [
+   {
+    "label": "Regional measure",
+    "options": 13
+   },
+   {
+    "label": "Map variable",
+    "options": 18
+   },
+   {
+    "label": "Sort by",
+    "options": 6
+   }
+  ],
+  "map_views": 18,
+  "radio_groups": [
+   "basis",
+   "weight"
+  ],
+  "checkboxes": 1,
+  "search_inputs": 1
+ },
+ "history.html": {
+  "map_panels": 0,
+  "charts": 0,
+  "chart_kinds": [],
+  "bar_lists": 0,
+  "tables": 0,
+  "selects": [
+   {
+    "label": "Region filter",
+    "options": 5
+   }
+  ],
+  "map_views": 0,
+  "radio_groups": [
+   "basis"
+  ],
+  "checkboxes": 1,
+  "search_inputs": 1
+ },
+ "index.html": {
+  "map_panels": 0,
+  "charts": 0,
+  "chart_kinds": [],
+  "bar_lists": 0,
+  "tables": 0,
+  "selects": [],
+  "map_views": 0,
+  "radio_groups": [],
+  "checkboxes": 0,
+  "search_inputs": 0
+ },
+ "limitations.html": {
+  "map_panels": 0,
+  "charts": 0,
+  "chart_kinds": [],
+  "bar_lists": 0,
+  "tables": 0,
+  "selects": [],
+  "map_views": 0,
+  "radio_groups": [],
+  "checkboxes": 0,
+  "search_inputs": 0
+ },
+ "methodology.html": {
+  "map_panels": 0,
+  "charts": 0,
+  "chart_kinds": [],
+  "bar_lists": 0,
+  "tables": 5,
+  "selects": [],
+  "map_views": 0,
+  "radio_groups": [],
+  "checkboxes": 0,
+  "search_inputs": 0
+ },
+ "sources.html": {
+  "map_panels": 0,
+  "charts": 0,
+  "chart_kinds": [],
+  "bar_lists": 0,
+  "tables": 0,
+  "selects": [],
+  "map_views": 0,
+  "radio_groups": [],
+  "checkboxes": 0,
+  "search_inputs": 0
+ },
+ "_totals": {
+  "pages": 13,
+  "map_panels": 0,
+  "charts": 0,
+  "bar_lists": 9,
+  "tables": 13,
+  "map_views_selectable": 36,
+  "selects": 9,
+  "checkboxes": 7,
+  "search_inputs": 2
+ }
+}
