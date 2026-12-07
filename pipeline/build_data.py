@@ -269,7 +269,7 @@ def main():
         print(json.dumps(src, indent=1)); sys.exit("Census PEP unavailable: nothing to publish")
     y1 = pop.attrs["last_year"]
 
-    key = os.environ.get("CENSUS_API_KEY")
+    key = os.environ.get("CENSUS_API_KEY", "").strip()
     def acs(year):
         p = {"get": "NAME," + ",".join(ACS_VARS), "for": "county:*"}
         if key: p["key"] = key
