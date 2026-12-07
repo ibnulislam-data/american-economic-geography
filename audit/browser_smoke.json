@@ -80,6 +80,21 @@
   }
  },
  "interactions": {
+  "mobile_overflow": {
+   "index.html": 375,
+   "history.html": 375,
+   "explorer.html": 375,
+   "methodology.html": 375,
+   "sources.html": 375,
+   "limitations.html": 375,
+   "conclusion.html": 375,
+   "chapters/business-dynamics.html": 375,
+   "chapters/employment.html": 375,
+   "chapters/future.html": 375,
+   "chapters/geography-of-prosperity.html": 375,
+   "chapters/housing-affordability.html": 375,
+   "chapters/population-migration.html": 375
+  },
   "naics_x_ticks": [
    2005,
    2010,
