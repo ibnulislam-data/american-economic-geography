@@ -34,16 +34,25 @@ for vint, url in [("2025", "https://www2.census.gov/programs-surveys/popest/data
     except Exception as e:
         rec(f"census_pep_{vint}", ok=False, error=repr(e)[:300])
 
-# 2. ACS 5-year
+# 2. ACS 5-year (records raw HTTP diagnostics so failures are explained, not guessed)
 for y in (2024, 2019):
-    try:
-        r = fetch(f"https://api.census.gov/data/{y}/acs/acs5", params={"get": "NAME,B01003_001E,B19013_001E,B25077_001E,B25064_001E,B25071_001E,B25001_001E", "for": "county:*"})
-        r.raise_for_status(); rows = r.json()
-        df = pd.DataFrame(rows[1:], columns=rows[0])
-        ct = df[df.state == "09"]
-        rec(f"acs5_{y}", ok=True, rows=len(df), ct_rows=len(ct), ct_county_codes=sorted(ct.county.tolist()))
-    except Exception as e:
-        rec(f"acs5_{y}", ok=False, error=repr(e)[:300])
+    for label, params in [("full", {"get": "NAME,B01003_001E,B19013_001E,B25077_001E,B25064_001E,B25071_001E,B25001_001E", "for": "county:*"}),
+                          ("state_only", {"get": "NAME,B01003_001E", "for": "state:09"}),
+                          ("ct_counties", {"get": "NAME,B01003_001E", "for": "county:*", "in": "state:09"})]:
+        try:
+            r = fetch(f"https://api.census.gov/data/{y}/acs/acs5", params=params)
+            info = dict(status=r.status_code, ctype=r.headers.get("Content-Type"), bytes=len(r.content), head=r.text[:160].replace("\n", " "))
+            ok = False
+            try:
+                rows = r.json(); df = pd.DataFrame(rows[1:], columns=rows[0]); ok = True
+                info.update(rows=len(df))
+                if "state" in df and "county" in df:
+                    info["ct_county_codes"] = sorted(df[df.state == "09"].county.tolist())
+            except Exception as e:
+                info["json_error"] = repr(e)[:120]
+            rec(f"acs5_{y}_{label}", ok=ok, **info)
+        except Exception as e:
+            rec(f"acs5_{y}_{label}", ok=False, error=repr(e)[:300])
 
 # 3. BLS QCEW: open-data API (what the pipeline uses) and downloadable annual ZIP
 for y in (2019, 2023, 2024, 2025):
