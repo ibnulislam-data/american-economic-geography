@@ -80,3 +80,8 @@ All of the above has been exercised only on synthetic test fixtures. Nothing has
 
 ### Not verified here
 Map rendering and the explorer record need topojson from the CDN and were checked only by the runner browser smoke test.
+
+## Final audit fixes
+- **Mobile:** control labels no longer force horizontal scrolling at phone width (all 13 pages now fit 375 px); a mobile no-overflow check was added to the browser smoke test.
+- **Workflows:** bot workflows now share one concurrency group and rebase before pushing (a push race had rejected a run); `real-data-audit` fails the job when pytest or the browser smoke test fails (the evidence is still committed first); `pages.yml` runs configure/upload only on `main`, so it no longer fails on every feature-branch push, and it checks the history files.
+- **Docs:** README and PROJECT_GUIDE no longer say real data are missing, the history is only planned, or deployment is via a `build-site.yml` that does not exist; status notes added to the inflation and historical-expansion documents; `.gitignore` added.

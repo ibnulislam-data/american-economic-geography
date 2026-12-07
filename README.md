@@ -12,7 +12,7 @@ An interactive, county-level research website on where Americans, businesses, jo
 | BLS QCEW annual averages | 2019 and 2025, all industries |
 | BLS CPI-U (fallback price index) | Annual averages, retrieved at run time |
 
-Longer histories (2000-2025, 1990-2025) are planned, not built: see `analysis/HISTORICAL_EXPANSION_PLAN.md`.
+**History view (`docs/history.html`)**, from `data/historical/` (see `data/historical/SOURCES_COVERAGE.json`): QCEW employment and wages 2001-2025 (NAICS, headline) and 1990-2000 (SIC, separate context; never joined across the 2000/2001 break); Census population estimates in three separate vintage segments (2000-2010 and 2010-2020 intercensal, Vintage 2025 for 2020-2025); ACS 5-year windows 2005-2009 to 2020-2024 with margins of error; 2000 Census long-form values as non-comparable context. The 1990s county population files were validated but are not displayed. Connecticut and boundary-change counties are excluded from the historical employment panels. Validation: `audit/HISTORICAL_VALIDATION.md`, `audit/HISTORICAL_BUILD_REPORT.md`, `analysis/QCEW_BREAK_2000_2001.md`.
 
 ## How to read it
 - Nominal dollars are the default. An optional **real** view adjusts for inflation with CPI-U (the preferred R-CPI-U-RS could not be verified for 2024). The national check gives +4.7% real median household income growth versus Census's published +4.4%.

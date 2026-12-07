@@ -1,5 +1,7 @@
 # Plan: historical expansion (2000-2025, then 1990-2025)
 
+> **Update (final audit):** the 2000-2025 expansion has since been built, validated and integrated as the History view (see `analysis/HISTORICAL_INTEGRATION_PROPOSAL.md`, `audit/HISTORICAL_VERDICT.md`, `README.md`). Where this plan differs from what was built, the later documents govern; the 1990s county population files were validated but are not displayed. The status line below is the original plan's.
+
 STATUS: plan only. No historical data have been downloaded or integrated. Nothing here is a finding.
 Items marked VERIFY must be confirmed against the source before building (file names, variables and coverage were not checked).
 

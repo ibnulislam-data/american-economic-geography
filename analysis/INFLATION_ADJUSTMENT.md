@@ -1,5 +1,7 @@
 # Proposal: comparing ACS (and QCEW) dollar values across periods
 
+> **Update (final audit):** this method has since been implemented. `build_data.py` calls `pipeline/inflation.py`, adds real (CPI-U) columns, validates the national result against Census's published +4.4% (ours +4.7%, within the 0.5 pp tolerance), and the site shows real values as an optional view with nominal as the default. The text below is the original proposal and its "nothing calls them" status line is out of date.
+
 **Status: proposal only (Phase 1).** Helper functions exist in `pipeline/inflation.py` with unit tests, but nothing in
 `build_data.py` calls them, so no published figure has changed. No price-index values are stored anywhere in this repository.
 

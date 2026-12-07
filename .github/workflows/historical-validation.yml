@@ -7,6 +7,10 @@ on:
     paths: [".github/workflows/historical-validation.yml", "pipeline/historical_validation.py", "audit/.val_rerun"]
 permissions:
   contents: write
+# all four bot workflows commit to the same branch: run them one at a time so a push is never rejected
+concurrency:
+  group: phase1-corrections-bot-commits
+  cancel-in-progress: false
 jobs:
   validate:
     runs-on: ubuntu-latest

@@ -31,11 +31,14 @@ jobs:
       - name: Verify the site is self-contained and uses relative links
         run: |
           set -e
-          for f in docs/index.html docs/explorer.html docs/data/counties.json docs/data/summary.json docs/data/meta.json docs/assets/app.js docs/assets/chapters.js; do test -s "$f" || { echo "missing $f"; exit 1; }; done
+          for f in docs/index.html docs/explorer.html docs/data/counties.json docs/data/summary.json docs/data/meta.json docs/assets/app.js docs/assets/chapters.js docs/history.html docs/data/history.json docs/data/history_summary.json docs/assets/history.js docs/assets/history_core.js; do test -s "$f" || { echo "missing $f"; exit 1; }; done
           if grep -rEn '(href|src)="/[^/]' docs --include=*.html; then echo "absolute paths break project Pages"; exit 1; fi
           python -c "import json;json.load(open('docs/data/summary.json'));json.load(open('docs/data/counties.json'))"
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      # Pages is not enabled on this repository, so configure/upload (which need it) run only on main; the checks above run everywhere.
+      - if: github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+      - if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
         with: { path: docs }
   deploy:
     needs: build

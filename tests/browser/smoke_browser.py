@@ -39,6 +39,14 @@ with sync_playwright() as p:
         if errs: fail(f"{page_name}: console errors {errs[:3]}")
         if bad: fail(f"{page_name}: bad text {bad}")
         pg.close()
+    # ---- mobile: no page may scroll sideways at phone width (regression for wide control labels)
+    mctx = b.new_context(viewport={"width": 375, "height": 740}); route_cdn(mctx); report["interactions"]["mobile_overflow"] = {}
+    for page_name in PAGES:
+        mp = mctx.new_page(); mp.goto(URL + page_name, wait_until="networkidle"); mp.wait_for_timeout(1200)
+        sw = mp.evaluate("document.documentElement.scrollWidth"); report["interactions"]["mobile_overflow"][page_name] = sw
+        if sw > 377: fail(f"{page_name}: scrolls sideways at 375px (scrollWidth {sw})")
+        mp.close()
+    mctx.close()
     # ---- History view: segment boundaries, source separation, filters, county comparison, real toggle
     pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda x: errs.append(str(x))); pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
     pg.goto(URL + "history.html", wait_until="networkidle"); pg.wait_for_selector('svg.hist-chart[data-block="naics"]', timeout=30000)
