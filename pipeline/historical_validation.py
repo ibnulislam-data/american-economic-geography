@@ -17,26 +17,26 @@ NUM = re.compile(r"^-?[\d,]+(\.\d+)?%?$")
 YEARS_QCEW = list(range(1990, 2026))
 
 # ---------------------------------------------------------------- documented geography events (sources fetched 2026-12-06)
-CEN = "https://www.census.gov/programs-surveys/geography/technical-documentation/county-changes"
+CEN = "https://www.census.gov/programs-surveys/geography/technical-documentation/county-changes"  # pages are county-changes.<decade>.html
 EVENTS = [
     {"id": "CT-2022", "kind": "connecticut_planning_regions", "fips_old": [f"09{c:03d}" for c in range(1, 16, 2)],
      "fips_new": [f"09{c}" for c in (110, 120, 130, 140, 150, 160, 170, 180, 190)], "effective": "county-equivalent change; first data year differs by source",
      "status": "not_comparable", "source": "https://www.federalregister.gov/documents/full_text/xml/2022/06/06/2022-12063.xml",
      "note": "Connecticut's eight counties were replaced by nine planning regions as county equivalents. Different boundaries, not a rename. No allocation or bridging."},
     {"id": "CO-BROOMFIELD-2001", "kind": "new_county", "fips_new": ["08014"], "fips_affected": ["08001", "08013", "08059", "08123"], "effective": "2001-11-15",
-     "first_full_year": 2002, "status": "boundary_changed", "source": CEN + "/2000.html",
+     "first_full_year": 2002, "status": "boundary_changed", "source": CEN + ".2000.html",
      "note": "Broomfield County created from parts of Adams, Boulder, Jefferson and Weld. Those four counties lose area (and Broomfield has no county series before 2002); pre-2002 values for them are not like-for-like."},
     {"id": "VA-CLIFTONFORGE-2001", "kind": "merged_into_county", "fips_old": ["51560"], "fips_into": "51005", "effective": "2001-07-01", "status": "discontinued_merged",
-     "source": CEN + "/2000.html", "note": "Clifton Forge (independent city) became a town in Alleghany County. Alleghany pre-2001 excludes it; the city series ends."},
+     "source": CEN + ".2000.html", "note": "Clifton Forge (independent city) became a town in Alleghany County. Alleghany pre-2001 excludes it; the city series ends."},
     {"id": "VA-BEDFORD-2013", "kind": "merged_into_county", "fips_old": ["51515"], "fips_into": "51019", "effective": "2013-07-01", "status": "discontinued_merged",
-     "source": CEN + "/2010.html", "note": "Bedford (independent city) changed to town status and was added to Bedford County. Bedford County pre-2013 excludes it."},
+     "source": CEN + ".2010.html", "note": "Bedford (independent city) changed to town status and was added to Bedford County. Bedford County pre-2013 excludes it."},
     {"id": "SD-OGLALA-2015", "kind": "recode", "fips_old": ["46113"], "fips_new": ["46102"], "effective": "2015-05-01", "status": "recoded_same_area",
-     "source": CEN + "/2010.html", "note": "Shannon County renamed Oglala Lakota County with a new FIPS code. Same area; a crosswalk is safe but must be explicit."},
+     "source": CEN + ".2010.html", "note": "Shannon County renamed Oglala Lakota County with a new FIPS code. Same area; a crosswalk is safe but must be explicit."},
     {"id": "AK-KUSILVAK-2015", "kind": "recode", "fips_old": ["02270"], "fips_new": ["02158"], "effective": "2015", "status": "recoded_same_area",
      "source": "https://census.gov/programs-surveys/acs/technical-documentation/table-and-geography-changes/2015/geography-changes.html",
      "note": "Wade Hampton Census Area renamed Kusilvak Census Area, code 270 to 158. Same area."},
     {"id": "AK-VALDEZ-CORDOVA-2019", "kind": "split", "fips_old": ["02261"], "fips_new": ["02063", "02066"], "effective": "2019-01-02", "status": "split_not_comparable",
-     "source": CEN + "/2010.html", "note": "Valdez-Cordova Census Area split into Chugach and Copper River. Parts cannot be recombined without both successors; single-area comparison across the break is not valid."},
+     "source": CEN + ".2010.html", "note": "Valdez-Cordova Census Area split into Chugach and Copper River. Parts cannot be recombined without both successors; single-area comparison across the break is not valid."},
     {"id": "AK-OTHER-2007-2013", "kind": "alaska_reorganisations", "fips_affected": ["02105", "02195", "02198", "02230", "02232", "02275", "02280"], "effective": "2007-2013",
      "status": "boundary_changed", "source": "https://ftp.cdc.gov/pub/Health_statistics/NCHS/Datasets/NVSS/bridgepop/2017/County-Geography-Changes-1990-present.pdf",
      "note": "Hoonah-Angoon, Petersburg, Prince of Wales-Hyder, Skagway, Wrangell and related Alaska entities were created or reorganised in this period (listed in the NCHS county-geography-change document; exact entity-by-entity dates not re-verified here)."},

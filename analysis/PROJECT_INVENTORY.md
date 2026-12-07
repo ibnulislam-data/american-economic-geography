@@ -16,11 +16,11 @@ Data retrieved (UTC): 2026-12-07. County rows in the chapter data: 3,144 (9 Conn
 
 | Table | Source | Years | Rows | Counties | Status |
 |---|---|---|---|---|---|
-| `pop_2000_2010_intercensal.csv` | https://www2.census.gov/programs-surveys/popest/datasets/2000-2010/intercensal/county/co-est00i | 2000-2010 | 40,859 | 3,143 | integrated, segment 1 |
-| `pop_components_2000_2010_evaluation.csv.gz` | https://www2.census.gov/programs-surveys/popest/datasets/2010/2010-eval-estimates/co-est2010-al | 2000-2010 | 282,870 | 3,143 | integrated: components only, different vintage from segment 1 |
-| `pop_2010_2020_vintage2020.csv.gz` | https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/counties/totals/co-est2020-a | 2010-2020 | 282,870 | 3,143 | integrated: components only, different vintage from segment 2 |
-| `pop_2020_2025_vintage2025.csv` | https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-a | 2020-2025 | 154,056 | 3,144 | integrated, segment 3 |
-| `pop_2010_2020_intercensal.csv` | https://www2.census.gov/programs-surveys/popest/tables/2010-2020/intercensal/county/co-est2020i | 2010-2020 | 37,716 | 3,143 | integrated, segment 2 |
+| `pop_2000_2010_intercensal.csv` | https://www2.census.gov/programs-surveys/popest/datasets/2000-2010/intercensal/county/co-est00int-tot.csv | 2000-2010 | 40,859 | 3,143 | integrated, segment 1 |
+| `pop_components_2000_2010_evaluation.csv.gz` | https://www2.census.gov/programs-surveys/popest/datasets/2010/2010-eval-estimates/co-est2010-alldata.csv | 2000-2010 | 282,870 | 3,143 | integrated: components only, different vintage from segment 1 |
+| `pop_2010_2020_vintage2020.csv.gz` | https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/counties/totals/co-est2020-alldata.csv | 2010-2020 | 282,870 | 3,143 | integrated: components only, different vintage from segment 2 |
+| `pop_2020_2025_vintage2025.csv` | https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-alldata.csv | 2020-2025 | 154,056 | 3,144 | integrated, segment 3 |
+| `pop_2010_2020_intercensal.csv` | https://www2.census.gov/programs-surveys/popest/tables/2010-2020/intercensal/county/co-est2020int-pop-XX.xlsx | 2010-2020 | 37,716 | 3,143 | integrated, segment 2 |
 | `acs5_windows.csv` | Census ACS 5-year API (B19013, B25077, B25064 with margins of error) | 2005-2009, 2010-2014, 2015-2019, 2020-2024 | 12,883 | 3,234 | integrated, primary income/housing basis (with margins of error) |
 | `census2000_sf3_context.csv` | Census 2000 Summary File 3 (long form) | April 2000 (1999 income) | 3,219 | 3,219 | integrated, separate context, never a growth baseline |
 | `qcew_headline_2001_2025.csv` | BLS QCEW annual files, NAICS | 2001-2025 | 78,025 | 3,121 | integrated, headline (NAICS) |
