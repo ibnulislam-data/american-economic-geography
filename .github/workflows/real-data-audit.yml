@@ -1,0 +1,32 @@
+name: real-data-audit
+# Runs on GitHub-hosted runners (open internet). Audits real sources, runs tests, runs the pipeline,
+# and commits the audit + pipeline outputs back to THIS feature branch only. Does not deploy anything.
+on:
+  workflow_dispatch:
+  push:
+    branches: [phase1-corrections]
+    paths: [".github/workflows/real-data-audit.yml", "pipeline/audit_sources.py"]
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - name: Tests
+        run: mkdir -p audit && python -m pytest -v -rs 2>&1 | tee audit/pytest_output.txt || true
+      - name: Source audit
+        run: python pipeline/audit_sources.py
+      - name: Pipeline run (real data)
+        run: python pipeline/build_data.py 2>&1 | tee audit/pipeline_run_log.txt || true
+      - name: Commit results to feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audit docs/data data/processed
+          git commit -m "Real-data audit and pipeline run (automated) [skip ci]" || echo "nothing to commit"
+          git push origin HEAD:phase1-corrections
