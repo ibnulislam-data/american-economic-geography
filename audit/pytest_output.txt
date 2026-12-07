@@ -50,59 +50,7 @@ tests/test_site_views.py::test_tooltip_shows_margin_of_error_and_significance_an
 tests/test_site_views.py::test_detail_sections_missing_values_are_dashes_and_connecticut_is_explained PASSED [ 91%]
 tests/test_site_views.py::test_weighted_median_and_group_profile_hand_check PASSED [ 93%]
 tests/test_site_views.py::test_every_chapter_text_on_real_data_has_no_nan_or_undefined PASSED [ 95%]
-tests/test_site_views.py::test_every_chapter_stat_and_map_key_exists_in_real_data FAILED [ 97%]
+tests/test_site_views.py::test_every_chapter_stat_and_map_key_exists_in_real_data PASSED [ 97%]
 tests/test_site_views.py::test_real_view_values_match_hand_computation PASSED [100%]
 
-=================================== FAILURES ===================================
-___________ test_every_chapter_stat_and_map_key_exists_in_real_data ____________
-
-real = True
-
-    def test_every_chapter_stat_and_map_key_exists_in_real_data(real):
-        out = node(f'''const fs=require("fs");const S=JSON.parse(fs.readFileSync({json.dumps(str(DATA/"summary.json"))}));
-          const rows=JSON.parse(fs.readFileSync({json.dumps(str(DATA/"counties.json"))}));const miss=[];
-          for(const c of H.CHAPTERS){{for(const m of c.maps)for(const k of [m.key,m.real,m.sig,m.moe].filter(Boolean)) if(!rows.some(r=>r[k]!=null)) miss.push([c.slug,"map",k]);
-            for(const st of (c.stats||[])) for(const k of [st.key,st.real].filter(Boolean)) if(!(S.weighted&&S.weighted[k])) miss.push([c.slug,"stat",k]);}}
-          console.log(JSON.stringify(miss));''')
->       assert out == []
-E       AssertionError: assert [['population...'med_income']] == []
-E         
-E         Left contains 6 more items, first extra item: ['population-migration', 'stat', 'intl_mig_rate']
-E         
-E         Full diff: (-: missing in left side, +: extra in left side)
-E         - []
-E         + [
-E         +     [
-E         +         'population-migration',
-E         +         'stat',
-E         +         'intl_mig_rate',
-E         +     ],
-E         +     [
-E         +         'population-migration',
-E         +         'stat',
-E         +         'natural_rate',
-E         +     ],
-E         +     [
-E         +         'business-dynamics',
-E         +         'stat',
-E         +         'estab_change_pct',
-E         +     ],
-E         +     [
-E         +         'housing-affordability',
-E         +         'stat',
-E         +         'home_value_change_pct',
-E         +     ],
-E         +     [
-E         +         'housing-affordability',
-E         +         'stat',
-E         +         'rent_change_pct',
-E         +     ],
-E         +     [
-E         +         'geography-of-prosperity',
-E         +         'stat',
-E         +         'med_income',
-E         +     ],
-E         + ]
-
-tests/test_site_views.py:101: AssertionError
-========================= 1 failed, 47 passed in 4.77s =========================
+============================== 48 passed in 2.30s ==============================

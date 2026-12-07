@@ -34,13 +34,13 @@
    "console_errors": [],
    "bad_text": [],
    "svg_count": 0,
-   "chars": 7920
+   "chars": 8262
   },
   "chapters/business-dynamics.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 4324
+   "chars": 4525
   },
   "chapters/employment.html": {
    "console_errors": [],
@@ -58,19 +58,19 @@
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 5481
+   "chars": 5547
   },
   "chapters/housing-affordability.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 5126
+   "chars": 5461
   },
   "chapters/population-migration.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 7700
+   "chars": 7837
   }
  },
  "interactions": {

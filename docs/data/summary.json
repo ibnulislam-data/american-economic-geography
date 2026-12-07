@@ -657,12 +657,52 @@
    "weighted_median": -0.490364771899504,
    "weight": "pop_base"
   },
+  "intl_mig_rate": {
+   "n": 3144,
+   "unweighted_mean": 0.955029428685307,
+   "unweighted_median": 0.5178768339214742,
+   "weighted_mean": 2.5123475672508264,
+   "weighted_median": 1.9425122373118398,
+   "weight": "pop_base"
+  },
+  "natural_rate": {
+   "n": 3144,
+   "unweighted_mean": -1.0648145781532443,
+   "unweighted_median": -1.1405411135621295,
+   "weighted_mean": 0.5851622059769988,
+   "weighted_median": 0.8070287780623776,
+   "weight": "pop_base"
+  },
   "emp_change_pct": {
    "n": 3132,
    "unweighted_mean": 2.670971881931505,
    "unweighted_median": 1.5491788284103802,
    "weighted_mean": 4.391258857525788,
    "weighted_median": 3.136899834437079,
+   "weight": "pop_base"
+  },
+  "estab_change_pct": {
+   "n": 3132,
+   "unweighted_mean": 10.329762573544533,
+   "unweighted_median": 8.27774747940876,
+   "weighted_mean": 14.476830391162272,
+   "weighted_median": 13.248502994011968,
+   "weight": "pop_base"
+  },
+  "wage_change_pct": {
+   "n": 3132,
+   "unweighted_mean": 32.2133384435422,
+   "unweighted_median": 31.977031522052847,
+   "weighted_mean": 31.52716926514854,
+   "weighted_median": 30.797021126687383,
+   "weight": "pop_base"
+  },
+  "wage_change_real_pct": {
+   "n": 3132,
+   "unweighted_mean": 4.99145956414854,
+   "unweighted_median": 4.803806723033166,
+   "weighted_mean": 4.446568221145001,
+   "weighted_median": 3.866752904040527,
    "weight": "pop_base"
   },
   "income_change_pct": {
@@ -681,12 +721,28 @@
    "weighted_median": 4.581473442634265,
    "weight": "pop_base"
   },
+  "home_value_change_pct": {
+   "n": 3128,
+   "unweighted_mean": 46.97088830598287,
+   "unweighted_median": 45.101730451216625,
+   "weighted_mean": 50.41044080908467,
+   "weighted_median": 49.03325599381283,
+   "weight": "pop_base"
+  },
   "home_value_change_real_pct": {
    "n": 3128,
    "unweighted_mean": 19.781491833129834,
    "unweighted_median": 18.258125410730663,
    "weighted_mean": 22.58473222181256,
    "weighted_median": 21.46232455588246,
+   "weight": "pop_base"
+  },
+  "rent_change_pct": {
+   "n": 3125,
+   "unweighted_mean": 24.590460559672536,
+   "unweighted_median": 24.003127443315098,
+   "weighted_mean": 30.73368773463198,
+   "weighted_median": 30.261519302615202,
    "weight": "pop_base"
   },
   "rent_change_real_pct": {
@@ -713,20 +769,12 @@
    "weighted_median": 30.5,
    "weight": "pop_base"
   },
-  "wage_change_real_pct": {
-   "n": 3132,
-   "unweighted_mean": 4.99145956414854,
-   "unweighted_median": 4.803806723033166,
-   "weighted_mean": 4.446568221145001,
-   "weighted_median": 3.866752904040527,
-   "weight": "pop_base"
-  },
-  "wage_change_pct": {
-   "n": 3132,
-   "unweighted_mean": 32.2133384435422,
-   "unweighted_median": 31.977031522052847,
-   "weighted_mean": 31.52716926514854,
-   "weighted_median": 30.797021126687383,
+  "med_income": {
+   "n": 3143,
+   "unweighted_mean": 67976.42920776329,
+   "unweighted_median": 65681.0,
+   "weighted_mean": 84389.45926113463,
+   "weighted_median": 80266.0,
    "weight": "pop_base"
   }
  },

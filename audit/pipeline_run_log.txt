@@ -1,3 +1,3 @@
-/home/runner/work/american-economic-geography/american-economic-geography/pipeline/build_data.py:422: DtypeWarning: Columns (7: disclosure_code, 15: lq_disclosure_code, 23: oty_disclosure_code) have mixed types. Specify dtype option on import or set low_memory=False.
+/home/runner/work/american-economic-geography/american-economic-geography/pipeline/build_data.py:420: DtypeWarning: Columns (7: disclosure_code, 15: lq_disclosure_code, 23: oty_disclosure_code) have mixed types. Specify dtype option on import or set low_memory=False.
   return parse_qcew(pd.read_csv(io.BytesIO(get(f"https://data.bls.gov/cew/data/api/{year}/a/industry/10.csv").content), dtype={"area_fips": str}))
 wrote 3144 counties; sources: popest=ok, acs_new=ok, acs_base=ok, qcew_new=ok, qcew_base=ok
