@@ -7,12 +7,15 @@
    "label": "Census Population Estimates Program, Vintage 2025, county totals and components"
   },
   "acs_new": {
-   "status": "failed",
-   "url": "https://api.census.gov/data/2022/acs/acs5",
-   "label": "ACS 5-year estimates 2018-2022 (B01003, B19013, B25077, B25064, B25071, B25001)",
-   "error": "Census API returned non-JSON (HTTP 200, title='Invalid Key', key_sent=True)"
+   "status": "ok",
+   "url": "https://api.census.gov/data/2024/acs/acs5",
+   "label": "ACS 5-year estimates 2020-2024 (B01003, B19013, B25077, B25064, B25071, B25001)"
   },
-  "acs_base": {},
+  "acs_base": {
+   "status": "ok",
+   "url": "https://api.census.gov/data/2019/acs/acs5",
+   "label": "ACS 5-year estimates 2015-2019"
+  },
   "qcew_new": {
    "status": "ok",
    "url": "https://data.bls.gov/cew/data/api/2025/a/industry/10.csv",
@@ -24,13 +27,20 @@
    "label": "BLS QCEW annual averages 2019, all industries, total covered"
   }
  },
- "typology_thresholds": null,
+ "typology_thresholds": {
+  "pop_change_pct": 1.0136550221998775,
+  "emp_change_pct": 1.5639374425022945,
+  "price_to_income": 2.931408979122911
+ },
  "windows": {
   "pop_years": [
    2020,
    2025
   ],
-  "acs": null,
+  "acs": [
+   2019,
+   2024
+  ],
   "qcew": [
    2019,
    2025
