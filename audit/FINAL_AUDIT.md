@@ -33,3 +33,55 @@ Issue 1: history rewritten on `main` and `phase1-corrections` (all emails now th
 
 ## Readiness
 Data integrity and the History view's separation rules hold up under independent recomputation and tests. Ready to merge on content. Resolve issue 1 first (it is the only item that cannot be undone once published); issues 2-7 can follow after the merge. Publishing is a separate step that needs GitHub Pages enabled and your approval.
+
+
+---
+
+# Pre-publication review (v1.0 release candidate)
+
+Reviewer: the same assistant that built the project (not an independent human review). Environment: Linux sandbox, headless Chromium; real-data runs on GitHub Actions. No GitHub Pages, publishing or deployment was done at any point.
+
+## Readiness
+Release candidate: **ready to publish on content, with the limitations below disclosed.** Data integrity rules, historical separation, Connecticut handling and CPI-U/ACS caveats hold under tests and recomputation. The remaining risks are about presentation reach (screen-reader access to maps, load time on slow connections), not about the findings.
+
+## 1. State
+Evidence commits from the audit workflow (four files under `audit/`) were useful as the record of the run on merged `main`, so they were integrated by fast-forward with all history kept. Working tree clean before changes.
+
+## 2. Accessibility (automated, all 13 pages, light and dark; `tests/browser/a11y_audit.py`, also run on the runner)
+Fixed: no skip link (added); correlation-matrix cells with dark text on dark colours failed contrast (text colour now chosen from the cell colour; 2 cells, both modes); scatter plots had no accessible name; History skipped a heading level; touch targets under 24 px (links and radio labels now at least 24 px; the 18 px radio buttons sit inside 24 px labels); no consistent focus ring (added `:focus-visible`); no message without JavaScript (added `<noscript>` text on every page); county detail and comparison panels now announce updates (`aria-live`).
+After fixes: one h1 per page, no skipped heading levels, every chart/map SVG named, every control named, no contrast failures, visible focus on the first 40 keyboard stops per page.
+Not resolvable here: the county **maps are pictures**: individual counties cannot be reached by keyboard or screen reader on the map itself. Mitigation: the Regions & Counties page offers a county search, a sortable county table and ranking tables that expose the same values, and the maps' notes say so. Hover tooltips have no keyboard equivalent. Not tested: real screen readers (NVDA, VoiceOver), Safari and Firefox, Windows high-contrast mode.
+
+## 3. Performance (measured, headless Chromium, local server with gzip, throttled profile 1.6 Mbps and 150 ms round trip; these are lab numbers, not user data)
+| Item | Raw | Gzipped (what GitHub Pages sends) |
+|---|---|---|
+| `counties.json` | 5.19 MB | 0.93 MB |
+| `history.json` | 3.35 MB | 1.39 MB |
+| all JavaScript and CSS together | 0.15 MB | 0.04 MB |
+
+| Page group | Transferred | Time to settle, throttled |
+|---|---|---|
+| Methodology, Sources, Limitations (after) | 0.06 MB | about 1.5 s |
+| Same pages (before this review) | 0.99 to 1.27 MB | about 6.2 s |
+| Overview, Explorer, Conclusion | 1.27 MB | about 6.2 s |
+| Six chapters | 1.27 MB | about 6.2 s (content appears after the data arrive; a "Loading data" status shows at about 0.6 s) |
+| History | 2.66 MB | about 13.4 s |
+Unthrottled local load of every page settles in 0.6 to 0.9 s. The "8 MB" figure was decoded size; the transfer is about 1.3 MB per data page and 2.7 MB for History, and browsers cache the files after the first visit. Tried and reverted: fetching the History file in parallel with the county file (time to first content got worse on a constrained link, total unchanged). The data files already use rounded numbers and no whitespace; a smaller History payload would need a columnar file format, which is a larger change left for after release.
+
+## 4. Research integrity
+Checked and unchanged: findings text is generated from `summary.json` (there are almost no hard-coded statistics in static pages; the one external figure, Census's +4.4% real income, was confirmed on its press release); no causal or forecast wording (new test `tests/test_site_text.py`); the 2035 table is labelled a mechanical extrapolation, not a forecast; Connecticut, boundary changes, Vintage differences, the 2000/2001 break, CPI-U substitution (national check +4.7% vs Census +4.4%, 2025 CPI caveat), ACS 90% margins of error and the significance rule are disclosed on Methodology, Limitations or Sources and enforced in code (historical tests). Open wording issue for you: the Overview question asks "what explains the geographic redistribution of prosperity?", which reads as a causal ambition while the site makes no causal claims. I did not change your research question.
+
+## 5. Security and repository
+No secrets in the tree or in any commit (patterns for API keys, tokens, private keys, 40-character keys, `key=` URLs); workflows read the Census key only from the repository secret and logs record its length only. No `.DS_Store` or private files tracked (`.gitignore` blocks them; a test enforces it). Public data files contain a Census Bureau contact address only. `data/user-provided/README.md` names a local folder path that includes a macOS user name; harmless but you may prefer to edit it. Workflows: nothing deploys from branches; deployment needs a manual run from `main` with `deploy=true`; bot workflows are serialized and rebase before pushing; third-party actions are pinned by version tag, not by commit hash (acceptable for this scope). After the branch is retired its path-triggered workflows go dormant; the audit can still be run from the Actions tab.
+**Old commit hashes.** History was rewritten so that every commit uses the account's GitHub noreply address. Before the rewrite, the first two commits (starting `145584b` and `898d165`) carried a personal email. GitHub still serves old commits by hash until it garbage-collects them. To request removal: open a request at support.github.com/contact (topic: remove sensitive data from a repository), give the repository name and those two hashes, state that it is a personal email exposure and ask that the unreferenced commits and cached views be purged; also turn on "Keep my email addresses private" and "Block command line pushes that expose my email". Anyone who cloned before the rewrite still has the old history.
+
+## 6. Testing
+116 tests pass locally and on the runner (pipeline, JavaScript helpers on real data, historical data contracts, site-text integrity). Real-data pipeline run and browser smoke test passed on the runner; the smoke test covers all 13 pages, maps, nominal/real, significance filter, weighting, region and measure filters, county pick and comparison, explorer detail, URL-hash state, and 375 px layout of every page. The accessibility audit also passed on the runner. Not completed: Firefox/Safari, real screen readers, real-device touch testing, field performance data.
+
+## 8. Portfolio inventory and first-visitor review
+Exact dataset and visualization counts are in `analysis/PROJECT_INVENTORY.md`, generated from the data files and from the pages as rendered on the runner: 13 pages, 10 county map panels offering 55 selectable map views, 13 SVG charts (8 on History), 12 ranked bar lists, 19 tables, 14 dropdowns, 7 checkboxes, 2 search boxes. Six chapters plus History, Regions & Counties, Methodology, Sources, Limitations and Conclusion.
+First-visitor review: the Overview states the question, shows four real numbers, links all chapters and carries the research standards; every chapter leads with its question, definitions and generated findings; the History page opens with the three periods and labels every series with source, vintage and classification. Weak spots: 13 navigation items wrap to three rows on a phone; there is no "start here" or "about the author" section; the Overview says nothing about the project's purpose beyond the question; there is no downloadable data or citation guidance.
+Stronger portfolio (no new scope proposed here, only options): add an About/How-to-cite page with a short author note and a "key findings in five bullets" summary on the Overview; a collapsible mobile menu; a downloadable CSV of the displayed county table; a short methods note showing one worked reproducible example (for a finance/accounting audience: how real-dollar conversion and margin-of-error significance are computed); a one-page PDF or README GIF of the History view; and a written reflection on what the data cannot show.
+
+## Remaining limitations and unresolved issues
+1. Maps are not keyboard or screen-reader explorable (alternatives provided). 2. History loads 2.7 MB (13 s on the throttled profile). 3. Only Chromium tested. 4. Source links were checked for existence of the page structure, not for liveness, apart from the Census income release. 5. Wording question on the Overview (see section 4). 6. All earlier methodological caveats stand: CPI-U instead of R-CPI-U-RS; Vintage 2025 base differs from the 2020 Census count; 2000/2001 QCEW break confounded with the 2001 recession; county sums are not national totals; Connecticut has no change measures. 7. The old commit hashes remain reachable on GitHub until Support purges them.
