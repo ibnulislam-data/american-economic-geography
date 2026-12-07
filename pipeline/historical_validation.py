@@ -227,17 +227,21 @@ def run():
             r = _get("https://www.census.gov/data/tables/time-series/demo/popest/" + pg)
             links = sorted(set(re.findall(r'href="([^"]+\.(?:txt|csv|xls|xlsx))"', r.text, re.I)))
             found[pg] = {"status": r.status_code, "links": links[:60]}
-            for l in [x for x in links if re.search(r"/(state|national)/", x) and x.lower().endswith(".txt")][:40]:
+            for l in [x for x in links if re.search(r"/state/totals/st-99-0\d\.txt|/national/totals/nat-total\.txt", x)]:
                 u = "https:" + l if l.startswith("//") else l
                 time.sleep(0.3); t = _get(u)
                 if t.status_code != 200: continue
                 nr = parse_named_rows(t.text)
                 m = find_matching_column(sums, nr)
                 found[pg].setdefault("files", {})[u.rsplit("/", 1)[-1]] = {"n_named_rows": len(nr), "head": t.text[:500].replace("\r", "")[:500],
-                    "best_column_matches_vs_county_sum_1999": m[:3], "us_row": nr.get("United States")}
+                    "best_column_matches_vs_county_sum_1999": m[:3], "us_row": nr.get("United States"), "lines_with_1999": [ln.strip()[:160] for ln in t.text.splitlines() if "1999" in ln][:12],
+                    "n_state_names_matched": sum(1 for n in nr if n in STATE_FIPS)}
         out["pep1990s_state_national"] = found
     except Exception as e:
         out["errors"]["pep1990s_state_national"] = repr(e)[:300]
+    if (root / "audit" / ".val_part").exists() and (root / "audit" / ".val_part").read_text().strip().endswith("pep"):
+        (root / "audit" / "historical_validation_pep.json").write_text(json.dumps(out, indent=1, default=str))
+        return out
     # --- QCEW 1990-2025
     recs, fips_by_year = [], {}
     for y in YEARS_QCEW:
