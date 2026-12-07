@@ -207,8 +207,8 @@ def _():
     res = {"n": len(ev)}
     ok_nat = ok_chg = ok_mig = 0; tot = 0; maxgap = 0
     for y in range(2001, 2011):
-        chg = num(f"NPOPCHG_{y}"); nat = num(f"NATURALINC_{y}"); mig = num(f"NETMIG_{y}"); resid = num(f"RESIDUAL_{y}")
-        dom = num(f"DOMESTICMIG_{y}"); intl = num(f"INTERNATIONALMIG_{y}")
+        chg = num(f"NPOPCHG_{y}"); nat = num(f"NATURALINC{y}"); mig = num(f"NETMIG{y}"); resid = num(f"RESIDUAL{y}")
+        dom = num(f"DOMESTICMIG{y}"); intl = num(f"INTERNATIONALMIG{y}")
         g1 = (chg - (nat + mig + resid)).abs(); g2 = (mig - (dom + intl)).abs(); g3 = (num(f"POPESTIMATE{y}") - num(f"POPESTIMATE{y-1}") - chg).abs()
         tot += len(ev); ok_nat += int((g1 == 0).sum()); ok_mig += int((g2 == 0).sum()); ok_chg += int((g3 == 0).sum()); maxgap = max(maxgap, float(g1.max()), float(g3.max()))
     res.update(identity_change_eq_nat_mig_resid_exact=f"{ok_nat}/{tot}", netmig_eq_dom_plus_intl_exact=f"{ok_mig}/{tot}", year_over_year_change_eq_npopchg_exact=f"{ok_chg}/{tot}", max_gap=maxgap)
@@ -263,6 +263,35 @@ def _():
     t = re.sub(r"<script.*?</script>|<style.*?</style>", " ", r.text, flags=re.S); t = re.sub(r"<[^>]+>", " ", t); t = re.sub(r"\s+", " ", t)
     i = t.find("2020")
     return {"excerpt_2010s_2020s": t[t.find("Substantial Changes"): t.find("Substantial Changes") + 200], "mentions": {k: (k in t) for k in ("Broomfield", "Bedford", "Wade Hampton", "Shannon", "Valdez", "Connecticut", "Kusilvak", "Oglala")}}
+
+
+@probe("pep_2010_2020_intercensal_xlsx_sample")
+def _():
+    out = {}
+    for st in ("01", "09"):
+        r = get(f"https://www2.census.gov/programs-surveys/popest/tables/2010-2020/intercensal/county/co-est2020int-pop-{st}.xlsx"); r.raise_for_status()
+        raw = pd.read_excel(io.BytesIO(r.content), header=None, dtype=str)
+        out[st] = {"bytes": len(r.content), "shape": list(raw.shape), "first_rows": raw.head(6).fillna("").values.tolist(), "last_rows": raw.tail(4).fillna("").values.tolist()}
+    return out
+
+@probe("pep_1990s_county_text_samples")
+def _():
+    links, _t = page_links("https://www.census.gov/data/tables/time-series/demo/popest/1990s-county.html")
+    pref = {}
+    for l in links:
+        m = re.search(r"/counties/totals/([a-z0-9]+)_\d+\.txt", l)
+        if m: pref[m.group(1)] = pref.get(m.group(1), 0) + 1
+    out = {"totals_file_prefixes": pref}
+    for name in sorted(pref)[:6]:
+        r = get(f"https://www2.census.gov/programs-surveys/popest/tables/1990-2000/counties/totals/{name}_09.txt")
+        out[name + "_09_head"] = r.text[:900] if r.ok else f"status {r.status_code}"
+    return out
+
+@probe("pep_2000_2010_intercensal_state_file_columns")
+def _():
+    r = get(CENSUS + "datasets/2000-2010/intercensal/county/co-est00int-alldata-09.csv"); r.raise_for_status()
+    df = pd.read_csv(io.BytesIO(r.content), encoding="latin-1", dtype=str, nrows=3)
+    return {"n_columns": len(df.columns), "columns": list(df.columns)[:14], "ct_county_names": df.get("CTYNAME", pd.Series()).tolist()}
 
 OUT.mkdir(exist_ok=True)
 (OUT / "historical_audit.json").write_text(json.dumps(R, indent=1, default=str))
