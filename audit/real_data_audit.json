@@ -1,5 +1,5 @@
 {
-  "run_utc": "2026-12-07T06:43:58.568787Z",
+  "run_utc": "2026-12-07T07:21:37.989600Z",
   "sources": {
     "census_pep_2025": {
       "ok": true,
@@ -272,14 +272,14 @@
     "cpi_urs_page": {
       "ok": false,
       "status": 403,
-      "bytes": 1323,
+      "bytes": 1321,
       "data_links": [],
       "mentions_allitems": false
     },
     "cpi_urs_page_alt": {
       "ok": false,
       "status": 403,
-      "bytes": 1323,
+      "bytes": 1321,
       "data_links": [],
       "mentions_allitems": false
     },

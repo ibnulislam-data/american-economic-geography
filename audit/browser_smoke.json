@@ -4,7 +4,7 @@
    "console_errors": [],
    "bad_text": [],
    "svg_count": 0,
-   "chars": 2830
+   "chars": 3544
   },
   "history.html": {
    "console_errors": [],
@@ -76,10 +76,13 @@
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 8374
+   "chars": 8368
   }
  },
  "interactions": {
+  "mobile_nav": {
+   "links": 13
+  },
   "mobile_overflow": {
    "index.html": 375,
    "history.html": 375,
