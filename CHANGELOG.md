@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0 repository-readiness cleanup (on `main`; `phase1-corrections` fast-forwarded to match)
+- **`real-data-audit.yml`:** the earlier failure was a shallow checkout (`git pull --rebase` on one commit gives add/add conflicts when a run starts from `main`). Now: full-history checkout; evidence is committed to the branch the run started from (`main` or `phase1-corrections`; any other branch skips the commit); only the evidence commit is replayed on top of newer commits with this run's files winning on conflict; push is never forced and retries up to five times. The other three bot workflows also got a full-history checkout.
+- **Run verified:** three dispatches from `main`; the last two committed evidence with no conflict (117 tests, browser smoke and accessibility audit passed on the runner).
+- **External link check** (`pipeline/check_links.py`, evidence in `audit/LINK_CHECK.json`) added to the audit run.
+- **Citation fix (text only, no data values):** county-change source URLs used `county-changes/2000.html`; the live pages are `county-changes.2000.html` and `.2010.html`. Corrected in `pipeline/historical_validation.py`, `data/historical_audit/geography_events.json` and `docs/data/history_summary.json`.
+- **Inventory:** source URLs were truncated to 95 characters (producing dead links); now complete.
+- No research findings, datasets, methodology or site features changed.
+
 ## v1.0 release-polish pass (on `main`)
 
 Narrow pass; no research, data, methodology or limitation text changed.

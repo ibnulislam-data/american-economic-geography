@@ -36,6 +36,14 @@ Issue 1: history rewritten on `main` and `phase1-corrections` (all emails now th
 Items: local path removal, causal-neutral Overview question, collapsible phone navigation, integrated versus not-integrated wording. Research, historical data, methodology and limitations were not changed. 117 tests pass; the offline browser smoke and accessibility audit pass locally; the runner repeats the real-data pipeline, smoke (including the 375 px menu check) and accessibility audit.
 Remaining notes: (1) the removed local path still appears in earlier commits (a path only; no credential or email); (2) the earlier GitHub cached-commit purge request is still the author's to make; (3) Pages remains disabled; nothing was published.
 
+## Repository-readiness cleanup
+
+- **Workflow:** root cause was a shallow checkout; fixed as described in the changelog. Verified by runs dispatched from `main` that committed fresh evidence without conflict.
+- **Branches:** `main` and `phase1-corrections` are at the same commit (zero differences, code, data and audit evidence alike). Future automated runs may add audit-only commits to whichever branch they start from.
+- **Local path:** absent from all current tracked files (the only mentions are the guard test and this note's description). It remains in earlier commits; history was not rewritten again.
+- **External links (runner check, 47 distinct URLs after excluding generated evidence): 40 reachable.** Not confirmed by the automated check: (a) four `bls.gov` / `data.bls.gov` pages answer automated clients with HTTP 403. Three (`/cew/`, `/cpi/`, the R-CPI-U-RS page) were confirmed by a separate fetch (a stored copy, so recency is not guaranteed). Not verified: `https://data.bls.gov/cew/data/files/` and `https://www.bls.gov/cpi/research-series/home.htm` (the latter is used only in the audit script). (b) Two URLs are prefixes that code completes at run time (`.../demo/popest/` + page name; `.../county-changes` + `.<decade>.html`), so the bare prefix returning 404 is expected; they are not user-facing links. Links in the generated `audit/` evidence were not rechecked as user links, and some are truncated there for display.
+- **Real broken citation found and fixed** (county-change pages; see changelog).
+
 ## Readiness
 Data integrity and the History view's separation rules hold up under independent recomputation and tests. Ready to merge on content. Resolve issue 1 first (it is the only item that cannot be undone once published); issues 2-7 can follow after the merge. Publishing is a separate step that needs GitHub Pages enabled and your approval.
 
