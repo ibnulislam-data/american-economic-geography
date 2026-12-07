@@ -1,0 +1,1 @@
+{"pages": 13, "map_panels": 10, "charts": 13, "bar_lists": 12, "tables": 19, "map_views_selectable": 55, "selects": 14, "checkboxes": 7, "search_inputs": 2}

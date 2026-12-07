@@ -1,8 +1,10 @@
 {
  "chapters/business-dynamics.html": {
-  "map_panels": 0,
-  "charts": 0,
-  "chart_kinds": [],
+  "map_panels": 1,
+  "charts": 1,
+  "chart_kinds": [
+   "scatter"
+  ],
   "bar_lists": 2,
   "tables": 1,
   "selects": [
@@ -20,9 +22,11 @@
   "search_inputs": 0
  },
  "chapters/employment.html": {
-  "map_panels": 0,
-  "charts": 0,
-  "chart_kinds": [],
+  "map_panels": 1,
+  "charts": 1,
+  "chart_kinds": [
+   "scatter"
+  ],
   "bar_lists": 2,
   "tables": 1,
   "selects": [
@@ -52,11 +56,13 @@
   "search_inputs": 0
  },
  "chapters/geography-of-prosperity.html": {
-  "map_panels": 0,
-  "charts": 0,
-  "chart_kinds": [],
+  "map_panels": 1,
+  "charts": 1,
+  "chart_kinds": [
+   "scatter"
+  ],
   "bar_lists": 0,
-  "tables": 1,
+  "tables": 3,
   "selects": [
    {
     "label": "Map variable",
@@ -72,9 +78,11 @@
   "search_inputs": 0
  },
  "chapters/housing-affordability.html": {
-  "map_panels": 0,
-  "charts": 0,
-  "chart_kinds": [],
+  "map_panels": 1,
+  "charts": 1,
+  "chart_kinds": [
+   "scatter"
+  ],
   "bar_lists": 0,
   "tables": 1,
   "selects": [
@@ -92,9 +100,11 @@
   "search_inputs": 0
  },
  "chapters/population-migration.html": {
-  "map_panels": 0,
-  "charts": 0,
-  "chart_kinds": [],
+  "map_panels": 1,
+  "charts": 1,
+  "chart_kinds": [
+   "scatter"
+  ],
   "bar_lists": 4,
   "tables": 1,
   "selects": [
@@ -124,7 +134,7 @@
   "search_inputs": 0
  },
  "explorer.html": {
-  "map_panels": 0,
+  "map_panels": 1,
   "charts": 0,
   "chart_kinds": [],
   "bar_lists": 1,
@@ -152,18 +162,40 @@
   "search_inputs": 1
  },
  "history.html": {
-  "map_panels": 0,
-  "charts": 0,
-  "chart_kinds": [],
-  "bar_lists": 0,
-  "tables": 0,
+  "map_panels": 4,
+  "charts": 8,
+  "chart_kinds": [
+   "hist-chart"
+  ],
+  "bar_lists": 3,
+  "tables": 4,
   "selects": [
    {
     "label": "Region filter",
     "options": 5
+   },
+   {
+    "label": "Employment measure",
+    "options": 2
+   },
+   {
+    "label": "Map variable",
+    "options": 4
+   },
+   {
+    "label": "Map variable",
+    "options": 3
+   },
+   {
+    "label": "Map variable",
+    "options": 9
+   },
+   {
+    "label": "Map variable",
+    "options": 3
    }
   ],
-  "map_views": 0,
+  "map_views": 19,
   "radio_groups": [
    "basis"
   ],
@@ -220,12 +252,12 @@
  },
  "_totals": {
   "pages": 13,
-  "map_panels": 0,
-  "charts": 0,
-  "bar_lists": 9,
-  "tables": 13,
-  "map_views_selectable": 36,
-  "selects": 9,
+  "map_panels": 10,
+  "charts": 13,
+  "bar_lists": 12,
+  "tables": 19,
+  "map_views_selectable": 55,
+  "selects": 14,
   "checkboxes": 7,
   "search_inputs": 2
  }
