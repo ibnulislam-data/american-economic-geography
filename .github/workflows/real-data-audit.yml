@@ -1,6 +1,7 @@
 name: real-data-audit
 # Runs on GitHub-hosted runners (open internet). Audits real sources, runs tests, runs the pipeline,
-# and commits the audit + pipeline outputs back to THIS feature branch only. Does not deploy anything.
+# and commits the audit + pipeline outputs back to the branch the run started from (main or phase1-corrections).
+# Evidence-only commits, fast-forward pushes, never forced. Does not deploy anything.
 on:
   workflow_dispatch:
   push:
@@ -20,6 +21,7 @@ jobs:
       CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }   # full history: a shallow clone cannot rebase and caused add/add conflicts
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
@@ -39,14 +41,23 @@ jobs:
         run: python tests/browser/a11y_audit.py 2>&1 | tee audit/a11y_audit_output.txt || true
       - name: Visualization inventory (counts what is actually rendered)
         run: python tests/browser/inventory.py 2>&1 | tee audit/inventory_output.txt || true
-      - name: Commit results to feature branch
+      - name: Commit evidence to the branch this run started from
+        env:
+          BRANCH: ${{ github.ref_name }}
         run: |
+          case "$BRANCH" in main|phase1-corrections) ;; *) echo "evidence is committed only on main or phase1-corrections (this run: $BRANCH)"; exit 0;; esac
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add audit docs/data data/processed analysis/FINDINGS.md analysis/DATA_RECORD.md
-          git commit -m "Real-data audit and pipeline run (automated) [skip ci]" || echo "nothing to commit"
-          git pull --rebase origin phase1-corrections
-          git push origin HEAD:phase1-corrections
+          git commit -m "Real-data audit and pipeline run (automated) [skip ci]" || { echo "nothing to commit"; exit 0; }
+          # Replay only this evidence commit on top of any newer commits (this run's files win on conflict); never force-push.
+          for i in 1 2 3 4 5; do
+            git fetch origin "$BRANCH"
+            git rebase -X theirs "origin/$BRANCH" || { git rebase --abort; echo "rebase failed"; exit 1; }
+            git push origin "HEAD:refs/heads/$BRANCH" && exit 0
+            echo "push rejected (newer commits arrived); retrying"; sleep 5
+          done
+          exit 1
       - name: Fail the job if tests or the browser smoke test failed (evidence is already committed above)
         run: |
           if grep -qE "[0-9]+ (failed|error)" audit/pytest_output.txt; then echo "pytest reported failures"; exit 1; fi
