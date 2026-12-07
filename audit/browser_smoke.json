@@ -1,0 +1,88 @@
+{
+ "pages": {
+  "index.html": {
+   "console_errors": [],
+   "bad_text": [],
+   "svg_count": 0,
+   "chars": 2654
+  },
+  "explorer.html": {
+   "console_errors": [],
+   "bad_text": [],
+   "svg_count": 1,
+   "chars": 7187
+  },
+  "methodology.html": {
+   "console_errors": [],
+   "bad_text": [],
+   "svg_count": 0,
+   "chars": 10237
+  },
+  "sources.html": {
+   "console_errors": [],
+   "bad_text": [],
+   "svg_count": 0,
+   "chars": 2198
+  },
+  "limitations.html": {
+   "console_errors": [],
+   "bad_text": [],
+   "svg_count": 0,
+   "chars": 2505
+  },
+  "conclusion.html": {
+   "console_errors": [],
+   "bad_text": [],
+   "svg_count": 0,
+   "chars": 7920
+  },
+  "chapters/business-dynamics.html": {
+   "console_errors": [],
+   "bad_text": [],
+   "svg_count": 2,
+   "chars": 4324
+  },
+  "chapters/employment.html": {
+   "console_errors": [],
+   "bad_text": [],
+   "svg_count": 2,
+   "chars": 4750
+  },
+  "chapters/future.html": {
+   "console_errors": [],
+   "bad_text": [],
+   "svg_count": 0,
+   "chars": 3862
+  },
+  "chapters/geography-of-prosperity.html": {
+   "console_errors": [],
+   "bad_text": [],
+   "svg_count": 2,
+   "chars": 5481
+  },
+  "chapters/housing-affordability.html": {
+   "console_errors": [],
+   "bad_text": [],
+   "svg_count": 2,
+   "chars": 5126
+  },
+  "chapters/population-migration.html": {
+   "console_errors": [],
+   "bad_text": [],
+   "svg_count": 2,
+   "chars": 7700
+  }
+ },
+ "interactions": {
+  "ch4_map_options": 7,
+  "labels": [
+   "Change in median home value, ACS 5-yr 2015\u201319 to 2020\u201324 (%, not inflation-adjusted)",
+   "Change in median home value, ACS 5-yr 2015\u201319 to 2020\u201324 (%, real, CPI-U adjusted)"
+  ],
+  "not_significant_counties_on_map": 855,
+  "tooltip": "Schuyler County, New York\n+5.2%\nStatistically significant change (90%): no",
+  "region_bars": 4,
+  "detail_chars": 1345
+ },
+ "failures": []
+}

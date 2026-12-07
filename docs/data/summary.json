@@ -750,6 +750,639 @@
    "method": "|difference| > sqrt(MOE_new^2 + MOE_base^2), 90% margins; base converted to latest-period dollars"
   }
  },
+ "inflation": {
+  "index": "CPI-U (BLS series CUUR0000SA0, annual average)",
+  "primary_index_status": "R-CPI-U-RS is the preferred index but its 2024 annual value could not be verified from an official source; CPI-U is the documented fallback.",
+  "real_columns": true,
+  "validated": true,
+  "validation": {
+   "our_real_change_pct": 4.7,
+   "census_published_pct": 4.4,
+   "gap_pp": 0.3,
+   "tolerance_pp": 0.5,
+   "passed": true,
+   "national_median_new": 80734.0,
+   "national_median_base": 62843.0
+  },
+  "factors": {
+   "acs": 1.2269916333212076,
+   "qcew": 1.259277078272842
+  },
+  "caveat_2025": "The 2025 CPI-U annual average is reported by BLS although October 2025 was not collected (lapse in appropriations); treat real wage change to 2025 with that caveat.",
+  "site_default": "nominal"
+ },
+ "regional_weighted": {
+  "Midwest": {
+   "pop_change_pct": {
+    "n": 1055,
+    "unweighted_mean": 0.2202606896290147,
+    "unweighted_median": -0.03167675630015854,
+    "weighted_mean": 1.106101378007846,
+    "weighted_median": 0.692195063228418,
+    "weight": "pop_base"
+   },
+   "dom_mig_rate": {
+    "n": 1055,
+    "unweighted_mean": 0.3488188638212315,
+    "unweighted_median": 0.2048496974894002,
+    "weighted_mean": -0.7431434755244903,
+    "weighted_median": -0.547261808654963,
+    "weight": "pop_base"
+   },
+   "intl_mig_rate": {
+    "n": 1055,
+    "unweighted_mean": 0.7801994818315208,
+    "unweighted_median": 0.39508079847908745,
+    "weighted_mean": 1.6739246459631816,
+    "weighted_median": 1.4694183654516717,
+    "weight": "pop_base"
+   },
+   "natural_rate": {
+    "n": 1055,
+    "unweighted_mean": -0.9003403054504139,
+    "unweighted_median": -0.9373089723561774,
+    "weighted_mean": 0.16044183069137555,
+    "weighted_median": 0.2005676991239239,
+    "weight": "pop_base"
+   },
+   "emp_change_pct": {
+    "n": 1055,
+    "unweighted_mean": 0.48541276665967276,
+    "unweighted_median": 0.16858352377027153,
+    "weighted_mean": 0.9545439779964185,
+    "weighted_median": 0.03362833747904137,
+    "weight": "pop_base"
+   },
+   "estab_change_pct": {
+    "n": 1055,
+    "unweighted_mean": 5.762881019699393,
+    "unweighted_median": 5.725699067909451,
+    "weighted_mean": 9.15038299339178,
+    "weighted_median": 8.663181478715455,
+    "weight": "pop_base"
+   },
+   "wage_change_pct": {
+    "n": 1055,
+    "unweighted_mean": 31.484071075777425,
+    "unweighted_median": 31.23784096673883,
+    "weighted_mean": 29.875535102124335,
+    "weighted_median": 30.022501657362955,
+    "weight": "pop_base"
+   },
+   "wage_change_real_pct": {
+    "n": 1055,
+    "unweighted_mean": 4.412343672699931,
+    "unweighted_median": 4.216810764742696,
+    "weighted_mean": 3.1349949450797365,
+    "weighted_median": 3.2517020286710663,
+    "weight": "pop_base"
+   },
+   "income_change_pct": {
+    "n": 1055,
+    "unweighted_mean": 25.992712034267566,
+    "unweighted_median": 25.64965388418856,
+    "weighted_mean": 25.73537318650461,
+    "weighted_median": 25.512335339247684,
+    "weight": "pop_base"
+   },
+   "income_change_real_pct": {
+    "n": 1055,
+    "unweighted_mean": 2.684247074474222,
+    "unweighted_median": 2.4046541736241656,
+    "weighted_mean": 2.4745155320786245,
+    "weighted_median": 2.292739355941853,
+    "weight": "pop_base"
+   },
+   "home_value_change_pct": {
+    "n": 1055,
+    "unweighted_mean": 43.13719223607861,
+    "unweighted_median": 42.85004965243297,
+    "weighted_mean": 45.04863946447863,
+    "weighted_median": 45.23990860624525,
+    "weight": "pop_base"
+   },
+   "home_value_change_real_pct": {
+    "n": 1055,
+    "unweighted_mean": 16.657023853240474,
+    "unweighted_median": 16.423002221920633,
+    "weighted_mean": 18.214856177839252,
+    "weighted_median": 18.370740811908746,
+    "weight": "pop_base"
+   },
+   "rent_change_pct": {
+    "n": 1055,
+    "unweighted_mean": 22.080346558403303,
+    "unweighted_median": 22.267206477732792,
+    "weighted_mean": 25.960892705392578,
+    "weighted_median": 27.407407407407412,
+    "weight": "pop_base"
+   },
+   "rent_change_real_pct": {
+    "n": 1055,
+    "unweighted_mean": -0.5043365878889119,
+    "unweighted_median": -0.3520454766417158,
+    "weighted_mean": 2.6583142742734096,
+    "weighted_median": 3.837225900670904,
+    "weight": "pop_base"
+   },
+   "price_to_income": {
+    "n": 1055,
+    "unweighted_mean": 2.594722751085903,
+    "unweighted_median": 2.5812798650801088,
+    "weighted_mean": 3.1500713233364412,
+    "weighted_median": 3.1334712283361386,
+    "weight": "pop_base"
+   },
+   "rent_burden": {
+    "n": 1055,
+    "unweighted_mean": 25.638957345971566,
+    "unweighted_median": 26.0,
+    "weighted_mean": 28.33550117535699,
+    "weighted_median": 28.8,
+    "weight": "pop_base"
+   },
+   "med_income": {
+    "n": 1055,
+    "unweighted_mean": 69481.72985781991,
+    "unweighted_median": 68173.0,
+    "weighted_mean": 77843.85402961548,
+    "weighted_median": 75176.0,
+    "weight": "pop_base"
+   }
+  },
+  "Northeast": {
+   "pop_change_pct": {
+    "n": 218,
+    "unweighted_mean": 0.4858956981461825,
+    "unweighted_median": 0.7330378934210513,
+    "weighted_mean": 0.7367441453612407,
+    "weighted_median": 1.3218255216525199,
+    "weight": "pop_base"
+   },
+   "dom_mig_rate": {
+    "n": 218,
+    "unweighted_mean": 0.31015051117099834,
+    "unweighted_median": 0.28908104600382123,
+    "weighted_mean": -2.61084294440792,
+    "weighted_median": -1.8283396246199013,
+    "weight": "pop_base"
+   },
+   "intl_mig_rate": {
+    "n": 218,
+    "unweighted_mean": 1.3851469498987763,
+    "unweighted_median": 0.6681317134230674,
+    "weighted_mean": 3.1102688138824344,
+    "weighted_median": 2.485713536751599,
+    "weight": "pop_base"
+   },
+   "natural_rate": {
+    "n": 218,
+    "unweighted_mean": -1.1766000452531478,
+    "unweighted_median": -1.1609960543153812,
+    "weighted_mean": 0.2745013846473193,
+    "weighted_median": 0.5059082313046042,
+    "weight": "pop_base"
+   },
+   "emp_change_pct": {
+    "n": 209,
+    "unweighted_mean": -0.6557907323058759,
+    "unweighted_median": -0.6364786626279706,
+    "weighted_mean": 1.601890515476671,
+    "weighted_median": 0.7423301275728988,
+    "weight": "pop_base"
+   },
+   "estab_change_pct": {
+    "n": 209,
+    "unweighted_mean": 6.411408979599327,
+    "unweighted_median": 4.36950146627566,
+    "weighted_mean": 6.940732919115863,
+    "weighted_median": 5.209123257306181,
+    "weight": "pop_base"
+   },
+   "wage_change_pct": {
+    "n": 209,
+    "unweighted_mean": 30.952819831599868,
+    "unweighted_median": 30.05261575067044,
+    "weighted_mean": 28.52206018712087,
+    "weighted_median": 27.8061297902376,
+    "weight": "pop_base"
+   },
+   "wage_change_real_pct": {
+    "n": 209,
+    "unweighted_mean": 3.99047365430319,
+    "unweighted_median": 3.275615823202105,
+    "weighted_mean": 2.060191839110537,
+    "weighted_median": 1.4916669217307943,
+    "weight": "pop_base"
+   },
+   "income_change_pct": {
+    "n": 209,
+    "unweighted_mean": 26.615534245132014,
+    "unweighted_median": 25.441994582471672,
+    "weighted_mean": 26.534556497188667,
+    "weighted_median": 25.92764857881138,
+    "weight": "pop_base"
+   },
+   "income_change_real_pct": {
+    "n": 209,
+    "unweighted_mean": 3.191848099575431,
+    "unweighted_median": 2.235411534899101,
+    "weighted_mean": 3.125851114963433,
+    "weighted_median": 2.6312202618299585,
+    "weight": "pop_base"
+   },
+   "home_value_change_pct": {
+    "n": 209,
+    "unweighted_mean": 39.7748739638642,
+    "unweighted_median": 38.47006651884701,
+    "weighted_mean": 39.31556175675782,
+    "weighted_median": 38.974056603773576,
+    "weight": "pop_base"
+   },
+   "home_value_change_real_pct": {
+    "n": 209,
+    "unweighted_mean": 13.916729477219887,
+    "unweighted_median": 12.853309475336626,
+    "weighted_mean": 13.542389347562192,
+    "weighted_median": 13.264062141646482,
+    "weight": "pop_base"
+   },
+   "rent_change_pct": {
+    "n": 209,
+    "unweighted_mean": 24.890803032634505,
+    "unweighted_median": 24.45302445302446,
+    "weighted_mean": 28.20627549121609,
+    "weighted_median": 28.199052132701418,
+    "weight": "pop_base"
+   },
+   "rent_change_real_pct": {
+    "n": 209,
+    "unweighted_mean": 1.786189604717541,
+    "unweighted_median": 1.4293994133899313,
+    "weighted_mean": 4.488304573185013,
+    "weighted_median": 4.4824175252879295,
+    "weight": "pop_base"
+   },
+   "price_to_income": {
+    "n": 218,
+    "unweighted_mean": 3.6088821395868274,
+    "unweighted_median": 3.2745068291566275,
+    "weighted_mean": 4.97340551243211,
+    "weighted_median": 4.149745851598849,
+    "weight": "pop_base"
+   },
+   "rent_burden": {
+    "n": 218,
+    "unweighted_mean": 29.331192660550464,
+    "unweighted_median": 29.1,
+    "weighted_mean": 30.683120321304823,
+    "weighted_median": 30.5,
+    "weight": "pop_base"
+   },
+   "med_income": {
+    "n": 218,
+    "unweighted_mean": 81057.3623853211,
+    "unweighted_median": 76127.5,
+    "weighted_mean": 92799.14877367247,
+    "weighted_median": 88197.0,
+    "weight": "pop_base"
+   }
+  },
+  "South": {
+   "pop_change_pct": {
+    "n": 1422,
+    "unweighted_mean": 2.541122535303727,
+    "unweighted_median": 2.05003572061474,
+    "weighted_mean": 5.980584424786176,
+    "weighted_median": 4.993570510072876,
+    "weight": "pop_base"
+   },
+   "dom_mig_rate": {
+    "n": 1422,
+    "unweighted_mean": 2.9404662642877106,
+    "unweighted_median": 2.503283894624052,
+    "weighted_mean": 2.500383963285864,
+    "weighted_median": 1.016893848258354,
+    "weight": "pop_base"
+   },
+   "intl_mig_rate": {
+    "n": 1422,
+    "unweighted_mean": 0.9806850244107457,
+    "unweighted_median": 0.5334609126812865,
+    "weighted_mean": 2.8383785587774244,
+    "weighted_median": 1.9484782560358942,
+    "weight": "pop_base"
+   },
+   "natural_rate": {
+    "n": 1422,
+    "unweighted_mean": -1.4006559296089602,
+    "unweighted_median": -1.5497741695325469,
+    "weighted_mean": 0.6203896442399509,
+    "weighted_median": 0.8594531098923254,
+    "weight": "pop_base"
+   },
+   "emp_change_pct": {
+    "n": 1422,
+    "unweighted_mean": 4.0038834525945575,
+    "unweighted_median": 2.7938928658690854,
+    "weighted_mean": 7.2226264707980015,
+    "weighted_median": 6.577760644720199,
+    "weight": "pop_base"
+   },
+   "estab_change_pct": {
+    "n": 1422,
+    "unweighted_mean": 13.831030105699474,
+    "unweighted_median": 11.62535699714402,
+    "weighted_mean": 18.634256806325972,
+    "weighted_median": 17.543859649122815,
+    "weight": "pop_base"
+   },
+   "wage_change_pct": {
+    "n": 1422,
+    "unweighted_mean": 31.90181206562088,
+    "unweighted_median": 32.05329301558331,
+    "weighted_mean": 32.31663020886099,
+    "weighted_median": 31.99339466087512,
+    "weight": "pop_base"
+   },
+   "wage_change_real_pct": {
+    "n": 1422,
+    "unweighted_mean": 4.744074470513234,
+    "unweighted_median": 4.864366463892633,
+    "weighted_mean": 5.073484217102963,
+    "weighted_median": 4.816800796461962,
+    "weight": "pop_base"
+   },
+   "income_change_pct": {
+    "n": 1422,
+    "unweighted_mean": 28.208854393089073,
+    "unweighted_median": 27.342296763326257,
+    "weighted_mean": 28.13379061033275,
+    "weighted_median": 27.720536850215915,
+    "weight": "pop_base"
+   },
+   "income_change_real_pct": {
+    "n": 1422,
+    "unweighted_mean": 4.490406382034357,
+    "unweighted_median": 3.784160629227351,
+    "weighted_mean": 4.429229287816414,
+    "weighted_median": 4.0924268607303915,
+    "weight": "pop_base"
+   },
+   "home_value_change_pct": {
+    "n": 1418,
+    "unweighted_mean": 47.229112214356846,
+    "unweighted_median": 45.20049812287146,
+    "weighted_mean": 54.7593038618768,
+    "weighted_median": 56.9243156199678,
+    "weight": "pop_base"
+   },
+   "home_value_change_real_pct": {
+    "n": 1418,
+    "unweighted_mean": 19.991944701235397,
+    "unweighted_median": 18.338621209538587,
+    "weighted_mean": 26.129062056418427,
+    "weighted_median": 27.89354984858925,
+    "weight": "pop_base"
+   },
+   "rent_change_pct": {
+    "n": 1417,
+    "unweighted_mean": 24.66422521788251,
+    "unweighted_median": 24.045801526717558,
+    "weighted_mean": 31.33423800959963,
+    "weighted_median": 30.785562632696383,
+    "weight": "pop_base"
+   },
+   "rent_change_real_pct": {
+    "n": 1417,
+    "unweighted_mean": 1.6015283498248,
+    "unweighted_median": 1.0975121247988717,
+    "weighted_mean": 7.037598662433859,
+    "weighted_median": 6.590427416923328,
+    "weight": "pop_base"
+   },
+   "price_to_income": {
+    "n": 1418,
+    "unweighted_mean": 3.069291401399292,
+    "unweighted_median": 2.9606490767213165,
+    "weighted_mean": 3.868611672381853,
+    "weighted_median": 3.7752868448271717,
+    "weight": "pop_base"
+   },
+   "rent_burden": {
+    "n": 1417,
+    "unweighted_mean": 28.511714890613977,
+    "unweighted_median": 28.5,
+    "weighted_mean": 30.93832806111595,
+    "weighted_median": 30.8,
+    "weight": "pop_base"
+   },
+   "med_income": {
+    "n": 1422,
+    "unweighted_mean": 62571.04149085795,
+    "unweighted_median": 59403.5,
+    "weighted_mean": 77307.29148392595,
+    "weighted_median": 74222.0,
+    "weight": "pop_base"
+   }
+  },
+  "West": {
+   "pop_change_pct": {
+    "n": 449,
+    "unweighted_mean": 2.7058154554714497,
+    "unweighted_median": 2.1093016081114024,
+    "weighted_mean": 1.9444376534757173,
+    "weighted_median": 1.9452222695359955,
+    "weight": "pop_base"
+   },
+   "dom_mig_rate": {
+    "n": 449,
+    "unweighted_mean": 1.990221831475587,
+    "unweighted_median": 1.4535281804487745,
+    "weighted_mean": -1.4506391109987924,
+    "weighted_median": -2.3823142284182452,
+    "weight": "pop_base"
+   },
+   "intl_mig_rate": {
+    "n": 449,
+    "unweighted_mean": 1.0757370393415084,
+    "unweighted_median": 0.6928963065614268,
+    "weighted_mean": 2.286294171248366,
+    "weighted_median": 2.3110708391921935,
+    "weight": "pop_base"
+   },
+   "natural_rate": {
+    "n": 449,
+    "unweighted_mean": -0.3333774380723527,
+    "unweighted_median": -0.31964915802558735,
+    "weighted_mean": 1.129016005421491,
+    "weighted_median": 1.162722905690956,
+    "weight": "pop_base"
+   },
+   "emp_change_pct": {
+    "n": 446,
+    "unweighted_mean": 5.150025692479784,
+    "unweighted_median": 3.9965817277812343,
+    "weighted_mean": 4.775891547827945,
+    "weighted_median": 3.1436267747824598,
+    "weight": "pop_base"
+   },
+   "estab_change_pct": {
+    "n": 446,
+    "unweighted_mean": 11.805532774703376,
+    "unweighted_median": 9.794520547945208,
+    "weighted_mean": 17.65131284854418,
+    "weighted_median": 17.788365226328494,
+    "weight": "pop_base"
+   },
+   "wage_change_pct": {
+    "n": 446,
+    "unweighted_mean": 35.52234286572136,
+    "unweighted_median": 34.37236617780215,
+    "weighted_mean": 33.77342348248387,
+    "weighted_median": 32.21008249918509,
+    "weight": "pop_base"
+   },
+   "wage_change_real_pct": {
+    "n": 446,
+    "unweighted_mean": 7.619161186985683,
+    "unweighted_median": 6.705957327596401,
+    "weighted_mean": 6.230333093937076,
+    "weighted_median": 4.988873997863497,
+    "weight": "pop_base"
+   },
+   "income_change_pct": {
+    "n": 446,
+    "unweighted_mean": 31.293969888658385,
+    "unweighted_median": 31.591956780442146,
+    "weighted_mean": 32.432639412890566,
+    "weighted_median": 32.431955793310216,
+    "weight": "pop_base"
+   },
+   "income_change_real_pct": {
+    "n": 446,
+    "unweighted_mean": 7.004780084174899,
+    "unweighted_median": 7.247639842702491,
+    "weighted_mean": 7.932797434342187,
+    "weighted_median": 7.932240283370828,
+    "weight": "pop_base"
+   },
+   "home_value_change_pct": {
+    "n": 446,
+    "unweighted_mean": 58.59051801265888,
+    "unweighted_median": 58.50411560142469,
+    "weighted_mean": 55.75385944272536,
+    "weighted_median": 53.869591712370514,
+    "weight": "pop_base"
+   },
+   "home_value_change_real_pct": {
+    "n": 446,
+    "unweighted_mean": 29.251507268544113,
+    "unweighted_median": 29.181089175308784,
+    "weighted_mean": 26.939626329099323,
+    "weighted_median": 25.403945335697166,
+    "weight": "pop_base"
+   },
+   "rent_change_pct": {
+    "n": 444,
+    "unweighted_mean": 30.17801500518259,
+    "unweighted_median": 30.305432140390575,
+    "weighted_mean": 35.69527392519846,
+    "weighted_median": 33.835616438356176,
+    "weight": "pop_base"
+   },
+   "rent_change_real_pct": {
+    "n": 444,
+    "unweighted_mean": 6.095275199895333,
+    "unweighted_median": 6.19912035396789,
+    "weighted_mean": 10.591849398271743,
+    "weighted_median": 9.076225789813552,
+    "weight": "pop_base"
+   },
+   "price_to_income": {
+    "n": 447,
+    "unweighted_mean": 4.8773332055867336,
+    "unweighted_median": 4.766275709671936,
+    "weighted_mean": 6.576242022626408,
+    "weighted_median": 5.987708704901476,
+    "weight": "pop_base"
+   },
+   "rent_burden": {
+    "n": 449,
+    "unweighted_mean": 27.7826280623608,
+    "unweighted_median": 28.5,
+    "weighted_mean": 31.739425432657562,
+    "weighted_median": 32.3,
+    "weight": "pop_base"
+   },
+   "med_income": {
+    "n": 448,
+    "unweighted_mean": 75223.58482142857,
+    "unweighted_median": 71709.5,
+    "weighted_mean": 95347.11824977642,
+    "weighted_median": 90112.0,
+    "weight": "pop_base"
+   }
+  }
+ },
+ "missing": {
+  "n_counties": 3144,
+  "missing_by_variable": {
+   "med_income": 1,
+   "med_home_value": 5,
+   "med_rent": 7,
+   "rent_burden": 5,
+   "med_income_moe": 1,
+   "med_home_value_moe": 5,
+   "med_rent_moe": 7,
+   "price_to_income": 6,
+   "acs_pop_base": 11,
+   "med_income_base": 11,
+   "med_home_value_base": 13,
+   "med_rent_base": 15,
+   "rent_burden_base": 13,
+   "housing_units_base": 11,
+   "med_income_moe_base": 11,
+   "med_home_value_moe_base": 13,
+   "med_rent_moe_base": 15,
+   "income_change_pct": 12,
+   "home_value_change_pct": 16,
+   "acs_pop_change_pct": 11,
+   "housing_units_change_pct": 11,
+   "hu_vs_pop_gap": 11,
+   "rent_change_pct": 19,
+   "med_income_base_real": 11,
+   "income_change_real_pct": 12,
+   "income_change_real_sig": 12,
+   "med_home_value_base_real": 13,
+   "home_value_change_real_pct": 16,
+   "home_value_change_real_sig": 16,
+   "med_rent_base_real": 15,
+   "rent_change_real_pct": 19,
+   "rent_change_real_sig": 19,
+   "estabs": 1,
+   "employment": 1,
+   "wages": 1,
+   "wage_per_worker": 1,
+   "estabs_base": 12,
+   "employment_base": 12,
+   "wages_base": 12,
+   "emp_change_abs": 12,
+   "emp_change_pct": 12,
+   "estab_change_abs": 12,
+   "estab_change_pct": 12,
+   "wage_per_worker_base": 12,
+   "wage_change_pct": 12,
+   "wage_per_worker_base_real": 12,
+   "wage_change_real_pct": 12,
+   "typology": 17
+  },
+  "connecticut": {
+   "n_rows": 9,
+   "geography": "planning regions (Census PEP / ACS 2020-2024 / QCEW 2025)",
+   "change_measures_available": 0
+  }
+ },
  "typology": {
   "thresholds": {
    "pop_change_pct": 1.0136550221998775,

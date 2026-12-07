@@ -2,46 +2,107 @@
 platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
 cachedir: .pytest_cache
 rootdir: /home/runner/work/american-economic-geography/american-economic-geography
-collecting ... collected 39 items
+collecting ... collected 48 items
 
 tests/test_end_to_end.py::test_pipeline_to_site_findings PASSED          [  2%]
-tests/test_inflation.py::test_factor_is_target_over_source PASSED        [  5%]
-tests/test_inflation.py::test_dollars_convert_and_missing_stays_missing PASSED [  7%]
-tests/test_inflation.py::test_real_change_removes_general_inflation PASSED [ 10%]
-tests/test_inflation.py::test_real_change_vectorised_and_nonpositive_base_is_nan PASSED [ 12%]
-tests/test_inflation.py::test_invalid_index_values_are_rejected_not_guessed PASSED [ 15%]
-tests/test_inflation.py::test_module_contains_no_embedded_price_index_values PASSED [ 17%]
-tests/test_js_helpers.py::test_fmtv_does_not_throw_on_category_labels PASSED [ 20%]
-tests/test_js_helpers.py::test_fmtv_numeric_and_missing_behaviour_unchanged PASSED [ 23%]
-tests/test_js_helpers.py::test_tooltip_works_for_every_map_in_every_chapter PASSED [ 25%]
-tests/test_js_helpers.py::test_tooltip_escapes_markup_in_place_names PASSED [ 28%]
-tests/test_js_helpers.py::test_every_formatter_name_used_by_the_site_exists PASSED [ 30%]
-tests/test_js_helpers.py::test_typology_labels_in_pipeline_match_map_colour_keys PASSED [ 33%]
-tests/test_js_helpers.py::test_app_js_uses_the_shared_helpers_and_no_longer_defines_its_own PASSED [ 35%]
-tests/test_pipeline.py::test_popest_filters_counties_and_builds_fips PASSED [ 38%]
-tests/test_pipeline.py::test_acs_sentinels_become_nan PASSED             [ 41%]
-tests/test_pipeline.py::test_qcew_filters_and_masks_suppressed PASSED    [ 43%]
-tests/test_pipeline.py::test_derive_typology_and_summary_roundtrip PASSED [ 46%]
-tests/test_pipeline.py::test_acs_html_error_page_is_reported_with_its_title PASSED [ 48%]
-tests/test_population_reconciliation.py::test_components_cover_full_window_and_include_residual PASSED [ 51%]
-tests/test_population_reconciliation.py::test_components_reconcile_exactly_in_every_county PASSED [ 53%]
-tests/test_population_reconciliation.py::test_old_definition_would_not_reconcile PASSED [ 56%]
-tests/test_population_reconciliation.py::test_gap_is_reported_not_hidden_when_identity_fails PASSED [ 58%]
-tests/test_population_reconciliation.py::test_missing_component_or_residual_column_fails_loudly PASSED [ 61%]
-tests/test_population_reconciliation.py::test_summary_carries_residual_and_reconciliation PASSED [ 64%]
-tests/test_real_dollars.py::test_parse_cpi_api_keeps_only_annual_average_and_omits_missing_years PASSED [ 66%]
-tests/test_real_dollars.py::test_factors_only_built_from_retrieved_values PASSED [ 69%]
-tests/test_real_dollars.py::test_real_columns_added_nominal_preserved_hand_check PASSED [ 71%]
-tests/test_real_dollars.py::test_no_real_columns_without_factors PASSED  [ 74%]
-tests/test_real_dollars.py::test_real_wage_needs_qcew_factor PASSED      [ 76%]
-tests/test_real_dollars.py::test_national_validation_pass_and_fail_are_reported_not_hidden PASSED [ 79%]
-tests/test_real_dollars.py::test_significance_uses_combined_margin_and_base_is_converted PASSED [ 82%]
-tests/test_real_dollars.py::test_significance_missing_margin_is_missing_not_false PASSED [ 84%]
-tests/test_real_dollars.py::test_weighted_vs_unweighted_hand_check PASSED [ 87%]
-tests/test_real_dollars.py::test_parse_acs_keeps_margin_columns_and_nulls_jam_values PASSED [ 89%]
-tests/test_scenario.py::test_refactor_does_not_change_the_calculation PASSED [ 92%]
-tests/test_scenario.py::test_stated_method_matches_numbers_hand_check PASSED [ 94%]
-tests/test_scenario.py::test_regions_with_no_base_are_skipped_not_invented PASSED [ 97%]
-tests/test_scenario.py::test_site_text_states_the_offset_and_target_date_used_by_the_code PASSED [100%]
+tests/test_inflation.py::test_factor_is_target_over_source PASSED        [  4%]
+tests/test_inflation.py::test_dollars_convert_and_missing_stays_missing PASSED [  6%]
+tests/test_inflation.py::test_real_change_removes_general_inflation PASSED [  8%]
+tests/test_inflation.py::test_real_change_vectorised_and_nonpositive_base_is_nan PASSED [ 10%]
+tests/test_inflation.py::test_invalid_index_values_are_rejected_not_guessed PASSED [ 12%]
+tests/test_inflation.py::test_module_contains_no_embedded_price_index_values PASSED [ 14%]
+tests/test_js_helpers.py::test_fmtv_does_not_throw_on_category_labels PASSED [ 16%]
+tests/test_js_helpers.py::test_fmtv_numeric_and_missing_behaviour_unchanged PASSED [ 18%]
+tests/test_js_helpers.py::test_tooltip_works_for_every_map_in_every_chapter PASSED [ 20%]
+tests/test_js_helpers.py::test_tooltip_escapes_markup_in_place_names PASSED [ 22%]
+tests/test_js_helpers.py::test_every_formatter_name_used_by_the_site_exists PASSED [ 25%]
+tests/test_js_helpers.py::test_typology_labels_in_pipeline_match_map_colour_keys PASSED [ 27%]
+tests/test_js_helpers.py::test_app_js_uses_the_shared_helpers_and_no_longer_defines_its_own PASSED [ 29%]
+tests/test_pipeline.py::test_popest_filters_counties_and_builds_fips PASSED [ 31%]
+tests/test_pipeline.py::test_acs_sentinels_become_nan PASSED             [ 33%]
+tests/test_pipeline.py::test_qcew_filters_and_masks_suppressed PASSED    [ 35%]
+tests/test_pipeline.py::test_derive_typology_and_summary_roundtrip PASSED [ 37%]
+tests/test_pipeline.py::test_acs_html_error_page_is_reported_with_its_title PASSED [ 39%]
+tests/test_population_reconciliation.py::test_components_cover_full_window_and_include_residual PASSED [ 41%]
+tests/test_population_reconciliation.py::test_components_reconcile_exactly_in_every_county PASSED [ 43%]
+tests/test_population_reconciliation.py::test_old_definition_would_not_reconcile PASSED [ 45%]
+tests/test_population_reconciliation.py::test_gap_is_reported_not_hidden_when_identity_fails PASSED [ 47%]
+tests/test_population_reconciliation.py::test_missing_component_or_residual_column_fails_loudly PASSED [ 50%]
+tests/test_population_reconciliation.py::test_summary_carries_residual_and_reconciliation PASSED [ 52%]
+tests/test_real_dollars.py::test_parse_cpi_api_keeps_only_annual_average_and_omits_missing_years PASSED [ 54%]
+tests/test_real_dollars.py::test_factors_only_built_from_retrieved_values PASSED [ 56%]
+tests/test_real_dollars.py::test_real_columns_added_nominal_preserved_hand_check PASSED [ 58%]
+tests/test_real_dollars.py::test_no_real_columns_without_factors PASSED  [ 60%]
+tests/test_real_dollars.py::test_real_wage_needs_qcew_factor PASSED      [ 62%]
+tests/test_real_dollars.py::test_national_validation_pass_and_fail_are_reported_not_hidden PASSED [ 64%]
+tests/test_real_dollars.py::test_significance_uses_combined_margin_and_base_is_converted PASSED [ 66%]
+tests/test_real_dollars.py::test_significance_missing_margin_is_missing_not_false PASSED [ 68%]
+tests/test_real_dollars.py::test_weighted_vs_unweighted_hand_check PASSED [ 70%]
+tests/test_real_dollars.py::test_parse_acs_keeps_margin_columns_and_nulls_jam_values PASSED [ 72%]
+tests/test_real_dollars.py::test_regional_weighted_and_missing_record_are_reported_not_filled PASSED [ 75%]
+tests/test_scenario.py::test_refactor_does_not_change_the_calculation PASSED [ 77%]
+tests/test_scenario.py::test_stated_method_matches_numbers_hand_check PASSED [ 79%]
+tests/test_scenario.py::test_regions_with_no_base_are_skipped_not_invented PASSED [ 81%]
+tests/test_scenario.py::test_site_text_states_the_offset_and_target_date_used_by_the_code PASSED [ 83%]
+tests/test_site_views.py::test_nominal_is_default_and_real_swaps_key_only_when_available PASSED [ 85%]
+tests/test_site_views.py::test_every_real_or_sig_map_has_both_keys_and_labels PASSED [ 87%]
+tests/test_site_views.py::test_tooltip_shows_margin_of_error_and_significance_and_never_undefined PASSED [ 89%]
+tests/test_site_views.py::test_detail_sections_missing_values_are_dashes_and_connecticut_is_explained PASSED [ 91%]
+tests/test_site_views.py::test_weighted_median_and_group_profile_hand_check PASSED [ 93%]
+tests/test_site_views.py::test_every_chapter_text_on_real_data_has_no_nan_or_undefined PASSED [ 95%]
+tests/test_site_views.py::test_every_chapter_stat_and_map_key_exists_in_real_data FAILED [ 97%]
+tests/test_site_views.py::test_real_view_values_match_hand_computation PASSED [100%]
 
-============================== 39 passed in 1.71s ==============================
+=================================== FAILURES ===================================
+___________ test_every_chapter_stat_and_map_key_exists_in_real_data ____________
+
+real = True
+
+    def test_every_chapter_stat_and_map_key_exists_in_real_data(real):
+        out = node(f'''const fs=require("fs");const S=JSON.parse(fs.readFileSync({json.dumps(str(DATA/"summary.json"))}));
+          const rows=JSON.parse(fs.readFileSync({json.dumps(str(DATA/"counties.json"))}));const miss=[];
+          for(const c of H.CHAPTERS){{for(const m of c.maps)for(const k of [m.key,m.real,m.sig,m.moe].filter(Boolean)) if(!rows.some(r=>r[k]!=null)) miss.push([c.slug,"map",k]);
+            for(const st of (c.stats||[])) for(const k of [st.key,st.real].filter(Boolean)) if(!(S.weighted&&S.weighted[k])) miss.push([c.slug,"stat",k]);}}
+          console.log(JSON.stringify(miss));''')
+>       assert out == []
+E       AssertionError: assert [['population...'med_income']] == []
+E         
+E         Left contains 6 more items, first extra item: ['population-migration', 'stat', 'intl_mig_rate']
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         - []
+E         + [
+E         +     [
+E         +         'population-migration',
+E         +         'stat',
+E         +         'intl_mig_rate',
+E         +     ],
+E         +     [
+E         +         'population-migration',
+E         +         'stat',
+E         +         'natural_rate',
+E         +     ],
+E         +     [
+E         +         'business-dynamics',
+E         +         'stat',
+E         +         'estab_change_pct',
+E         +     ],
+E         +     [
+E         +         'housing-affordability',
+E         +         'stat',
+E         +         'home_value_change_pct',
+E         +     ],
+E         +     [
+E         +         'housing-affordability',
+E         +         'stat',
+E         +         'rent_change_pct',
+E         +     ],
+E         +     [
+E         +         'geography-of-prosperity',
+E         +         'stat',
+E         +         'med_income',
+E         +     ],
+E         + ]
+
+tests/test_site_views.py:101: AssertionError
+========================= 1 failed, 47 passed in 4.77s =========================
