@@ -94,3 +94,4 @@ for k, v in res["sources"].items():
     facts = "; ".join(f"{a}={b}" for a, b in v.items() if a != "ok")
     lines.append(f"| {k} | {v['ok']} | {facts[:400]} |")
 (OUT / "REAL_DATA_AUDIT.md").write_text("\n".join(lines) + "\n")
+# rerun with CENSUS_API_KEY
