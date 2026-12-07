@@ -1,0 +1,30 @@
+name: historical-validation
+# Validates 1990s files and builds the county-year comparability table on a GitHub runner; commits evidence to the feature branch only.
+on:
+  workflow_dispatch:
+  push:
+    branches: [phase1-corrections]
+    paths: [".github/workflows/historical-validation.yml", "pipeline/historical_validation.py", "audit/.val_rerun"]
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - name: Unit tests for the validation module
+        run: python -m pytest tests/test_historical_validation.py -q
+      - name: Validate 1990s files and build comparability table
+        run: python pipeline/historical_validation.py 2>&1 | tee audit/historical_validation_log.txt
+      - name: Commit evidence to feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audit data/historical_audit
+          git commit -m "Historical validation evidence (automated) [skip ci]" || echo "nothing to commit"
+          git pull --rebase origin phase1-corrections
+          git push origin HEAD:phase1-corrections
