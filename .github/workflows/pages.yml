@@ -1,0 +1,47 @@
+name: pages
+# Builds and verifies the static site. DEPLOYS ONLY when run manually from main with deploy=true,
+# so nothing is published from the feature branch. Merging to main and publishing need the owner's approval.
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Publish to GitHub Pages (only honoured on main)"
+        type: boolean
+        default: false
+  push:
+    branches: [phase1-corrections]
+    paths: ["docs/**", ".github/workflows/pages.yml"]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - name: Tests (synthetic fixtures + JS helpers on the committed real data)
+        run: python -m pytest -q -rs
+      - name: Verify the site is self-contained and uses relative links
+        run: |
+          set -e
+          for f in docs/index.html docs/explorer.html docs/data/counties.json docs/data/summary.json docs/data/meta.json docs/assets/app.js docs/assets/chapters.js; do test -s "$f" || { echo "missing $f"; exit 1; }; done
+          if grep -rEn '(href|src)="/[^/]' docs --include=*.html; then echo "absolute paths break project Pages"; exit 1; fi
+          python -c "import json;json.load(open('docs/data/summary.json'));json.load(open('docs/data/counties.json'))"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: docs }
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.deploy
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

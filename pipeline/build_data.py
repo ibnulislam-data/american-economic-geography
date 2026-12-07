@@ -262,6 +262,21 @@ def weighted_summary(df, cols, weight="pop_base"):
     return out
 
 
+REGIONAL_COLS = ["pop_change_pct", "dom_mig_rate", "intl_mig_rate", "natural_rate", "emp_change_pct", "estab_change_pct", "wage_change_pct",
+                 "wage_change_real_pct", "income_change_pct", "income_change_real_pct", "home_value_change_pct", "home_value_change_real_pct",
+                 "rent_change_pct", "rent_change_real_pct", "price_to_income", "rent_burden", "med_income"]
+
+
+def missing_record(df):
+    """Per-variable count of counties with no value, and the Connecticut status. A record of gaps, never a fill."""
+    cols = [c for c in df.columns if c not in ("fips", "state", "county", "region")]
+    miss = {c: int(df[c].isna().sum()) for c in cols if df[c].isna().any()}
+    ct = df[df.fips.str.startswith("09")]
+    return {"n_counties": int(len(df)), "missing_by_variable": miss,
+            "connecticut": {"n_rows": int(len(ct)), "geography": "planning regions (Census PEP / ACS 2020-2024 / QCEW 2025)",
+                            "change_measures_available": int(ct["income_change_pct"].notna().sum()) if "income_change_pct" in ct else 0}}
+
+
 def significance_summary(df):
     out = {}
     for c in [c for c in df.columns if c.endswith("_change_real_sig")]:
@@ -348,6 +363,10 @@ def summarize(df, meta):
                                           "home_value_change_real_pct", "rent_change_real_pct", "price_to_income", "rent_burden",
                                           "wage_change_real_pct", "wage_change_pct"])
     S["significance"] = significance_summary(df)
+    inf = meta.get("inflation") or {}
+    S["inflation"] = {k: inf[k] for k in ("index", "primary_index_status", "real_columns", "validated", "validation", "factors", "caveat_2025", "site_default") if k in inf}
+    S["regional_weighted"] = {name: weighted_summary(g, REGIONAL_COLS) for name, g in df.groupby("region")}
+    S["missing"] = missing_record(df)
     if "typology" in df:
         t = df.dropna(subset=["typology"]).groupby("typology").agg(n=("fips", "size"), pop=("pop_latest", "sum"))
         S["typology"] = {"thresholds": meta["typology_thresholds"],

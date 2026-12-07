@@ -96,3 +96,13 @@ def test_parse_acs_keeps_margin_columns_and_nulls_jam_values():
             ["A", "10", "50000", "1", "1", "1", "1", "-555555555", "01", "001"]]
     out = b.parse_acs(rows)
     assert "med_income_moe" in out and np.isnan(out.loc[0, "med_income_moe"])
+
+
+def test_regional_weighted_and_missing_record_are_reported_not_filled():
+    df = pd.DataFrame({"fips": ["01001", "01003", "09110"], "region": ["South", "South", "Northeast"], "pop_base": [100, 300, 50],
+                       "income_change_pct": [10.0, np.nan, np.nan]})
+    r = b.weighted_summary(df[df.region == "South"], ["income_change_pct"])
+    assert r["income_change_pct"]["n"] == 1 and r["income_change_pct"]["weighted_mean"] == 10.0
+    m = b.missing_record(df)
+    assert m["missing_by_variable"]["income_change_pct"] == 2 and m["connecticut"]["n_rows"] == 1
+    assert m["connecticut"]["change_measures_available"] == 0

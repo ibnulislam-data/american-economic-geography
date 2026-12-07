@@ -19,14 +19,18 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
-      - name: Tests
-        run: mkdir -p audit && python -m pytest -v -rs 2>&1 | tee audit/pytest_output.txt || true
       - name: Source audit
         run: python pipeline/audit_sources.py
       - name: Pipeline run (real data)
-        run: python pipeline/build_data.py 2>&1 | tee audit/pipeline_run_log.txt || true
+        run: mkdir -p audit && python pipeline/build_data.py 2>&1 | tee audit/pipeline_run_log.txt || true
+      - name: Tests (after the pipeline, so JS tests exercise the real data)
+        run: python -m pytest -v -rs 2>&1 | tee audit/pytest_output.txt || true
       - name: Generate findings from pipeline output
         run: python analysis/make_findings.py
+      - name: Browser smoke test (headless Chromium)
+        run: |
+          pip install playwright && python -m playwright install --with-deps chromium
+          python tests/browser/smoke_browser.py 2>&1 | tee audit/browser_smoke_output.txt || true
       - name: Commit results to feature branch
         run: |
           git config user.name "github-actions[bot]"

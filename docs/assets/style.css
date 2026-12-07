@@ -33,3 +33,7 @@ ul.tight li{margin:.25rem 0}code{font-size:.88em;background:var(--card);padding:
 @media(max-width:600px){body{font-size:16px}h1{font-size:1.7rem}.bars{grid-template-columns:1fr 1fr auto}}
 select,input{max-width:100%}.ctl label{white-space:nowrap}
 pre{overflow-x:auto;background:var(--card);padding:.8rem;border:1px solid var(--rule);border-radius:6px;font-size:.85rem;line-height:1.5}pre code{background:none;padding:0}
+
+.hl{font-weight:700;color:var(--accent)}button.lnk{all:unset;cursor:pointer;color:var(--accent);text-decoration:underline;font:inherit}
+button.lnk:focus-visible{outline:2px solid var(--accent)}h4{font:600 .95rem -apple-system,sans-serif;margin:1rem 0 .2rem;color:var(--muted)}
+.ctl label{display:inline-flex;gap:.25rem;align-items:center}#detail{scroll-margin-top:1rem}

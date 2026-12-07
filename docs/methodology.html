@@ -25,6 +25,12 @@
 <p>Census Business Dynamics Statistics (establishment births and deaths), FHFA house price indexes, BEA regional income and GDP, County Business Patterns, QCEW by industry, and IRS Statistics of Income county migration data. None of these has been retrieved or analysed in this build, and no results on this site depend on them.</p>
 <h2>Data status of the latest run</h2>
 <div id="data-status"></div>
+<h2>Inflation adjustment (real dollars)</h2>
+<p>Dollar values are published nominal and are the site default. An optional <em>real</em> view converts the earlier period into the dollars of the later period with the ratio of annual-average price-index values, applies one national factor to all counties, and then recomputes the percent change: real change = (1 + nominal change) &divide; factor &minus; 1. The preferred index is the R-CPI-U-RS, which Census uses for ACS dollars; its 2024 annual value could not be verified from an official source in this build, so the all-items CPI-U (BLS series CUUR0000SA0) is used as a documented fallback and index values are retrieved at run time. See <code>analysis/INFLATION_ADJUSTMENT.md</code>.</p>
+<div id="inflation-status"></div>
+<h2>Margins of error, weighting and missing data</h2>
+<p>ACS estimates carry 90% margins of error; a change is called statistically significant only when it exceeds the combined margin. Summaries are shown for the typical county (each county equal) and for the typical resident (weighted by April 2020 population); the two answer different questions. Missing values are recorded, not imputed.</p>
+<div id="data-record"></div>
 <h2>Derived variables</h2>
 <div class="scroll"><table><thead><tr><th>Variable</th><th>Definition</th></tr></thead><tbody>
 <tr><td>pop_change_pct</td><td>(latest July 1 estimate / April 2020 estimates base &minus; 1) &times; 100</td></tr>

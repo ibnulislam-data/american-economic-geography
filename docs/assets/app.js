@@ -12,6 +12,32 @@
     for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(k));
     return e;
   }
+  /* ---------- interactive views (nominal default; shareable through the URL hash) ---------- */
+  const VIEW = Object.assign({}, window.VIEW_DEFAULT), subs = [];
+  (function () { const p = new URLSearchParams(location.hash.slice(1)); if (p.get("basis") === "real") VIEW.basis = "real"; if (p.get("weight") === "resident") VIEW.weight = "resident"; if (p.get("sig") === "1") VIEW.sig = true; })();
+  const onView = f => subs.push(f);
+  function setView(patch) {
+    Object.assign(VIEW, patch); if (VIEW.basis !== "real") VIEW.sig = false;
+    const p = new URLSearchParams(); if (VIEW.basis === "real") p.set("basis", "real"); if (VIEW.weight === "resident") p.set("weight", "resident"); if (VIEW.sig) p.set("sig", "1");
+    try { history.replaceState(null, "", location.pathname + location.search + (p.toString() ? "#" + p : "")); } catch (e) { /* non-critical */ }
+    subs.forEach(f => f());
+  }
+  function viewBar(ctx) {
+    const inf = ctx.S.inflation || {}, realOk = !!inf.real_columns, v = inf.validation || {};
+    const radio = (name, val, text, checked, disabled) => { const i = h("input", { type: "radio", name, value: val }); i.checked = checked; i.disabled = !!disabled; i.addEventListener("change", () => setView({ [name]: val })); return h("label", {}, i, " " + text); };
+    const sig = h("input", { type: "checkbox" }); sig.addEventListener("change", () => setView({ sig: sig.checked }));
+    const note = h("p", { class: "src" });
+    const sync = () => { sig.checked = VIEW.sig; sig.disabled = !(realOk && VIEW.basis === "real");
+      note.textContent = VIEW.basis === "real"
+        ? `Real = dollar changes between the two ACS (or QCEW) periods adjusted with annual-average CPI-U${realOk && v.our_real_change_pct != null ? `. National check: this method gives ${F.pct(v.our_real_change_pct)} real change in median household income versus Census's published ${F.pct(v.census_published_pct)} (${v.passed ? "within" : "OUTSIDE"} the pre-set ${v.tolerance_pp}-point tolerance). Census uses the R-CPI-U-RS, which is not used here, so real values are close approximations` : " (not available in this build)"}.`
+        : "Nominal = values as published; the two ACS periods are each in the dollars of their own final year (2019, 2024), so dollar changes include general price growth.";
+      document.querySelectorAll('input[name="basis"]').forEach(x => x.checked = x.value === VIEW.basis); document.querySelectorAll('input[name="weight"]').forEach(x => x.checked = x.value === VIEW.weight); };
+    onView(sync); sync();
+    return h("div", { class: "viz", id: "views" }, h("h3", {}, "View options"), h("div", { class: "ctl" },
+      h("b", {}, "Dollars:"), radio("basis", "nominal", "Nominal (default)", VIEW.basis === "nominal"), radio("basis", "real", "Real (CPI-U adjusted)", VIEW.basis === "real", !realOk),
+      h("b", {}, "Summaries:"), radio("weight", "county", "Typical county", VIEW.weight === "county"), radio("weight", "resident", "Typical resident (population-weighted)", VIEW.weight === "resident"),
+      h("label", {}, sig, " Show only statistically significant changes (real dollars, 90% margins)")), note);
+  }
   const fill = (s, S) => { const w = S ? W(S) : {}; return s.replace(/\{(pop|acs|qcew)\}/g, (_, k) => w[k] || "n/a"); };
 
   /* ---------- shell ---------- */
@@ -52,22 +78,28 @@
     if (spec.mode === "div") { const m = Math.max(Math.abs(q(.05)), Math.abs(q(.95))) || 1; return { color: d3.scaleDiverging(d3.interpolateRdBu).domain([-m, 0, m]).clamp(true), domain: [-m, m] }; }
     return { color: d3.scaleSequential(d3.interpolateYlGnBu).domain([q(.05), q(.95)]).clamp(true), domain: [q(.05), q(.95)] };
   }
-  function mapViz(rows, specs, S) {
-    const avail = specs.filter(s => has(rows, s.key));
+  const NS = "#ece6d4";   /* change measured but not statistically significant at 90% */
+  function mapViz(rows, specs, S, opts) {
+    opts = opts || {};
+    const avail = specs.filter(s => has(rows, s.key) || (s.real && has(rows, s.real)));
     if (!avail.length) return h("div", { class: "note" }, "The data needed for this map were not available in the latest pipeline run (see Methodology, data status).");
-    const host = h("div", {}), sel = h("select", { "aria-label": "Map variable" }, avail.map((s, i) => h("option", { value: i }, fill(s.label, S))));
+    const host = h("div", {}), sel = h("select", { "aria-label": "Map variable" });
+    const fillOpts = () => { const cur = sel.value || "0"; sel.replaceChildren(...avail.map((s, i) => h("option", { value: i }, fill(window.resolveSpec(s, VIEW).label, S)))); sel.value = cur; }; fillOpts();
     const box = h("div", { class: "viz" }, h("h3", {}, "County map"), h("div", { class: "ctl" }, h("label", {}, "Show: "), sel), host,
-      h("p", { class: "src" }, "Grey = no matching data (including counties whose boundaries or codes changed between sources, e.g. Connecticut). Colour scales are clipped at the 5th and 95th percentiles. Hover for values."));
+      h("p", { class: "src" }, "Grey = no matching data (including counties whose boundaries or codes changed between sources, e.g. Connecticut). Colour scales are clipped at the 5th and 95th percentiles. Hover for values" + (opts.onSelect ? "; click a county for its full profile." : ".") + " Cream = change not statistically significant at 90% (only when the significance filter is on)."));
     async function draw() {
-      const spec = avail[+sel.value]; host.textContent = "Loading map\u2026";
+      const spec = window.resolveSpec(avail[+sel.value], VIEW);
+      if (!has(rows, spec.key)) { host.replaceChildren(h("div", { class: "note" }, "This measure is not available in the current view (the data it needs were not produced in the latest run).")); return; }
+      host.textContent = "Loading map\u2026";
       let topo; try { topo = await loadTopo(); } catch (e) { host.textContent = "County geometry could not be loaded (requires access to cdn.jsdelivr.net)."; return; }
       const feats = topojson.feature(topo, topo.objects.counties).features, by = new Map(rows.map(r => [r.fips, r]));
       const sc = spec.mode === "cat" ? null : scaleFor(spec, rows.map(r => r[spec.key]));
-      const col = r => { const v = r && r[spec.key]; return v == null ? NOFILL : spec.mode === "cat" ? (TYP[v] || NOFILL) : sc.color(v); };
+      const col = r => { const v = r && r[spec.key]; if (v == null) return NOFILL; if (spec.sigKey && r[spec.sigKey] === 0) return NS; return spec.mode === "cat" ? (TYP[v] || NOFILL) : sc.color(v); };
       const path = d3.geoPath(d3.geoAlbersUsa().scale(1280).translate([480, 300]));
       const svg = d3.create("svg").attr("viewBox", "0 0 960 650").attr("role", "img").attr("aria-label", fill(spec.label, S));
       svg.append("g").selectAll("path").data(feats).join("path").attr("d", path).attr("fill", d => col(by.get(d.id)))
-        .on("mousemove", (ev, d) => tip(ev, tipHtml(spec, by.get(d.id)))).on("mouseleave", tipHide);
+        .attr("style", opts.onSelect ? "cursor:pointer" : null).on("mousemove", (ev, d) => tip(ev, tipHtml(spec, by.get(d.id)))).on("mouseleave", tipHide)
+        .on("click", (ev, d) => { const r = by.get(d.id); if (r && opts.onSelect) opts.onSelect(r); });
       svg.append("path").attr("d", path(topojson.mesh(topo, topo.objects.states, (a, b) => a !== b))).attr("fill", "none").attr("stroke", "#fff").attr("stroke-width", .7).attr("pointer-events", "none");
       const lg = svg.append("g").attr("transform", "translate(250,615)").style("font", "12px sans-serif").style("fill", "currentColor");
       if (spec.mode === "cat") Object.entries(TYP).forEach(([k, c], i) => { lg.append("rect").attr("x", (i % 2) * 230 - 40).attr("y", Math.floor(i / 2) * 16 - 12).attr("width", 11).attr("height", 11).attr("fill", c); lg.append("text").attr("x", (i % 2) * 230 - 24).attr("y", Math.floor(i / 2) * 16 - 2).text(k); });
@@ -79,7 +111,7 @@
       }
       host.replaceChildren(svg.node());
     }
-    sel.addEventListener("change", draw); draw(); return box;
+    sel.addEventListener("change", draw); onView(() => { fillOpts(); draw(); }); draw(); return box;
   }
 
   /* ---------- bars, scatter, tables ---------- */
@@ -119,6 +151,46 @@
     return h("div", { class: "viz" }, h("h3", {}, "Rank correlation matrix"), t, h("p", { class: "src" }, c.method + ". Descriptive only; correlation does not establish causation."));
   }
 
+
+  /* ---------- typical county vs typical resident ---------- */
+  function statsPanel(S, stats) {
+    const box = h("div", { class: "viz" }), body = h("div", {});
+    box.append(h("h3", {}, "Typical county vs. typical resident"), body,
+      h("p", { class: "src" }, "County statistics treat every county equally; resident statistics weight each county by its April 2020 population, so they describe the experience of the average person. Only counties with a value for the measure are included (n shown). The highlighted columns follow the \u201cSummaries\u201d option above."));
+    const render = () => {
+      const w = VIEW.weight === "resident", cell = (v, f, hl) => h("span", { class: hl ? "hl" : "" }, v == null ? "\u2014" : fmtv(f, v));
+      const rows = stats.map(st => { const r = window.statRow(S, st, VIEW); return r ? [st.label + (r.key !== st.key ? " \u2014 real" : ""), F.int(r.n), cell(r.unweighted_median, st.fmt, !w), cell(r.weighted_median, st.fmt, w), cell(r.unweighted_mean, st.fmt, false), cell(r.weighted_mean, st.fmt, false)] : null; }).filter(Boolean);
+      body.replaceChildren(rows.length ? table(["Measure", "Counties (n)", "Median county", "Median resident", "Mean county", "Mean resident"], rows) : h("div", { class: "note" }, "Summary statistics were not produced for these measures in the latest run."));
+    };
+    onView(render); render(); return box;
+  }
+  const REG_MEASURES = [{ key: "pop_change_pct", label: "Population change since April 2020 (%)", fmt: "pct" }, { key: "dom_mig_rate", label: "Net domestic migration (% of 2020 base)", fmt: "pct" }, { key: "intl_mig_rate", label: "Net international migration (% of 2020 base)", fmt: "pct" },
+    { key: "natural_rate", label: "Natural change (% of 2020 base)", fmt: "pct" }, { key: "emp_change_pct", label: "Change in covered employment (%)", fmt: "pct" }, { key: "estab_change_pct", label: "Change in establishments (%)", fmt: "pct" },
+    { key: "wage_change_pct", real: "wage_change_real_pct", label: "Change in wage per worker (%)", fmt: "pct" }, { key: "income_change_pct", real: "income_change_real_pct", label: "Change in median household income (%)", fmt: "pct" },
+    { key: "home_value_change_pct", real: "home_value_change_real_pct", label: "Change in median home value (%)", fmt: "pct" }, { key: "rent_change_pct", real: "rent_change_real_pct", label: "Change in median gross rent (%)", fmt: "pct" },
+    { key: "price_to_income", label: "Price-to-income ratio", fmt: "ratio" }, { key: "rent_burden", label: "Median rent as % of income", fmt: "plain" }, { key: "med_income", label: "Median household income ($)", fmt: "usd" }];
+  function regionCompare(S) {
+    const rw = S.regional_weighted || {}, avail = REG_MEASURES.filter(m => Object.values(rw).some(r => r[m.key])), sel = h("select", { "aria-label": "Regional measure" }, avail.map((m, i) => h("option", { value: i }, m.label)));
+    const out = h("div", {}), box = h("div", { class: "viz" }, h("h3", {}, "Regional comparison"), h("div", { class: "ctl" }, h("label", {}, "Measure: "), sel), out);
+    if (!avail.length) return h("div", { class: "note" }, "Regional summaries were not produced in the latest run.");
+    const render = () => {
+      const m = avail[+sel.value], k = window.statKey(m, VIEW), res = VIEW.weight === "resident", real = k !== m.key;
+      const list = Object.entries(rw).map(([name, r]) => r[k] ? { name, value: res ? r[k].weighted_median : r[k].unweighted_median, n: r[k].n } : null).filter(x => x && x.value != null).sort((a, b) => b.value - a.value);
+      out.replaceChildren(list.length ? barList((res ? "Typical resident (population-weighted median)" : "Typical county (median)") + " \u2014 " + m.label + (real ? ", real" : ""), list.map(x => ({ name: `${x.name} (n=${x.n})`, value: x.value })), m.fmt) : h("div", { class: "note" }, "Not available for this view."));
+    };
+    sel.addEventListener("change", render); onView(render); render(); return box;
+  }
+  function detailCard(host) {
+    const show = r => {
+      const d = window.detailSections(r);
+      host.replaceChildren(h("h3", {}, `${r.county}, ${r.state}`), ...d.sections.map(([t, rows]) => h("div", {}, h("h4", {}, t), table(["Measure", "Value"], rows.map(([a, b]) => [a, b])))),
+        ...d.notes.map(t => h("div", { class: "note" }, t)),
+        h("p", { class: "src" }, "\u00b1 = 90% margin of error (ACS). Real = CPI-U adjusted (fallback index; see Methodology). Nominal and real changes are both shown; neither is a causal estimate."));
+      host.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    };
+    return show;
+  }
+
   /* ---------- pages ---------- */
   function chapterPage(ctx) {
     const i = C.findIndex(x => x.slug === PAGE), c = C[i], m = $("#main"), S = ctx && ctx.S;
@@ -129,6 +201,8 @@
     else {
       const f = c.findings(ctx); m.append(h("h2", {}, "Findings from the data"), h("ul", { class: "tight" }, f.map(t => h("li", { html: t }))),
         h("p", { class: "src" }, "Sentences above are generated from the processed data at page load. Interpretation is limited to description."));
+      if (c.maps.length || c.stats) m.append(h("h2", {}, "Interactive views"), viewBar(ctx));
+      if (c.stats) m.append(statsPanel(S, c.stats));
       if (c.maps.length) m.append(h("h2", {}, "Map"), mapViz(ctx.rows, c.maps, S));
       if (c.rankings.length) { m.append(h("h2", {}, "Rankings")); c.rankings.forEach(([k, t, f2]) => { if (S.rankings[k]) m.append(barList(t, S.rankings[k], f2)); }); }
       c.scatters.forEach(sp => { if (!m.querySelector("h2.sc")) m.append(h("h2", { class: "sc" }, "Relationships")); m.append(scatter(ctx.rows, sp, S)); });
@@ -161,13 +235,20 @@
     const S = ctx.S, rr = window.regionRows(S);
     $("#regions").append(table(["Region", "Population (latest)", "Total change", "Domestic migration", "International migration", "Natural change", "Other (Census residual)", "Covered employment change", "Median price/income"],
       rr.map(r => { const s0 = S.regions.find(x => x.region === r.region); return [r.region, F.int(r.pop_latest), F.pct(r.g, 2), F.pct(r.dm, 2), F.pct(r.im, 2), F.pct(r.nc, 2), r.rs != null ? F.pct(r.rs, 2) : "\u2014", s0.emp_base ? F.pct((s0.emp_latest / s0.emp_base - 1) * 100) : "\u2014", s0.median_price_to_income != null ? F.ratio(s0.median_price_to_income) : "\u2014"]; })));
+    const detailHost = h("div", { class: "viz", id: "detail" }, h("p", { class: "src" }, "Click a county on the map, or choose one from the lookup below, to see its full profile with margins of error.")), showDetail = detailCard(detailHost);
+    $("#views-host").append(viewBar(ctx)); $("#compare-host").append(regionCompare(S));
+    const allMaps = []; window.CHAPTERS.forEach(c => c.maps.forEach(mp => { if (!allMaps.some(x => x.key === mp.key)) allMaps.push(mp); }));
+    $("#map-host").append(mapViz(ctx.rows, allMaps, S, { onSelect: showDetail })); $("#detail-host").append(detailHost);
     const cases = $("#cases");
     [["pop_gain_abs", "Largest absolute gains", "int"], ["pop_loss_abs", "Largest absolute losses", "int"], ["pop_gain_pct", "Fastest growth (10k+ base)", "pct"], ["pop_loss_pct", "Fastest decline (10k+ base)", "pct"]].forEach(([k, t, f]) => cases.append(h("div", { class: "card" }, h("h3", {}, t), h("ol", { class: "tight" }, S.rankings[k].slice(0, 5).map(d => h("li", {}, `${d.name}: ${fmtv(f, d.value)}`))))));
-    const cols = [["pop_latest", "Population", "int"], ["pop_change_pct", "Pop. change", "pct"], ["dom_mig_rate", "Net domestic migration", "pct"], ["emp_change_pct", "Employment change", "pct"], ["price_to_income", "Price/income", "ratio"]];
-    const q = h("input", { type: "search", placeholder: "Search county or state\u2026", "aria-label": "Search counties" }), so = h("select", { "aria-label": "Sort by" }, cols.map(([k, t]) => h("option", { value: k }, "Sort: " + t))), out = h("div", {});
+    const baseCols = [["pop_latest", "Population", "int"], ["pop_change_pct", "Pop. change", "pct"], ["dom_mig_rate", "Net domestic migration", "pct"], ["emp_change_pct", "Employment change", "pct"], ["income_change_pct", "Income change", "pct", "income_change_real_pct"], ["price_to_income", "Price/income", "ratio"]];
+    const colsNow = () => baseCols.map(([k, t, f, real]) => VIEW.basis === "real" && real ? [real, t + " (real)", f] : [k, t, f]); let cols = colsNow();
+    const q = h("input", { type: "search", placeholder: "Search county or state\u2026", "aria-label": "Search counties" }), so = h("select", { "aria-label": "Sort by" }), out = h("div", {});
+    const fillSort = () => { const cur = so.selectedIndex < 0 ? 1 : so.selectedIndex; cols = colsNow(); so.replaceChildren(...cols.map(([k, t]) => h("option", { value: k }, "Sort: " + t))); so.selectedIndex = cur; }; fillSort();
     const render = () => { const t = q.value.toLowerCase(), k = so.value; const d = ctx.rows.filter(r => (r.county + ", " + r.state).toLowerCase().includes(t)).sort((a, b) => (b[k] ?? -Infinity) - (a[k] ?? -Infinity)).slice(0, 30);
-      out.replaceChildren(table(["County", ...cols.map(c => c[1])], d.map(r => [r.county + ", " + r.state, ...cols.map(([k2, , f]) => fmtv(f, r[k2]))])), h("p", { class: "src" }, `Showing up to 30 of ${F.int(ctx.rows.length)} counties. \u2014 = not available.`)); };
-    q.addEventListener("input", render); so.addEventListener("change", render); $("#counties").append(h("div", { class: "ctl" }, q, so), out); render();
+      const link = r => { const b = h("button", { type: "button", class: "lnk" }, r.county + ", " + r.state); b.addEventListener("click", () => showDetail(r)); return b; };
+      out.replaceChildren(table(["County", ...cols.map(c => c[1])], d.map(r => [link(r), ...cols.map(([k2, , f]) => fmtv(f, r[k2]))])), h("p", { class: "src" }, `Showing up to 30 of ${F.int(ctx.rows.length)} counties; click a name for its full profile. \u2014 = not available.`)); };
+    q.addEventListener("input", render); so.addEventListener("change", render); onView(() => { fillSort(); render(); }); $("#counties").append(h("div", { class: "ctl" }, q, so), out); render();
   }
   function methodPage(ctx) {
     const t = $("#data-status"); if (!t) return;
@@ -175,6 +256,24 @@
     const w = ctx.S.windows;
     t.append(h("p", {}, `Last pipeline run: ${ctx.meta.retrieved_utc} (UTC). Windows used: population ${w.pop_years.join("\u2013")}; ACS ${w.acs ? (w.acs[0] - 4) + "\u2013" + w.acs[0] + " vs " + (w.acs[1] - 4) + "\u2013" + w.acs[1] : "not available"}; QCEW ${w.qcew ? w.qcew.join(" vs ") : "not available"}.`),
       table(["Source", "Status", "URL / error"], Object.values(ctx.meta.sources).map(s => [s.label || "(not attempted)", s.status || "\u2014", h("span", {}, s.url ? h("a", { href: s.url }, s.url) : "", s.error ? h("div", { class: "src" }, s.error) : "")])));
+  }
+  function methodExtras(ctx) {
+    const inf = ctx.S.inflation, host = $("#inflation-status");
+    if (host) {
+      if (!inf || !inf.real_columns) host.append(h("div", { class: "note" }, "Real-dollar columns were not produced in the latest run; only nominal values are shown."));
+      else { const v = inf.validation || {}, f = inf.factors || {};
+        host.append(h("ul", { class: "tight" }, h("li", {}, h("b", {}, "Index used: "), inf.index + "."), h("li", {}, h("b", {}, "Primary-index status: "), inf.primary_index_status),
+          h("li", {}, h("b", {}, "Factors: "), `ACS (${ctx.S.windows.acs[0]} \u2192 ${ctx.S.windows.acs[1]} dollars) = ${f.acs ? f.acs.toFixed(4) : "n/a"}; QCEW (${ctx.S.windows.qcew[0]} \u2192 ${ctx.S.windows.qcew[1]}) = ${f.qcew ? f.qcew.toFixed(4) : "n/a"}. One national factor is applied to every county; local price differences are not adjusted for.`),
+          h("li", {}, h("b", {}, "National validation: "), v.our_real_change_pct != null ? `real change in national median household income ${F.pct(v.our_real_change_pct)} by this method vs. ${F.pct(v.census_published_pct)} published by the Census Bureau (gap ${F.num(v.gap_pp, 1)} points; tolerance ${v.tolerance_pp}; ${v.passed ? "passed" : "NOT passed"}).` : "not available."),
+          ...(inf.caveat_2025 ? [h("li", {}, h("b", {}, "Caveat: "), inf.caveat_2025)] : []), h("li", {}, h("b", {}, "Site default: "), (inf.site_default || "nominal") + ". Real values are an optional view.")));
+      }
+    }
+    const rec = $("#data-record");
+    if (rec && ctx.S.missing) { const m = ctx.S.missing, rowsM = Object.entries(m.missing_by_variable).sort((a, b) => b[1] - a[1]);
+      rec.append(h("p", {}, `${F.int(m.n_counties)} county-equivalents. Counties with no value are left blank, never filled. Connecticut: ${m.connecticut.n_rows} rows on ${m.connecticut.geography}; ${m.connecticut.change_measures_available} have ACS change measures.`),
+        table(["Variable", "Counties with no value"], rowsM.map(([k, n]) => [k, F.int(n)])));
+      const sg = ctx.S.significance; if (sg) rec.append(h("h3", {}, "Statistical significance of ACS changes"), table(["Measure", "Testable counties", "Significant at 90%", "Share"], Object.entries(sg).map(([k, v]) => [k.replace("_change_real_sig", " (real change)"), F.int(v.n_testable), F.int(v.n_significant), F.share(v.share_significant)])), h("p", { class: "src" }, "Test: absolute difference exceeds sqrt(MOE\u2081\u00b2 + MOE\u2082\u00b2), the Census Bureau's approach for non-overlapping 5-year periods; the earlier-period margin is scaled by the same CPI factor as its estimate."));
+    }
   }
   function conclusionPage(ctx) {
     const r = $("#recap"); if (!r) return; if (!ctx) { r.append(noData()); return; }
@@ -187,7 +286,7 @@
       if (C.some(c => c.slug === PAGE)) chapterPage(ctx);
       else if (PAGE === "index") homePage(ctx);
       else if (PAGE === "explorer") explorerPage(ctx);
-      else if (PAGE === "methodology") methodPage(ctx);
+      else if (PAGE === "methodology") { methodPage(ctx); if (ctx) methodExtras(ctx); }
       else if (PAGE === "conclusion") conclusionPage(ctx);
     } catch (e) { console.error(e); $("#main").append(h("div", { class: "note" }, "A display error occurred: " + e.message)); }
   })();
