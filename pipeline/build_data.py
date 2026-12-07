@@ -42,6 +42,10 @@ SCENARIO_HORIZON = 2035     # mechanical extrapolation target: July 1, 2035
 ACS_VARS = {"B01003_001E": "acs_pop", "B19013_001E": "med_income", "B25077_001E": "med_home_value",
             "B25064_001E": "med_rent", "B25071_001E": "rent_burden", "B25001_001E": "housing_units"}
 
+# 90% margins of error published with each ACS estimate (Census convention: z = 1.645)
+ACS_MOE_VARS = {"B19013_001M": "med_income_moe", "B25077_001M": "med_home_value_moe", "B25064_001M": "med_rent_moe"}
+Z90 = 1.645
+
 
 def get(url, **kw):
     r = requests.get(url, headers=HEADERS, timeout=180, **kw)
@@ -88,10 +92,20 @@ def acs_json(resp, key_present=False):
 def parse_acs(rows):
     df = pd.DataFrame(rows[1:], columns=rows[0])
     df["fips"] = df["state"] + df["county"]
-    for v, n in ACS_VARS.items():
+    allv = {**ACS_VARS, **{k: v for k, v in ACS_MOE_VARS.items() if k in df}}
+    for v, n in allv.items():
         df[n] = pd.to_numeric(df[v], errors="coerce")
-        df.loc[df[n] < 0, n] = np.nan  # Census uses large negative sentinels for N/A
-    return df[["fips", *ACS_VARS.values()]]
+        df.loc[df[n] < 0, n] = np.nan  # Census uses large negative sentinels for N/A (also for jam-value MOEs)
+    return df[["fips", *allv.values()]]
+
+
+def change_is_significant(new, base_in_new_dollars, moe_new, moe_base_in_new_dollars):
+    """True/False when both margins exist, NaN otherwise. Census method: |difference| > z * sqrt(se1^2 + se2^2),
+    i.e. |diff| > sqrt(moe1^2 + moe2^2) when both MOEs are 90% margins. Different periods do not overlap."""
+    diff = (new - base_in_new_dollars).abs()
+    moe = np.sqrt(moe_new ** 2 + moe_base_in_new_dollars ** 2)
+    out = (diff > moe).astype(float)
+    return out.where(moe.notna() & diff.notna())
 
 
 def parse_qcew(df):
@@ -179,6 +193,9 @@ def derive(pop, acs_new, acs_old, q_new, q_old, factors=None):
             for v, name in (("med_income", "income"), ("med_home_value", "home_value"), ("med_rent", "rent")):
                 df[f"{v}_base_real"] = infl.to_target_dollars(df[f"{v}_base"], f)
                 df[f"{name}_change_real_pct"] = infl.real_pct_change(df[v], df[f"{v}_base"], f)
+                if f"{v}_moe" in df and f"{v}_moe_base" in df:
+                    df[f"{name}_change_real_sig"] = change_is_significant(
+                        df[v], df[f"{v}_base_real"], df[f"{v}_moe"], df[f"{v}_moe_base"] * f)
     if q_new is not None:
         df = df.merge(q_new, on="fips", how="left")
         df["wage_per_worker"] = df.wages / df.employment.where(df.employment > 0)
@@ -215,6 +232,43 @@ def typology(df):
 def rank(df, col, n=10, asc=False, min_pop=0):
     d = df[df.pop_base >= min_pop].dropna(subset=[col]).sort_values(col, ascending=asc).head(n)
     return [{"fips": r.fips, "name": f"{r.county}, {r.state}", "value": round(float(r[col]), 2)} for _, r in d.iterrows()]
+
+
+def weighted_mean(x, w):
+    ok = x.notna() & w.notna() & (w > 0)
+    return float((x[ok] * w[ok]).sum() / w[ok].sum()) if ok.any() else None
+
+
+def weighted_median(x, w):
+    ok = x.notna() & w.notna() & (w > 0)
+    if not ok.any():
+        return None
+    d = pd.DataFrame({"x": x[ok], "w": w[ok]}).sort_values("x")
+    cum = d.w.cumsum()
+    return float(d.x[cum >= d.w.sum() / 2].iloc[0])
+
+
+def weighted_summary(df, cols, weight="pop_base"):
+    """County-unweighted vs population-weighted mean and median. Weighted = what the average RESIDENT experienced;
+    unweighted = what the average COUNTY experienced. Counties without a value are excluded from both, and n is reported."""
+    out = {}
+    for c in cols:
+        if c not in df:
+            continue
+        ok = df[c].notna() & (df[weight] > 0)
+        out[c] = {"n": int(ok.sum()), "unweighted_mean": float(df.loc[ok, c].mean()), "unweighted_median": float(df.loc[ok, c].median()),
+                  "weighted_mean": weighted_mean(df[c], df[weight]), "weighted_median": weighted_median(df[c], df[weight]),
+                  "weight": weight}
+    return out
+
+
+def significance_summary(df):
+    out = {}
+    for c in [c for c in df.columns if c.endswith("_change_real_sig")]:
+        v = df[c].dropna()
+        out[c] = {"n_testable": int(len(v)), "n_significant": int(v.sum()), "share_significant": float(v.mean()) if len(v) else None,
+                  "method": "|difference| > sqrt(MOE_new^2 + MOE_base^2), 90% margins; base converted to latest-period dollars"}
+    return out
 
 
 def reconcile(df):
@@ -290,6 +344,10 @@ def summarize(df, meta):
     c = df[keys].corr(method="spearman")
     S["correlations"] = {"method": "Spearman rank, pairwise complete observations", "keys": keys,
                          "matrix": [[None if pd.isna(v) else round(float(v), 3) for v in row] for row in c.values]}
+    S["weighted"] = weighted_summary(df, ["pop_change_pct", "dom_mig_rate", "emp_change_pct", "income_change_pct", "income_change_real_pct",
+                                          "home_value_change_real_pct", "rent_change_real_pct", "price_to_income", "rent_burden",
+                                          "wage_change_real_pct", "wage_change_pct"])
+    S["significance"] = significance_summary(df)
     if "typology" in df:
         t = df.dropna(subset=["typology"]).groupby("typology").agg(n=("fips", "size"), pop=("pop_latest", "sum"))
         S["typology"] = {"thresholds": meta["typology_thresholds"],
@@ -328,7 +386,7 @@ def main():
 
     key = os.environ.get("CENSUS_API_KEY", "").strip()
     def acs(year):
-        p = {"get": "NAME," + ",".join(ACS_VARS), "for": "county:*"}
+        p = {"get": "NAME," + ",".join([*ACS_VARS, *ACS_MOE_VARS]), "for": "county:*"}
         if key: p["key"] = key
         r = get(f"https://api.census.gov/data/{year}/acs/acs5", params=p)
         return parse_acs(acs_json(r, key_present=bool(key)))
@@ -364,6 +422,9 @@ def main():
         factors = inflation_factors(cpi, acs_year, [2019, q_year] if q_year else None)
         infl_meta["factors"] = factors
         if "acs" not in factors: infl_meta["note_acs"] = "CPI-U annual average missing for an ACS year; real ACS columns omitted"
+        if q_year == 2025 and "qcew" in factors:
+            infl_meta["caveat_2025"] = ("The 2025 CPI-U annual average is reported by BLS although October 2025 was not collected "
+                                        "(lapse in appropriations); treat real wage change to 2025 with that caveat.")
         if "qcew" not in factors: infl_meta["note_qcew"] = "CPI-U annual average missing for the QCEW comparison year; real wage columns omitted"
     except Exception as e:
         infl_meta["error"] = str(e)[:300]

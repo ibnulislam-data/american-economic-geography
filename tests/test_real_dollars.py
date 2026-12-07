@@ -60,3 +60,39 @@ def test_national_validation_pass_and_fail_are_reported_not_hidden():
     assert ok["passed"] and ok["gap_pp"] == pytest.approx(0.0, abs=1e-9)
     bad = b.national_validation(106.0, 100.0, 1.0)
     assert not bad["passed"] and bad["gap_pp"] == pytest.approx(1.6, abs=1e-9)
+
+
+def _acs_moe(scale):
+    d = _acs(scale)
+    d["med_income_moe"] = [2000.0, 3000.0]; d["med_home_value_moe"] = [10000.0, 20000.0]; d["med_rent_moe"] = [100.0, 200.0]
+    return d
+
+
+def test_significance_uses_combined_margin_and_base_is_converted():
+    # base 40,000 (x1.25 = 50,000) vs new 50,000: diff 0 -> not significant. 2nd county: 48,000*1.25=60,000 vs 60,000 -> 0.
+    d = b.derive(_pop(), _acs_moe(1.0), _acs_moe(0.8), None, None, {"acs": 1.25})
+    assert d.loc[0, "income_change_real_sig"] == 0.0
+    # make county 0 clearly different: new income 60,000 vs 50,000 base-real, moe sqrt(2000^2+(1600*1.25)^2)=2828 -> significant
+    a = _acs_moe(1.0); a.loc[0, "med_income"] = 60000.0
+    d2 = b.derive(_pop(), a, _acs_moe(0.8), None, None, {"acs": 1.25})
+    assert d2.loc[0, "income_change_real_sig"] == 1.0
+
+
+def test_significance_missing_margin_is_missing_not_false():
+    a = _acs_moe(1.0); a.loc[0, "med_income_moe"] = np.nan
+    d = b.derive(_pop(), a, _acs_moe(0.8), None, None, {"acs": 1.25})
+    assert np.isnan(d.loc[0, "income_change_real_sig"])
+
+
+def test_weighted_vs_unweighted_hand_check():
+    df = pd.DataFrame({"x": [10.0, 0.0, np.nan], "pop_base": [100, 300, 1000]})
+    s = b.weighted_summary(df, ["x"])["x"]
+    assert s["n"] == 2 and s["unweighted_mean"] == 5.0 and s["weighted_mean"] == pytest.approx(2.5)
+    assert s["weighted_median"] == 0.0   # 300 of 400 weight sits at x=0
+
+
+def test_parse_acs_keeps_margin_columns_and_nulls_jam_values():
+    rows = [["NAME", "B01003_001E", "B19013_001E", "B25077_001E", "B25064_001E", "B25071_001E", "B25001_001E", "B19013_001M", "state", "county"],
+            ["A", "10", "50000", "1", "1", "1", "1", "-555555555", "01", "001"]]
+    out = b.parse_acs(rows)
+    assert "med_income_moe" in out and np.isnan(out.loc[0, "med_income_moe"])
