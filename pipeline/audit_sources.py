@@ -89,6 +89,25 @@ try:
 except Exception as e:
     rec("us_atlas_counties", ok=False, error=repr(e)[:300])
 
+# 5. Price-index sources for the inflation phase (probe only: records what is reachable, estimates nothing)
+import re
+for key, url in [("cpi_urs_page", "https://www.bls.gov/cpi/research-series/r-cpi-u-rs-home.htm"),
+                 ("cpi_urs_page_alt", "https://www.bls.gov/cpi/research-series/home.htm")]:
+    try:
+        r = fetch(url)
+        links = sorted(set(re.findall(r'href="([^"]+\.(?:xlsx?|csv|txt|pdf))"', r.text, re.I)))
+        rec(key, ok=r.ok, status=r.status_code, bytes=len(r.content), data_links=links[:25],
+            mentions_allitems=bool(re.search("all items", r.text, re.I)))
+    except Exception as e:
+        rec(key, ok=False, error=repr(e)[:200])
+try:
+    r = requests.post("https://api.bls.gov/publicAPI/v1/timeseries/data/", json={"seriesid": ["CUUR0000SA0"], "startyear": "2019", "endyear": "2024", "annualaverage": True}, headers=UA, timeout=60)
+    j = r.json()
+    ann = [(d["year"], d["value"]) for d in j["Results"]["series"][0]["data"] if d["period"] == "M13"]
+    rec("cpi_u_api_annual_avg", ok=True, status=r.status_code, message=j.get("message"), annual=ann)
+except Exception as e:
+    rec("cpi_u_api_annual_avg", ok=False, error=repr(e)[:200])
+
 OUT.mkdir(exist_ok=True)
 (OUT / "real_data_audit.json").write_text(json.dumps(res, indent=2))
 lines = [f"# Real-data source audit\n\nRun (UTC): {res['run_utc']}\n", "| Source | OK | Key facts |", "|---|---|---|"]

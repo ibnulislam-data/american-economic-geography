@@ -32,3 +32,5 @@ All of the above has been exercised only on synthetic test fixtures. Nothing has
 ## Phase 2 (in progress) — real-data audit
 - Added `pipeline/audit_sources.py` and `.github/workflows/real-data-audit.yml` (feature branch only; no deploy).
 - First real run: Census PEP and BLS QCEW OK; ACS blocked by missing API key. See `audit/PHASE2_REPORT.md`.
+- Fixed: pipeline ACS download failed on GitHub runner because the API key secret carried whitespace; key is now stripped. Pipeline now reports the Census API's actual error page title (test added; 29 tests).
+- Milestone: first complete real-data run (Census PEP V2025 + ACS 2015-2019 & 2020-2024 + QCEW 2019 & 2025), 3,144 county-level rows. ACS dollar changes are still NOT inflation-adjusted; do not present them as real changes.

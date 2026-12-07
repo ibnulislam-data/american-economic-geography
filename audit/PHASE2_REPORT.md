@@ -21,3 +21,10 @@ partial; it must not be presented as complete findings.
 
 Needs the owner: create a free key at https://api.census.gov/data/key_signup.html and add it as repository secret `CENSUS_API_KEY`
 (Settings > Secrets and variables > Actions). The workflow already reads it.
+
+## Update — all core sources integrated (automated runner, 2026-12-07 UTC)
+ACS now downloads (issue was whitespace in the stored key; fixed). `docs/data/meta.json`: popest ok, acs_new ok, acs_base ok, qcew_new ok, qcew_base ok.
+Windows: population Apr 2020-Jul 2025; ACS 2015-2019 vs 2020-2024; QCEW 2019 vs 2025. 3,144 county-equivalents, 29/29 tests pass (synthetic fixtures + runner).
+Missing values (real data gaps, not filled): ACS income base 11 counties; employment base 12; typology undefined for 17.
+Connecticut: ACS 2020-2024 and PEP use 9 planning regions; ACS 2015-2019 uses 8 legacy counties, so Connecticut has current values but NO change measures.
+Not yet done: inflation-adjusted columns (CPI source probe added), margins of error, population-weighted statistics, 2000/1990 coverage.
