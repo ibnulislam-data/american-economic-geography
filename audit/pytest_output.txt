@@ -121,4 +121,4 @@ tests/test_historical.py::test_acs_window_change_refuses_the_2000_long_form
     j = old.set_index("fips")[[col]].join(new.set_index("fips")[[col]], lsuffix="_old", rsuffix="_new", how="inner")
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 110 passed, 1 warning in 3.04s ========================
+======================== 110 passed, 1 warning in 3.33s ========================
