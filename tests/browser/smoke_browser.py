@@ -10,7 +10,9 @@ PAGES = ["index.html", "history.html", "explorer.html", "methodology.html", "sou
         [f"chapters/{p.name}" for p in sorted((ROOT / "docs/chapters").glob("*.html"))]
 report = {"pages": {}, "interactions": {}, "failures": []}
 
-h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT / "docs"))
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass          # keep the evidence log readable: no per-request lines
+h = functools.partial(QuietHandler, directory=str(ROOT / "docs"))
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), h); port = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = f"http://127.0.0.1:{port}/"

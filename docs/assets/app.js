@@ -49,15 +49,18 @@
       if (href.replace(/^chapters\//, "").replace(".html", "") === PAGE) a.setAttribute("aria-current", "page");
       return a;
     }));
+    if (!document.querySelector("a.skip")) document.body.prepend(h("a", { class: "skip", href: "#main" }, "Skip to main content"));
     const hd = $("#site-header"); if (hd) hd.replaceWith(h("header", { class: "site" }, h("div", { class: "in" }, h("a", { class: "brand", href: BASE + "index.html" }, "American Economic Geography"), nav)));
     const ft = $("#site-footer"); if (ft) ft.replaceWith(h("footer", { class: "site" },
       ctx ? `County data retrieved ${ctx.meta.retrieved_utc} (UTC) from U.S. Census Bureau and BLS public sources. ` : "Data have not been generated in this build. ",
       "Descriptive research; correlations are not causal. ", h("a", { href: "https://github.com/ibnulislam-data/american-economic-geography" }, "Source code and pipeline")));
     document.body.append(h("div", { class: "tip", id: "tip" }));
   }
+  /* County rows (about 5 MB, 0.9 MB gzipped) are fetched only by pages that draw county data; the static text pages need just the summary and meta files. */
+  const NEEDS_ROWS = !["methodology", "sources", "limitations"].includes(PAGE);
   async function loadData() {
     try {
-      const rs = await Promise.all(["counties", "summary", "meta"].map(n => fetch(BASE + "data/" + n + ".json")));
+      const rs = await Promise.all(["counties", "summary", "meta"].map(n => n === "counties" && !NEEDS_ROWS ? Promise.resolve({ ok: true, json: async () => [] }) : fetch(BASE + "data/" + n + ".json")));
       if (rs.some(r => !r.ok)) throw new Error("missing");
       const [rows, S, meta] = await Promise.all(rs.map(r => r.json()));
       let hist = null; try { const hr = await fetch(BASE + "data/history_summary.json"); if (hr.ok) hist = await hr.json(); } catch (e) { hist = null; }
@@ -88,7 +91,7 @@
     const host = h("div", {}), sel = h("select", { "aria-label": "Map variable" });
     const fillOpts = () => { const cur = sel.value || "0"; sel.replaceChildren(...avail.map((s, i) => h("option", { value: i }, fill(window.resolveSpec(s, VIEW).label, S)))); sel.value = cur; }; fillOpts();
     const box = h("div", { class: "viz" }, h("h3", {}, "County map"), h("div", { class: "ctl" }, h("label", {}, "Show: "), sel), host,
-      h("p", { class: "src" }, "Grey = no matching data (including counties whose boundaries or codes changed between sources, e.g. Connecticut). Colour scales are clipped at the 5th and 95th percentiles. Hover for values" + (opts.onSelect ? "; click a county for its full profile." : ".") + " Cream = change not statistically significant at 90% (only when the significance filter is on)."));
+      h("p", { class: "src" }, "Grey = no matching data (including counties whose boundaries or codes changed between sources, e.g. Connecticut). Colour scales are clipped at the 5th and 95th percentiles. Hover for values" + (opts.onSelect ? "; click a county for its full profile." : ".") + " Cream = change not statistically significant at 90% (only when the significance filter is on). The map is a picture: keyboard and screen-reader users can reach every county through the search box and the ranking tables in Regions & Counties."));
     async function draw() {
       const spec = window.resolveSpec(avail[+sel.value], VIEW);
       if (!has(rows, spec.key)) { host.replaceChildren(h("div", { class: "note" }, "This measure is not available in the current view (the data it needs were not produced in the latest run).")); return; }
@@ -134,7 +137,7 @@
     const q = (k, p) => d3.quantile(d.map(r => r[k]).sort((a, b) => a - b), p), xr = [q(sp.x, .01), q(sp.x, .99)], yr = [q(sp.y, .01), q(sp.y, .99)];
     const shown = d.filter(r => r[sp.x] >= xr[0] && r[sp.x] <= xr[1] && r[sp.y] >= yr[0] && r[sp.y] <= yr[1]);
     const m = { t: 10, r: 10, b: 48, l: 60 }, w = 960, ht = 520, x = d3.scaleLinear(xr, [m.l, w - m.r]).nice(), y = d3.scaleLinear(yr, [ht - m.b, m.t]).nice();
-    const svg = d3.create("svg").attr("viewBox", `0 0 ${w} ${ht}`).attr("role", "img").style("color", "var(--muted)").style("font", "12px sans-serif");
+    const svg = d3.create("svg").attr("viewBox", `0 0 ${w} ${ht}`).attr("role", "img").attr("aria-label", `Scatter plot of ${fill(sp.yl, S)} against ${fill(sp.xl, S)} for ${d.length.toLocaleString("en-US")} counties (descriptive; correlation is not causation). Central 98% of values shown.`).style("color", "var(--muted)").style("font", "12px sans-serif");
     svg.append("g").attr("transform", `translate(0,${ht - m.b})`).call(d3.axisBottom(x).ticks(8)); svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(8));
     svg.append("text").attr("x", w / 2).attr("y", ht - 10).attr("text-anchor", "middle").attr("fill", "currentColor").text(fill(sp.xl, S));
     svg.append("text").attr("transform", `translate(14,${ht / 2}) rotate(-90)`).attr("text-anchor", "middle").attr("fill", "currentColor").text(fill(sp.yl, S));
@@ -149,7 +152,7 @@
   }
   function corrMatrix(S) {
     const c = S.correlations, nm = { pop_change_pct: "Pop. change", dom_mig_rate: "Dom. migration", emp_change_pct: "Employment chg.", estab_change_pct: "Estab. chg.", income_change_pct: "Income chg.", home_value_change_pct: "Home value chg.", price_to_income: "Price/income", med_income: "Median income" };
-    const t = table(["", ...c.keys.map(k => nm[k] || k)], c.matrix.map((row, i) => [nm[c.keys[i]] || c.keys[i], ...row.map(v => v == null ? "\u2014" : h("span", { style: `display:block;background:${d3.interpolateRdBu((v + 1) / 2)};color:#111;padding:.1rem .3rem`, }, v.toFixed(2)))]), "heat");
+    const t = table(["", ...c.keys.map(k => nm[k] || k)], c.matrix.map((row, i) => [nm[c.keys[i]] || c.keys[i], ...row.map(v => v == null ? "\u2014" : h("span", { style: `display:block;background:${d3.interpolateRdBu((v + 1) / 2)};color:${d3.lab(d3.interpolateRdBu((v + 1) / 2)).l > 55 ? "#111" : "#fff"};padding:.1rem .3rem`, }, v.toFixed(2)))]), "heat");
     return h("div", { class: "viz" }, h("h3", {}, "Rank correlation matrix"), t, h("p", { class: "src" }, c.method + ". Descriptive only; correlation does not establish causation."));
   }
 
@@ -241,7 +244,7 @@
     const S = ctx.S, rr = window.regionRows(S);
     $("#regions").append(table(["Region", "Population (latest)", "Total change", "Domestic migration", "International migration", "Natural change", "Other (Census residual)", "Covered employment change", "Median price/income"],
       rr.map(r => { const s0 = S.regions.find(x => x.region === r.region); return [r.region, F.int(r.pop_latest), F.pct(r.g, 2), F.pct(r.dm, 2), F.pct(r.im, 2), F.pct(r.nc, 2), r.rs != null ? F.pct(r.rs, 2) : "\u2014", s0.emp_base ? F.pct((s0.emp_latest / s0.emp_base - 1) * 100) : "\u2014", s0.median_price_to_income != null ? F.ratio(s0.median_price_to_income) : "\u2014"]; })));
-    const detailHost = h("div", { class: "viz", id: "detail" }, h("p", { class: "src" }, "Click a county on the map, or choose one from the lookup below, to see its full profile with margins of error.")), showDetail = detailCard(detailHost, ctx);
+    const detailHost = h("div", { class: "viz", id: "detail", "aria-live": "polite" }, h("p", { class: "src" }, "Click a county on the map, or choose one from the lookup below, to see its full profile with margins of error.")), showDetail = detailCard(detailHost, ctx);
     $("#views-host").append(viewBar(ctx)); $("#compare-host").append(regionCompare(S));
     const allMaps = []; window.CHAPTERS.forEach(c => c.maps.forEach(mp => { if (!allMaps.some(x => x.key === mp.key)) allMaps.push(mp); }));
     $("#map-host").append(mapViz(ctx.rows, allMaps, S, { onSelect: showDetail })); $("#detail-host").append(detailHost);
@@ -289,7 +292,7 @@
 
   const AEG = { h, table, tip, tipHide, mapViz, barList, VIEW, setView, onView, BASE, loadHistory };
   (async function () {
-    const ctx = await loadData(); shell(ctx);
+    const ctx = await loadData(); shell(ctx); const ld = document.getElementById("loading"); if (ld) ld.remove();
     try {
       if (C.some(c => c.slug === PAGE)) chapterPage(ctx);
       else if (PAGE === "index") homePage(ctx);

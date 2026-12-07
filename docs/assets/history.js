@@ -239,9 +239,9 @@
     if (!H) { m.append(A.h("div", { class: "note" }, "The historical data files (docs/data/history_summary.json) are not in this build. Run python pipeline/history_export.py.")); return; }
     m.append(A.h("div", { class: "kicker" }, "Long-run view"), A.h("h1", {}, "History: 2000–2025 and 1990s context"), A.h("p", { class: "lede" }, "How employment, population, income and housing changed across counties, with every source, vintage and break shown rather than smoothed over."));
     m.append(A.h("div", { class: "grid" },
-      A.h("div", { class: "card" }, A.h("small", {}, "Headline period"), A.h("h3", {}, "2000–2025"), A.h("p", {}, "Employment and wages 2001–2025 (NAICS); population in separate Census segments; income and housing in ACS 5-year windows.")),
-      A.h("div", { class: "card" }, A.h("small", {}, "Recent developments"), A.h("h3", {}, "2019–2025"), A.h("p", {}, "Highlighted on every employment chart and in the tiles below.")),
-      A.h("div", { class: "card" }, A.h("small", {}, "Supplementary context"), A.h("h3", {}, "1990–2000"), A.h("p", {}, "Older classification (SIC) and different geography; always shown in its own panel, never joined to the headline series."))));
+      A.h("div", { class: "card" }, A.h("small", {}, "Headline period"), A.h("div", { class: "card-h" }, "2000–2025"), A.h("p", {}, "Employment and wages 2001–2025 (NAICS); population in separate Census segments; income and housing in ACS 5-year windows.")),
+      A.h("div", { class: "card" }, A.h("small", {}, "Recent developments"), A.h("div", { class: "card-h" }, "2019–2025"), A.h("p", {}, "Highlighted on every employment chart and in the tiles below.")),
+      A.h("div", { class: "card" }, A.h("small", {}, "Supplementary context"), A.h("div", { class: "card-h" }, "1990–2000"), A.h("p", {}, "Older classification (SIC) and different geography; always shown in its own panel, never joined to the headline series."))));
     m.append(A.h("h2", {}, "Recent developments, 2019–2025"), recentTiles(), A.h("p", { class: "src" }, "Each tile is computed from a different source and window; see the source note under the matching section. " + (H.recent_2019_2025.caveat_2025_cpi || "")));
     m.append(A.h("div", { class: "note" }, "Loading county detail…")); const loading = m.lastChild;
     try { D = await A.loadHistory(); } catch (e) { loading.textContent = "County detail could not be loaded: " + e.message; return; }
@@ -257,7 +257,7 @@
     m.append(populationSection()); m.append(A.h("h3", {}, "County map: population change inside each segment"), A.mapViz(rows, popMapSpecs(), ctx.S, {}));
     m.append(acsSection()); m.append(A.h("h3", {}, "County map: ACS window changes"), A.mapViz(rows, acsMapSpecs(), ctx.S, {}));
     m.append(A.h("h3", {}, "County map: 2000 Census long-form values (context only; no change)"), A.mapViz(rows, ctxMapSpecs(), ctx.S, {}));
-    const rec = A.h("div", { class: "viz", id: "hist-record" }); const drawRec = () => rec.replaceChildren(A.h("h3", {}, "County comparison: historical record"), ...(PICK.length ? PICK.map(f => A.h("div", {}, A.h("h4", {}, nameOf(f)), countyBlock(f))) : [A.h("p", { class: "src" }, "Pick up to four counties above to compare their full historical record.")]));
+    const rec = A.h("div", { class: "viz", id: "hist-record", "aria-live": "polite" }); const drawRec = () => rec.replaceChildren(A.h("h3", {}, "County comparison: historical record"), ...(PICK.length ? PICK.map(f => A.h("div", {}, A.h("h4", {}, nameOf(f)), countyBlock(f))) : [A.h("p", { class: "src" }, "Pick up to four counties above to compare their full historical record.")]));
     subs.push(drawRec); drawRec(); m.append(rec);
     m.append(geographySection(), sourcesSection());
     m.append(A.h("h2", {}, "Limitations"), A.h("ul", { class: "tight" }, ["Employment panels cover stable-code counties only (Connecticut and boundary-changed counties are excluded), and county sums do not equal national employment (unallocated QCEW rows start in 2001).",

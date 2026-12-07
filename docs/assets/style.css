@@ -43,3 +43,11 @@ button.lnk:focus-visible{outline:2px solid var(--accent)}h4{font:600 .95rem -app
 .chip{display:inline-flex;gap:.3rem;align-items:center;border:2px solid var(--rule);border-radius:999px;padding:.05rem .5rem;font:.8rem -apple-system,sans-serif}
 .segs{display:flex;flex-wrap:wrap;gap:1rem}.seg{flex:1 1 280px;min-width:0}.seg h4{margin-top:0}
 .hist-chart{max-width:100%}.hist-record h4{margin-top:.8rem}
+
+/* accessibility (final review): skip link, consistent focus ring, 24px minimum touch targets */
+.skip{position:absolute;left:.5rem;top:-3rem;background:var(--card);color:var(--accent);border:2px solid var(--accent);padding:.5rem .8rem;z-index:20;font:600 .9rem -apple-system,sans-serif}.skip:focus{top:.5rem}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card .card-h{font:600 1.05rem -apple-system,"Segoe UI",sans-serif;margin:.1rem 0 .3rem;color:var(--accent)}
+nav a{display:inline-block;padding:.35rem 0}.brand{display:inline-block;padding:.3rem 0}.pager a{display:inline-block;padding:.45rem 0}footer.site a{display:inline-block;padding:.35rem .2rem}
+.ctl label{min-height:24px;padding:.2rem 0}input[type=radio],input[type=checkbox]{width:1.15rem;height:1.15rem;margin:0 .2rem 0 0;accent-color:var(--accent)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

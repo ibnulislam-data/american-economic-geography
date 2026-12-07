@@ -35,6 +35,8 @@ jobs:
         run: |
           pip install playwright && python -m playwright install --with-deps chromium
           python tests/browser/smoke_browser.py 2>&1 | tee audit/browser_smoke_output.txt || true
+      - name: Accessibility audit (real CDNs, all 13 pages, light and dark)
+        run: python tests/browser/a11y_audit.py 2>&1 | tee audit/a11y_audit_output.txt || true
       - name: Commit results to feature branch
         run: |
           git config user.name "github-actions[bot]"
@@ -47,3 +49,4 @@ jobs:
         run: |
           if grep -qE "[0-9]+ (failed|error)" audit/pytest_output.txt; then echo "pytest reported failures"; exit 1; fi
           if ! grep -q "browser smoke: passed" audit/browser_smoke_output.txt; then echo "browser smoke did not pass"; exit 1; fi
+          if ! grep -q "accessibility audit: passed" audit/a11y_audit_output.txt; then echo "accessibility audit did not pass"; exit 1; fi
