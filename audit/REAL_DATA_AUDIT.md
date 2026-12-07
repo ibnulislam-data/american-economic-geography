@@ -1,6 +1,6 @@
 # Real-data source audit
 
-Run (UTC): 2026-12-07T04:09:16.116461Z
+Run (UTC): 2026-12-07T05:29:35.551017Z
 
 | Source | OK | Key facts |
 |---|---|---|
