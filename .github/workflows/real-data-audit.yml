@@ -25,10 +25,12 @@ jobs:
         run: python pipeline/audit_sources.py
       - name: Pipeline run (real data)
         run: python pipeline/build_data.py 2>&1 | tee audit/pipeline_run_log.txt || true
+      - name: Generate findings from pipeline output
+        run: python analysis/make_findings.py
       - name: Commit results to feature branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add audit docs/data data/processed
+          git add audit docs/data data/processed analysis/FINDINGS.md
           git commit -m "Real-data audit and pipeline run (automated) [skip ci]" || echo "nothing to commit"
           git push origin HEAD:phase1-corrections

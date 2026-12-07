@@ -28,3 +28,6 @@ Windows: population Apr 2020-Jul 2025; ACS 2015-2019 vs 2020-2024; QCEW 2019 vs 
 Missing values (real data gaps, not filled): ACS income base 11 counties; employment base 12; typology undefined for 17.
 Connecticut: ACS 2020-2024 and PEP use 9 planning regions; ACS 2015-2019 uses 8 legacy counties, so Connecticut has current values but NO change measures.
 Not yet done: inflation-adjusted columns (CPI source probe added), margins of error, population-weighted statistics, 2000/1990 coverage.
+
+## Update — inflation, margins of error, weighting
+See CHANGELOG and `analysis/FINDINGS.md`. CPI-U fallback validated nationally (+4.7% vs Census +4.4%, within the pre-set 0.5 pp). The share of counties with a significant real income change under our test (29.9%) is consistent with Census's statement that most counties (71.7%) had no significant change. Real values are not the site default; the website has not yet been wired to display real or MOE columns.

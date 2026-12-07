@@ -34,3 +34,5 @@ All of the above has been exercised only on synthetic test fixtures. Nothing has
 - First real run: Census PEP and BLS QCEW OK; ACS blocked by missing API key. See `audit/PHASE2_REPORT.md`.
 - Fixed: pipeline ACS download failed on GitHub runner because the API key secret carried whitespace; key is now stripped. Pipeline now reports the Census API's actual error page title (test added; 29 tests).
 - Milestone: first complete real-data run (Census PEP V2025 + ACS 2015-2019 & 2020-2024 + QCEW 2019 & 2025), 3,144 county-level rows. ACS dollar changes are still NOT inflation-adjusted; do not present them as real changes.
+- Inflation: CPI-U fallback implemented (BLS API, fetched at run time). R-CPI-U-RS: BLS 2019 annual value seen (376.5) but 2024 not verifiable from an official source, so not used. Real columns added beside nominal ones; national validation vs Census-published +4.4% (ours +4.7%, tolerance 0.5 pp, passed). Site default remains nominal.
+- Added ACS margins of error, significance flags (90%), population-weighted summaries, `analysis/make_findings.py` -> `analysis/FINDINGS.md` (generated from pipeline output). 39 tests.
