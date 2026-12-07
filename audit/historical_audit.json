@@ -1,5 +1,5 @@
 {
- "run_utc": "2026-12-07T04:17:17.062366Z",
+ "run_utc": "2026-12-07T04:20:20.750212Z",
  "probes": {
   "pep_2000_2010_intercensal_totals": {
    "ok": true,
@@ -1561,9 +1561,33 @@
    }
   },
   "pep_2000_2010_identities_and_vintage_gap": {
-   "ok": false,
-   "error": "KeyError('NATURALINC_2001')",
-   "trace": "^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/frame.py\", line 4330, in __getitem__\n    indexer = self.columns.get_loc(key)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/indexes/base.py\", line 3823, in get_loc\n    raise KeyError(key) from err\nKeyError: 'NATURALINC_2001'\n"
+   "ok": true,
+   "n": 3143,
+   "identity_change_eq_nat_mig_resid_exact": "31430/31430",
+   "netmig_eq_dom_plus_intl_exact": "31430/31430",
+   "year_over_year_change_eq_npopchg_exact": "31430/31430",
+   "max_gap": 0,
+   "POPESTIMATE2000_eval_vs_intercensal": {
+    "counties_differing": 3093,
+    "max_abs_diff": 5423.0,
+    "sum_diff": 3433.0
+   },
+   "POPESTIMATE2005_eval_vs_intercensal": {
+    "counties_differing": 3140,
+    "max_abs_diff": 115505.0,
+    "sum_diff": 101855.0
+   },
+   "POPESTIMATE2009_eval_vs_intercensal": {
+    "counties_differing": 3139,
+    "max_abs_diff": 216106.0,
+    "sum_diff": -115239.0
+   },
+   "POPESTIMATE2010_eval_vs_intercensal": {
+    "counties_differing": 3142,
+    "max_abs_diff": 236431.0,
+    "sum_diff": -298873.0
+   },
+   "census2000pop_national_sum": 281401351.0
   },
   "decennial_2000_vs_pep_census2000": {
    "ok": true,
@@ -1730,6 +1754,375 @@
     "Kusilvak": false,
     "Oglala": false
    }
+  },
+  "pep_2010_2020_intercensal_xlsx_sample": {
+   "ok": true,
+   "01": {
+    "bytes": 17928,
+    "shape": [
+     78,
+     13
+    ],
+    "first_rows": [
+     [
+      "table with row headers in column A and column headers in rows 3 through 4 (leading dots indicate sub-parts)",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Intercensal Estimates of the Resident Population for Counties in Alabama: April 1, 2010 to April 1, 2020",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Geographic Area",
+      "April 1, 2010  Estimates Base",
+      "Population Estimate (as of July 1)",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "April 1, 2020 Census"
+     ],
+     [
+      "",
+      "",
+      "2010",
+      "2011",
+      "2012",
+      "2013",
+      "2014",
+      "2015",
+      "2016",
+      "2017",
+      "2018",
+      "2019",
+      ""
+     ],
+     [
+      "Alabama",
+      "4780118",
+      "4788095",
+      "4812576",
+      "4839947",
+      "4865253",
+      "4887757",
+      "4909177",
+      "4931579",
+      "4953096",
+      "4977088",
+      "5003778",
+      "5024319"
+     ],
+     [
+      ".Autauga County, Alabama",
+      "54582",
+      "54828",
+      "55564",
+      "55574",
+      "55619",
+      "56062",
+      "56311",
+      "56979",
+      "57393",
+      "57747",
+      "58251",
+      "58814"
+     ]
+    ],
+    "last_rows": [
+     [
+      "Suggested Citation:",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Intercensal Estimates of the Resident Population for Counties in Alabama: April 1, 2010 to April 1, 2020 (CO-EST2020INT-POP-01)",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Source: U.S. Census Bureau, Population Division",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Release Date: November 2024",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    ]
+   },
+   "09": {
+    "bytes": 12860,
+    "shape": [
+     19,
+     13
+    ],
+    "first_rows": [
+     [
+      "table with row headers in column A and column headers in rows 3 through 4 (leading dots indicate sub-parts)",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Intercensal Estimates of the Resident Population for Counties in Connecticut: April 1, 2010 to April 1, 2020",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Geographic Area",
+      "April 1, 2010  Estimates Base",
+      "Population Estimate (as of July 1)",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "April 1, 2020 Census"
+     ],
+     [
+      "",
+      "",
+      "2010",
+      "2011",
+      "2012",
+      "2013",
+      "2014",
+      "2015",
+      "2016",
+      "2017",
+      "2018",
+      "2019",
+      ""
+     ],
+     [
+      "Connecticut",
+      "3574151",
+      "3580281",
+      "3594181",
+      "3605215",
+      "3610238",
+      "3614584",
+      "3611891",
+      "3607614",
+      "3607550",
+      "3611229",
+      "3607133",
+      "3605951"
+     ],
+     [
+      ".Fairfield County, Connecticut",
+      "916910",
+      "919717",
+      "929832",
+      "938418",
+      "944702",
+      "950424",
+      "952611",
+      "953776",
+      "954174",
+      "956966",
+      "957231",
+      "957430"
+     ]
+    ],
+    "last_rows": [
+     [
+      "Suggested Citation:",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Intercensal Estimates of the Resident Population for Counties in Connecticut: April 1, 2010 to April 1, 2020 (CO-EST2020INT-POP-09)",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Source: U.S. Census Bureau, Population Division",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     [
+      "Release Date: November 2024",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    ]
+   }
+  },
+  "pep_1990s_county_text_samples": {
+   "ok": true,
+   "totals_file_prefixes": {
+    "99c1": 52,
+    "99c2": 52,
+    "99c3": 52,
+    "99c4": 52,
+    "99c5": 52,
+    "99c6": 52,
+    "99c7": 52,
+    "99c8": 52
+   },
+   "99c1_09_head": " \r\n                                                                                                                                                                \r\n \r\n(CO-99-1) County Population Estimates for July 1, 1999 and Population Change for July 1, 1998 to July 1, 1999\r\n   \r\nSource:  Population Estimates Program, Population Division, U.S. Census Bureau, Washington, DC  20233\r\nContact:  Demographic Call Center Staff, 1-866-758-1060 \r\n   \r\nInternet Release Date:  March 9, 2000\r\n\r\n                                                                      Numeric    Percent\r\n                                                                   Population Population\r\n                                               7/1/99      7/1/98      Change     Change\r\nFIPS State/County Code and Area Name         Estimate    Estimate     1998-99    1998-99\r\n                                                 ",
+   "99c2_09_head": " \r\n                                                                                                                                                                \r\n \r\n(CO-99-2) County Population Estimates for July 1, 1999 and Population Change for April 1, 1990 to July 1, 1999\r\n  (includes revised April 1, 1990 Population Estimates Base)\r\n   \r\nSource:  Population Estimates Program, Population Division, U.S. Census Bureau, Washington, DC  20233\r\nContact:  Demographic Call Center Staff, 1-866-758-1060 \r\n   \r\nInternet Release Date:  March 9, 2000\r\n\r\n                                                           4/1/90     Numeric    Percent\r\n                                                       Population  Population Population\r\n                                               7/1/99   Estimates      Change     Change\r\nFIPS State/County Code and Area Name         Estimate        Base     1990-9",
+   "99c3_09_head": " \r\n                                                                                                                                                                \r\n \r\n(CO-99-3) County Population Estimates for July 1, 1999, and Demographic Components of Population Change:\r\n  July 1, 1998 to July 1, 1999\r\n   \r\nTwo additional components of demographic change--net federal movement and a residual--are not included in this table.\r\n   \r\nSource:  Population Estimates Program, Population Division, U.S. Census Bureau, Washington, DC  20233\r\nContact:  Demographic Call Center Staff, 1-866-758-1060 \r\n   \r\nInternet Release Date:  March 9, 2000\r\n\r\n                                                                                                 Net         Net\r\n                                                                                       International    Domestic\r\n                              ",
+   "99c4_09_head": " \r\n                                                                                                                                                                \r\n \r\n(CO-99-4) County Population Estimates for July 1, 1999 and Demographic Components of Population Change:\r\n  April 1, 1990 to July 1, 1999 (includes revised April 1, 1990 Population Estimates Base)\r\n   \r\nTwo additional components of demographic change--net federal movement and a residual--are not included in this table.\r\n   \r\nSource:  Population Estimates Program, Population Division, U.S. Census Bureau, Washington, DC  20233\r\nContact:  Demographic Call Center Staff, 1-866-758-1060 \r\n   \r\nInternet Release Date:  March 9, 2000\r\n\r\n                                                          4/1/90                                 Net         Net\r\n                                                      Population                     ",
+   "99c5_09_head": " \r\n                                                                                                                                                                \r\n \r\n(CO-99-5) Numeric and Percent Population Change for Counties:  Within-State and National Rankings,\r\n  July 1, 1998 to July 1, 1999\r\n   \r\nSource:  Population Estimates Program, Population Division, U.S. Census Bureau, Washington, DC  20233\r\nContact:  Demographic Call Center Staff, 1-866-758-1060 \r\n   \r\nInternet Release Date:  March 9, 2000\r\n\r\n                                                      |---Numeric Change 1998-99---| |---Percent Change 1998-99---|\r\nFIPS State/County Code and Area Name                    Rank in State   Rank in U.S.   Rank in State   Rank in U.S.\r\n                                                                                                                   \r\n09    Connecticut....................",
+   "99c6_09_head": " \r\n                                                                                                                                                                \r\n \r\n(CO-99-6) Numeric and Percent Population Change for Counties: Within-State and National Rankings,\r\n  April 1, 1990 to July 1, 1999\r\n   \r\nSource:  Population Estimates Program, Population Division, U.S. Census Bureau, Washington, DC  20233\r\nContact:  Demographic Call Center Staff, 1-866-758-1060 \r\n   \r\nInternet Release Date:  March 9, 2000\r\n\r\n                                                      |---Numeric Change 1990-99---| |---Percent Change 1990-99---|\r\nFIPS State/County Code and Area Name                    Rank in State   Rank in U.S.   Rank in State   Rank in U.S.\r\n                                                                                                                   \r\n09    Connecticut...................."
+  },
+  "pep_2000_2010_intercensal_state_file_columns": {
+   "ok": true,
+   "n_columns": 50,
+   "columns": [
+    "SUMLEV",
+    "STATE",
+    "COUNTY",
+    "STNAME",
+    "CTYNAME",
+    "YEAR",
+    "AGEGRP",
+    "TOT_POP",
+    "TOT_MALE",
+    "TOT_FEMALE",
+    "WA_MALE",
+    "WA_FEMALE",
+    "BA_MALE",
+    "BA_FEMALE"
+   ],
+   "ct_county_names": [
+    "Fairfield County",
+    "Fairfield County",
+    "Fairfield County"
+   ]
   }
  },
  "fips": {

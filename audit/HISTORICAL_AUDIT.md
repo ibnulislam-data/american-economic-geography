@@ -1,6 +1,6 @@
 # Historical source audit
 
-Run (UTC): 2026-12-07T04:17:17.062366Z
+Run (UTC): 2026-12-07T04:20:20.750212Z
 
 | Probe | OK | Key facts |
 |---|---|---|
@@ -25,7 +25,7 @@ Run (UTC): 2026-12-07T04:17:17.062366Z
 | cpi_u_annual_1990_2025 | True | years_with_annual_average=[1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999, 2010, 2011, 2012, 2013, 2014,; missing_1990_2025=[2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2020, 2021, 2022, 2023, 2024,; messages=[['Year range has been reduced to the system-allowed limit of 10 years.'], ['Year range ha |
 | geographic_comparability_vs_2025 | True | reference=acs2024 county list (planning regions in Connecticut) |
 | pep_2010_2020_intercensal_page | True | intercensal_2010_2020_counties={'status': 200, 'n_links': 53, 'non_asrh_links': ['//www2.census.gov/programs-surveys/pope; intercensal_2000_2010_counties={'status': 200, 'n_links': 59, 'non_asrh_links': ['//www2.census.gov/programs-surveys/pope; pep_1990s_counties={'status': 200, 'n_links': 1656, 'non_asrh_links': ['//www2.census.gov/programs-surveys/po; pep_1990s_state={'status': 200, 'n_links': 49, 'non_asrh_links' |
-| pep_2000_2010_identities_and_vintage_gap | False | error=KeyError('NATURALINC_2001') |
+| pep_2000_2010_identities_and_vintage_gap | True | n=3143; identity_change_eq_nat_mig_resid_exact=31430/31430; netmig_eq_dom_plus_intl_exact=31430/31430; year_over_year_change_eq_npopchg_exact=31430/31430; max_gap=0; POPESTIMATE2000_eval_vs_intercensal={'counties_differing': 3093, 'max_abs_diff': 5423.0, 'sum_diff': 3433.0}; POPESTIMATE2005_eval_vs_intercensal={'counties_differing': 3140, 'max_abs_diff': 115505.0, 'sum_diff': 101855.0}; POPESTIMATE2009_eval_vs_interc |
 | decennial_2000_vs_pep_census2000 | True | n_merged=3137; counties_differing=0; max_abs_diff=0.0; sf3_sum=281401351.0; note=SF3 is a sample-based long-form tabulation of total population; small differences from the |
 | qcew_2000_consistency_detail | True | agglvls_present=[10, 30, 40, 50, 70, 80, 91, 92, 93]; county_rows=3220; county_rows_excluding_999=3220; n_999_rows=0; emp_999_rows=0.0; emp_counties_excl_999=128270638.0; emp_state_sum=130941398.0; emp_us=129879584.0; ratio_counties_excl_999_to_us=0.9876; ratio_state_sum_to_us=1.0082; agglvl_70_codes_nonstandard=[] |
 | qcew_2001_consistency_detail | True | agglvls_present=[10, 30, 40, 50, 70, 80, 91, 92, 93]; county_rows=3273; county_rows_excluding_999=3221; n_999_rows=52; emp_999_rows=2554072.0; emp_counties_excl_999=128122900.0; emp_state_sum=130688050.0; emp_us=129635800.0; ratio_counties_excl_999_to_us=0.9883; ratio_state_sum_to_us=1.0081; agglvl_70_codes_nonstandard=[] |
@@ -33,3 +33,9 @@ Run (UTC): 2026-12-07T04:17:17.062366Z
 | qcew_2024_consistency_detail | True | agglvls_present=[10, 30, 40, 50, 70, 80, 91, 92, 93]; county_rows=3275; county_rows_excluding_999=3224; n_999_rows=51; emp_999_rows=5501435.0; emp_counties_excl_999=150472551.0; emp_state_sum=155973990.0; emp_us=154990441.0; ratio_counties_excl_999_to_us=0.9709; ratio_state_sum_to_us=1.0063; agglvl_70_codes_nonstandard=[] |
 | cpi_u_annual_1990_2025_chunked | True | missing_1990_2025=[]; messages=[[], [], [], []] |
 | county_change_page_text | True | excerpt_2010s_2020s=Substantial Changes to Counties and County Equivalent Entities: 1970-Present United States; mentions={'Broomfield': False, 'Bedford': False, 'Wade Hampton': False, 'Shannon': False, 'Valdez': |
+| pep_2010_2020_intercensal_xlsx_sample | True | 01={'bytes': 17928, 'shape': [78, 13], 'first_rows': [['table with row headers in column A an; 09={'bytes': 12860, 'shape': [19, 13], 'first_rows': [['table with row headers in column A an |
+| pep_1990s_county_text_samples | True | totals_file_prefixes={'99c1': 52, '99c2': 52, '99c3': 52, '99c4': 52, '99c5': 52, '99c6': 52, '99c7': 52, '99c8; 99c1_09_head= 
+                                                                                       ; 99c2_09_head= 
+                                                                                       ; 99c3_09_head= 
+                                                                                  |
+| pep_2000_2010_intercensal_state_file_columns | True | n_columns=50; columns=['SUMLEV', 'STATE', 'COUNTY', 'STNAME', 'CTYNAME', 'YEAR', 'AGEGRP', 'TOT_POP', 'TOT_MALE'; ct_county_names=['Fairfield County', 'Fairfield County', 'Fairfield County'] |
