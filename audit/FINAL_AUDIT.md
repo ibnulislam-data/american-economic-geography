@@ -26,7 +26,7 @@ Limit of independence: the audit was run by the same assistant that built the Hi
 4. **Accessibility gaps not tested:** colour contrast, screen-reader reading of charts (they have labels, with tables alongside), keyboard-only map use; 3-5 small tap targets per page; pages are blank without JavaScript (no noscript message).
 5. **Performance:** pages load about 8 MB of JSON (`counties.json` 5 MB, `history.json` 3.3 MB) plus D3/TopoJSON from CDNs; not timed on a slow network.
 6. **Pipeline step tolerance:** `build_data.py` is run with `|| true` in the audit workflow, so a pipeline crash is caught only indirectly by the tests.
-7. **Coverage:** only Chromium was tested; 8 of 15 external source links could not be checked from the sandbox (sandbox blocks census.gov and bls.gov); older point-in-time reports in `audit/` (e.g. PHASE2_REPORT, REAL_DATA_AUDIT) describe earlier states.
+7. **Coverage:** only Chromium was tested; only 1 of the 15 external source links was opened (the sandbox blocks census.gov and bls.gov; the rest were not checked for liveness); older point-in-time reports in `audit/` (e.g. PHASE2_REPORT, REAL_DATA_AUDIT) describe earlier states.
 
 ## Readiness
 Data integrity and the History view's separation rules hold up under independent recomputation and tests. Ready to merge on content. Resolve issue 1 first (it is the only item that cannot be undone once published); issues 2-7 can follow after the merge. Publishing is a separate step that needs GitHub Pages enabled and your approval.
