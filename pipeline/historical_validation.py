@@ -169,7 +169,7 @@ def comparability_rows(fips_by_year, years):
             if f in ct_old or f in ct_new:
                 status, eid = "not_comparable_connecticut", "CT-2022"
             elif f.startswith("72"):
-                status, eid = "outside_scope_puerto_rico_not_in_qcew", ""
+                status, eid = "puerto_rico_partial_source_coverage", ""   # in QCEW and ACS, absent from PEP county files and the 1990s text files
             else:
                 for e_id, s in events:
                     ev_def = next(e for e in EVENTS if e["id"] == e_id)
@@ -276,5 +276,18 @@ def run():
     (root / "audit" / "historical_validation.json").write_text(json.dumps(out, indent=1, default=str))
     return out
 
+def rebuild_comparability():
+    """Rebuild the comparability table from the saved QCEW county-year file (no network). Reproducible and used by the tests/CI."""
+    import pandas as pd
+    root = Path(__file__).resolve().parents[1]; d = root / "data" / "historical_audit"
+    q = pd.read_csv(d / "qcew_county_year.csv", dtype={"fips": str})
+    fby = {int(y): set(g.fips) for y, g in q.groupby("year")}
+    rows = comparability_rows(fby, sorted(fby))
+    pd.DataFrame(rows, columns=["fips", "year", "geography_status", "event_id", "observed_in_qcew"]).to_csv(d / "county_year_comparability.csv", index=False)
+    return len(rows)
+
 if __name__ == "__main__":
-    run()
+    if "--rebuild-comparability" in sys.argv:
+        print(rebuild_comparability())
+    else:
+        run()

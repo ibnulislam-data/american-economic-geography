@@ -117,3 +117,31 @@ def test_find_matching_column_identifies_the_right_column_without_assuming_layou
 
 def test_state_fips_table_is_complete():
     assert len(hv.STATE_FIPS) == 51 and hv.STATE_FIPS["Connecticut"] == "09"
+
+
+def test_puerto_rico_is_flagged_as_partial_coverage_not_dropped():
+    rows = hv.comparability_rows({2000: {"72001"}}, [2000])
+    pr = [r for r in rows if r[0] == "72001"][0]
+    assert pr[2] == "puerto_rico_partial_source_coverage" and pr[4] == 1
+
+def test_saved_comparability_table_matches_rules_and_has_no_unknown_status():
+    path = ROOT / "data" / "historical_audit" / "county_year_comparability.csv"
+    if not path.exists():
+        pytest.skip("comparability table not generated yet")
+    df = pd.read_csv(path, dtype={"fips": str})
+    allowed = {"stable_fips_no_documented_change", "not_comparable_connecticut", "boundary_changed", "discontinued_merged", "recoded_same_area",
+               "split_not_comparable", "puerto_rico_partial_source_coverage"}
+    assert set(df.geography_status) <= allowed
+    assert not df.duplicated(["fips", "year"]).any()
+    ct = df[df.fips.str.startswith("09")]
+    assert (ct.geography_status == "not_comparable_connecticut").all()      # Connecticut is never marked comparable
+    assert set(df.year) == set(range(1990, 2026))
+
+def test_saved_qcew_table_never_imputes():
+    path = ROOT / "data" / "historical_audit" / "qcew_county_year.csv"
+    if not path.exists():
+        pytest.skip("qcew table not generated yet")
+    q = pd.read_csv(path, dtype={"fips": str})
+    assert not q.fips.str.endswith("999").any()                              # unallocated rows excluded
+    assert not q.duplicated(["fips", "year"]).any()
+    assert (q.employment.dropna() >= 0).all()

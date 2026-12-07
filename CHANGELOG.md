@@ -50,3 +50,9 @@ All of the above has been exercised only on synthetic test fixtures. Nothing has
 - Added `pipeline/audit_historical.py`, `historical-audit.yml`; evidence in `audit/`. Verdict: `audit/HISTORICAL_VERDICT.md`.
 - Fixed component-column names (no underscore) in the identity probe; identities exact for 2000-2010.
 - Nothing integrated into the site.
+
+## Historical validation and comparability
+- Added `pipeline/historical_validation.py`, `historical-validation.yml`, `tests/test_historical_validation.py` (17+ tests; full suite 68 passed).
+- 1990s county population validated against state and national totals (51/51 states exact). QCEW 1990-2025 county/state/national consistency documented.
+- County-year comparability table with documented geography events (Connecticut, Broomfield, Bedford, Clifton Forge, Oglala Lakota, Kusilvak, Valdez-Cordova, Alaska, Puerto Rico).
+- Integration proposal written for review: `analysis/HISTORICAL_INTEGRATION_PROPOSAL.md`. Nothing integrated into the website.
