@@ -1,0 +1,441 @@
+{
+ "built_utc": "2026-12-07T05:06:15.108123Z",
+ "tables": {
+  "pop_2000_2010_intercensal.csv": {
+   "rows": 40859,
+   "n_counties": 3143,
+   "missing_values": 0,
+   "source": "https://www2.census.gov/programs-surveys/popest/datasets/2000-2010/intercensal/county/co-est00int-tot.csv",
+   "period": "2000-2010",
+   "note": "totals only"
+  },
+  "pop_components_2000_2010_evaluation.csv": {
+   "rows": 282870,
+   "n_counties": 3143,
+   "missing_values": 6,
+   "source": "https://www2.census.gov/programs-surveys/popest/datasets/2010/2010-eval-estimates/co-est2010-alldata.csv",
+   "period": "2000-2010",
+   "note": "components and population are evaluation-vintage; levels differ from the intercensal totals and must not be combined with them"
+  },
+  "pop_2010_2020_vintage2020.csv": {
+   "rows": 282870,
+   "n_counties": 3143,
+   "missing_values": 2,
+   "source": "https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/counties/totals/co-est2020-alldata.csv",
+   "period": "2010-2020",
+   "note": "includes components"
+  },
+  "pop_2020_2025_vintage2025.csv": {
+   "rows": 154056,
+   "n_counties": 3144,
+   "missing_values": 0,
+   "source": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-alldata.csv",
+   "period": "2020-2025",
+   "note": "Connecticut in planning regions; includes components"
+  },
+  "pop_2010_2020_intercensal.csv": {
+   "rows": 37716,
+   "n_counties": 3143,
+   "missing_values": 0,
+   "source": "https://www2.census.gov/programs-surveys/popest/tables/2010-2020/intercensal/county/co-est2020int-pop-XX.xlsx",
+   "period": "2010-2020",
+   "note": "totals only; county FIPS joined by county and state name"
+  },
+  "acs5_windows.csv": {
+   "rows": 12883,
+   "n_counties": 3234,
+   "windows": [
+    "2005-2009",
+    "2010-2014",
+    "2015-2019",
+    "2020-2024"
+   ],
+   "missing_by_column": {
+    "med_income": 1,
+    "med_income_moe": 1,
+    "med_home_value": 9,
+    "med_home_value_moe": 8,
+    "med_rent": 12,
+    "med_rent_moe": 11
+   },
+   "note": "primary income/housing basis; overlapping windows are not used; compare non-overlapping windows only; margins of error retained"
+  },
+  "census2000_sf3_context.csv": {
+   "rows": 3219,
+   "n_counties": 3219,
+   "missing_by_column": {
+    "med_hh_income_1999": 0,
+    "med_home_value_2000": 0,
+    "med_gross_rent_2000": 0
+   },
+   "note": "income is calendar-1999 income; housing values are April 2000 self-reports; ACS is a pooled 5-year sample with different definitions and sampling; not bridged"
+  },
+  "qcew_headline_2001_2025.csv": {
+   "rows": 78025,
+   "n_counties": 3121,
+   "missing_employment": 0,
+   "classification": "NAICS",
+   "role": "headline"
+  },
+  "qcew_context_1990_2000_sic.csv": {
+   "rows": 34309,
+   "n_counties": 3119,
+   "missing_employment": 0,
+   "classification": "SIC",
+   "role": "supplementary context"
+  }
+ },
+ "checks": {
+  "vintage2025_base_vs_2020_census": {
+   "v2025_columns_with_2020": [
+    "ESTIMATESBASE2020",
+    "POPESTIMATE2020",
+    "NPOPCHG2020",
+    "GQESTIMATESBASE2020",
+    "GQESTIMATES2020"
+   ],
+   "v2020_file_has_CENSUS2020POP": false,
+   "unmapped_county_names_in_xlsx": [],
+   "county_level_vs_intercensal_xlsx_census2020": {
+    "n_compared": 3135,
+    "n_mismatch": 2869,
+    "max_abs_diff": 4728.0,
+    "sum_diff": 64924.0,
+    "mismatches": {
+     "01001": [
+      58805.0,
+      58814.0
+     ],
+     "01003": [
+      231778.0,
+      231766.0
+     ],
+     "01007": [
+      22285.0,
+      22302.0
+     ],
+     "01009": [
+      59125.0,
+      59132.0
+     ],
+     "01013": [
+      19044.0,
+      19049.0
+     ],
+     "01015": [
+      116439.0,
+      116441.0
+     ],
+     "01017": [
+      34696.0,
+      34780.0
+     ],
+     "01019": [
+      24981.0,
+      24968.0
+     ],
+     "01021": [
+      45006.0,
+      45010.0
+     ],
+     "01023": [
+      12667.0,
+      12664.0
+     ],
+     "01027": [
+      14240.0,
+      14238.0
+     ],
+     "01029": [
+      15052.0,
+      15059.0
+     ],
+     "01031": [
+      53467.0,
+      53461.0
+     ],
+     "01033": [
+      57231.0,
+      57236.0
+     ],
+     "01035": [
+      11597.0,
+      11595.0
+     ],
+     "01037": [
+      10392.0,
+      10391.0
+     ],
+     "01041": [
+      13204.0,
+      13196.0
+     ],
+     "01043": [
+      87848.0,
+      87863.0
+     ],
+     "01045": [
+      49327.0,
+      49321.0
+     ],
+     "01047": [
+      38465.0,
+      38460.0
+     ],
+     "01049": [
+      71620.0,
+      71607.0
+     ],
+     "01051": [
+      87976.0,
+      87981.0
+     ],
+     "01053": [
+      36767.0,
+      36762.0
+     ],
+     "01055": [
+      103423.0,
+      103436.0
+     ],
+     "01057": [
+      16326.0,
+      16327.0
+     ]
+    },
+    "only_in_v2025": [
+     "09110",
+     "09120",
+     "09130",
+     "09140",
+     "09150",
+     "09160",
+     "09170",
+     "09180",
+     "09190"
+    ],
+    "only_in_census": [
+     "09001",
+     "09003",
+     "09005",
+     "09007",
+     "09009",
+     "09011",
+     "09013",
+     "09015"
+    ]
+   },
+   "state_level_vs_intercensal_xlsx_census2020": {
+    "n_states": 51,
+    "n_mismatch": 50,
+    "mismatch": {
+     "01": [
+      5025437.0,
+      5024319.0
+     ],
+     "02": [
+      733383.0,
+      733390.0
+     ],
+     "04": [
+      7158104.0,
+      7151505.0
+     ],
+     "05": [
+      3011530.0,
+      3011527.0
+     ],
+     "06": [
+      39555703.0,
+      39538265.0
+     ],
+     "08": [
+      5775326.0,
+      5773730.0
+     ],
+     "09": [
+      3607750.0,
+      3605951.0
+     ],
+     "10": [
+      989950.0,
+      989951.0
+     ],
+     "11": [
+      689544.0,
+      689548.0
+     ],
+     "12": [
+      21538207.0,
+      21538209.0
+     ],
+     "13": [
+      10713861.0,
+      10711972.0
+     ],
+     "15": [
+      1455267.0,
+      1455280.0
+     ],
+     "16": [
+      1839123.0,
+      1839129.0
+     ],
+     "17": [
+      12821741.0,
+      12812436.0
+     ],
+     "18": [
+      6786605.0,
+      6785499.0
+     ],
+     "19": [
+      3190582.0,
+      3190352.0
+     ],
+     "20": [
+      2937986.0,
+      2937864.0
+     ],
+     "21": [
+      4506287.0,
+      4505819.0
+     ],
+     "22": [
+      4657894.0,
+      4657753.0
+     ],
+     "23": [
+      1363218.0,
+      1362357.0
+     ],
+     "24": [
+      6181640.0,
+      6177203.0
+     ],
+     "25": [
+      7033112.0,
+      7029937.0
+     ],
+     "26": [
+      10079362.0,
+      10077259.0
+     ],
+     "27": [
+      5706733.0,
+      5706526.0
+     ],
+     "28": [
+      2961264.0,
+      2961284.0
+     ],
+     "29": [
+      6154913.0,
+      6154872.0
+     ],
+     "30": [
+      1084221.0,
+      1084215.0
+     ],
+     "31": [
+      1961980.0,
+      1961472.0
+     ],
+     "32": [
+      3105593.0,
+      3104594.0
+     ],
+     "33": [
+      1377573.0,
+      1377508.0
+     ],
+     "34": [
+      9289024.0,
+      9288969.0
+     ],
+     "35": [
+      2117492.0,
+      2117522.0
+     ],
+     "36": [
+      20203696.0,
+      20201205.0
+     ],
+     "37": [
+      10441392.0,
+      10439434.0
+     ],
+     "38": [
+      779136.0,
+      779091.0
+     ],
+     "39": [
+      11799445.0,
+      11799530.0
+     ],
+     "40": [
+      3959354.0,
+      3959353.0
+     ],
+     "41": [
+      4237282.0,
+      4237238.0
+     ],
+     "42": [
+      13002753.0,
+      13002744.0
+     ],
+     "44": [
+      1097357.0,
+      1097391.0
+     ],
+     "45": [
+      5118250.0,
+      5118456.0
+     ],
+     "46": [
+      886656.0,
+      886669.0
+     ],
+     "47": [
+      6912319.0,
+      6910858.0
+     ],
+     "48": [
+      29149498.0,
+      29145517.0
+     ],
+     "50": [
+      643077.0,
+      643072.0
+     ],
+     "51": [
+      8631419.0,
+      8631410.0
+     ],
+     "53": [
+      7707519.0,
+      7705305.0
+     ],
+     "54": [
+      1793759.0,
+      1793750.0
+     ],
+     "55": [
+      5894323.0,
+      5893698.0
+     ],
+     "56": [
+      576872.0,
+      576851.0
+     ]
+    }
+   },
+   "national_sum": {
+    "v2025_base": 331516113.0,
+    "census2020_xlsx": 331449390.0
+   }
+  }
+ },
+ "errors": {}
+}

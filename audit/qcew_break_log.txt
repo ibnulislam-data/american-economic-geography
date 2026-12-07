@@ -1,0 +1,49 @@
+/home/runner/work/american-economic-geography/american-economic-geography/pipeline/historical.py:272: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  out = {"built_utc": datetime.datetime.utcnow().isoformat() + "Z", "method": "gap_t = growth_QCEW(t) - growth_CES(t); break-year gap vs other years", "caveats": [
+{
+ "national_employment": {
+  "break_year_gap_pp": -0.2342238874568192,
+  "other_years_mean_pp": -0.01776021531098179,
+  "other_years_sd_pp": 0.18034593906905588,
+  "z": -1.2002691785754698,
+  "rank_abs_among_years": 6,
+  "n_years": 35,
+  "gaps_pp": {
+   "1991": -0.633,
+   "1992": 0.122,
+   "1993": -0.021,
+   "1994": -0.287,
+   "1995": -0.041,
+   "1996": 0.016,
+   "1997": 0.12,
+   "1998": -0.081,
+   "1999": -0.118,
+   "2000": 0.144,
+   "2001": -0.234,
+   "2002": 0.008,
+   "2003": -0.109,
+   "2004": 0.056,
+   "2005": 0.056,
+   "2006": -0.073,
+   "2007": 0.012,
+   "2008": 0.135,
+   "2009": -0.278,
+   "2010": 0.112,
+   "2011": 0.04,
+   "2012": 0.066,
+   "2013": 0.081,
+   "2014": 0.085,
+   "2015": 0.03,
+   "2016": -0.065,
+   "2017": -0.171,
+   "2018": 0.009,
+   "2019": 0.01,
+   "2020": -0.3,
+   "2021": 0.479,
+   "2022": 0.081,
+   "2023": -0.118,
+   "2024": 0.036,
+   "2025": -0.006
+  }
+ }
+}
