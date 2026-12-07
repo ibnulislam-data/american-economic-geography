@@ -20,13 +20,16 @@ Limit of independence: the audit was run by the same assistant that built the Hi
 - Docs: README and PROJECT_GUIDE rewritten where they said real data were missing, history was only planned, or a non-existent workflow deploys to Pages; status notes on the inflation and historical-plan documents; CHANGELOG; `.gitignore`.
 
 ## Open issues, ranked
-1. **Personal email in commit metadata.** Two commits are authored with a personal Gmail address (the other 54 use noreply addresses). This becomes visible if the repository is public. Needs your decision (rewrite the branch history before merging, or accept). Not changed.
+1. **Personal email in commit metadata.** Two commits were authored with a personal email address (the others used noreply addresses). This becomes visible if the repository is public. Needs your decision (rewrite the branch history before merging, or accept). Not changed.
 2. **Tracked junk and bulk data.** `.DS_Store` (root and `data/`) is tracked; `data/historical` holds about 121 MB of CSVs, including 42 MB and 39 MB intermediate population files. Under GitHub's limits but heavy; consider removing `.DS_Store` and moving the two large intermediates to releases/LFS. Not changed (needs your approval to delete).
 3. **Methodological caveats that must stay visible (not new, all documented):** real values use CPI-U, not R-CPI-U-RS (national check +4.7% vs Census +4.4%); the 2025 CPI-U carries a missing-October-2025 caveat; Vintage 2025's 2020 base differs from the 2020 Census count; the 2000/2001 QCEW break cannot be separated from the 2001 recession; county sums are not national totals; Connecticut has no change measures. I found no new major methodological problem.
 4. **Accessibility gaps not tested:** colour contrast, screen-reader reading of charts (they have labels, with tables alongside), keyboard-only map use; 3-5 small tap targets per page; pages are blank without JavaScript (no noscript message).
 5. **Performance:** pages load about 8 MB of JSON (`counties.json` 5 MB, `history.json` 3.3 MB) plus D3/TopoJSON from CDNs; not timed on a slow network.
 6. **Pipeline step tolerance:** `build_data.py` is run with `|| true` in the audit workflow, so a pipeline crash is caught only indirectly by the tests.
 7. **Coverage:** only Chromium was tested; only 1 of the 15 external source links was opened (the sandbox blocks census.gov and bls.gov; the rest were not checked for liveness); older point-in-time reports in `audit/` (e.g. PHASE2_REPORT, REAL_DATA_AUDIT) describe earlier states.
+
+## Follow-up (resolved after this audit)
+Issue 1: history rewritten on `main` and `phase1-corrections` (all emails now the account's GitHub noreply address; contents, names, dates and messages unchanged; old-history backup kept outside the repository). Issue 2 (large files): the two largest tables are now lossless `.csv.gz`; `.DS_Store` removal is still pending approval.
 
 ## Readiness
 Data integrity and the History view's separation rules hold up under independent recomputation and tests. Ready to merge on content. Resolve issue 1 first (it is the only item that cannot be undone once published); issues 2-7 can follow after the merge. Publishing is a separate step that needs GitHub Pages enabled and your approval.
