@@ -49,6 +49,7 @@
    "acs": 1.2269916333212076,
    "qcew": 1.259277078272842
   },
+  "caveat_2025": "The 2025 CPI-U annual average is reported by BLS although October 2025 was not collected (lapse in appropriations); treat real wage change to 2025 with that caveat.",
   "validation": {
    "our_real_change_pct": 4.7,
    "census_published_pct": 4.4,

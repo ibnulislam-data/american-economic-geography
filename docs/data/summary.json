@@ -640,6 +640,116 @@
    ]
   ]
  },
+ "weighted": {
+  "pop_change_pct": {
+   "n": 3144,
+   "unweighted_mean": 1.6433484969666219,
+   "unweighted_median": 1.021002518038061,
+   "weighted_mean": 3.0975097732278254,
+   "weighted_median": 2.135479328497003,
+   "weight": "pop_base"
+  },
+  "dom_mig_rate": {
+   "n": 3144,
+   "unweighted_mean": 1.7527256179759352,
+   "unweighted_median": 1.1197022909131435,
+   "weighted_mean": 0.0,
+   "weighted_median": -0.490364771899504,
+   "weight": "pop_base"
+  },
+  "emp_change_pct": {
+   "n": 3132,
+   "unweighted_mean": 2.670971881931505,
+   "unweighted_median": 1.5491788284103802,
+   "weighted_mean": 4.391258857525788,
+   "weighted_median": 3.136899834437079,
+   "weight": "pop_base"
+  },
+  "income_change_pct": {
+   "n": 3132,
+   "unweighted_mean": 27.795357398052097,
+   "unweighted_median": 26.824044658904533,
+   "weighted_mean": 28.396225939389954,
+   "weighted_median": 28.320592914516318,
+   "weight": "pop_base"
+  },
+  "income_change_real_pct": {
+   "n": 3132,
+   "unweighted_mean": 4.153405718127851,
+   "unweighted_median": 3.3617843958875127,
+   "weighted_mean": 4.6431144700216445,
+   "weighted_median": 4.581473442634265,
+   "weight": "pop_base"
+  },
+  "home_value_change_real_pct": {
+   "n": 3128,
+   "unweighted_mean": 19.781491833129834,
+   "unweighted_median": 18.258125410730663,
+   "weighted_mean": 22.58473222181256,
+   "weighted_median": 21.46232455588246,
+   "weight": "pop_base"
+  },
+  "rent_change_real_pct": {
+   "n": 3125,
+   "unweighted_mean": 1.5414100440378988,
+   "unweighted_median": 1.062732683567491,
+   "weighted_mean": 6.5481492981035645,
+   "weighted_median": 6.16333132608633,
+   "weight": "pop_base"
+  },
+  "price_to_income": {
+   "n": 3138,
+   "unweighted_mean": 3.204777552232958,
+   "unweighted_median": 2.933514482995564,
+   "weighted_mean": 4.553174155648686,
+   "weighted_median": 3.921330212481381,
+   "weight": "pop_base"
+  },
+  "rent_burden": {
+   "n": 3139,
+   "unweighted_mean": 27.498821280662632,
+   "unweighted_median": 27.6,
+   "weighted_mean": 30.542212631417797,
+   "weighted_median": 30.5,
+   "weight": "pop_base"
+  },
+  "wage_change_real_pct": {
+   "n": 3132,
+   "unweighted_mean": 4.99145956414854,
+   "unweighted_median": 4.803806723033166,
+   "weighted_mean": 4.446568221145001,
+   "weighted_median": 3.866752904040527,
+   "weight": "pop_base"
+  },
+  "wage_change_pct": {
+   "n": 3132,
+   "unweighted_mean": 32.2133384435422,
+   "unweighted_median": 31.977031522052847,
+   "weighted_mean": 31.52716926514854,
+   "weighted_median": 30.797021126687383,
+   "weight": "pop_base"
+  }
+ },
+ "significance": {
+  "income_change_real_sig": {
+   "n_testable": 3132,
+   "n_significant": 938,
+   "share_significant": 0.2994891443167305,
+   "method": "|difference| > sqrt(MOE_new^2 + MOE_base^2), 90% margins; base converted to latest-period dollars"
+  },
+  "home_value_change_real_sig": {
+   "n_testable": 3128,
+   "n_significant": 2273,
+   "share_significant": 0.7266624040920716,
+   "method": "|difference| > sqrt(MOE_new^2 + MOE_base^2), 90% margins; base converted to latest-period dollars"
+  },
+  "rent_change_real_sig": {
+   "n_testable": 3125,
+   "n_significant": 1016,
+   "share_significant": 0.32512,
+   "method": "|difference| > sqrt(MOE_new^2 + MOE_base^2), 90% margins; base converted to latest-period dollars"
+  }
+ },
  "typology": {
   "thresholds": {
    "pop_change_pct": 1.0136550221998775,
