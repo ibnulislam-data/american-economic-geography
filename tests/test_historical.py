@@ -129,3 +129,13 @@ def test_coverage_record_exists_and_lists_every_table():
     r = json.loads(p.read_text())
     on_disk = {x.name for x in HIST.glob("*.csv")}
     assert on_disk <= set(r["tables"]), on_disk - set(r["tables"])
+
+def test_base_check_and_break_results_are_recorded():
+    import json
+    p = HIST / "SOURCES_COVERAGE.json"
+    if not p.exists(): pytest.skip("coverage record not generated yet")
+    c = json.loads(p.read_text())["checks"]["vintage2025_base_vs_2020_census"]
+    assert "county_level_vs_intercensal_xlsx_census2020" in c and "state_level_vs_intercensal_xlsx_census2020" in c and "national_sum" in c
+    b = ROOT / "audit" / "qcew_break.json"
+    if b.exists():
+        r = json.loads(b.read_text()); assert "national_employment" in r and r["caveats"]

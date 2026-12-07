@@ -37,7 +37,10 @@ Branch `phase1-corrections`. Evidence: `audit/HISTORICAL_VERDICT.md`, `audit/HIS
 5. Tests: Python, JS helpers, browser smoke test on the runner; no existing test removed.
 6. Docs: methodology, limitations, sources, CHANGELOG updated in the same commits.
 
-## 5. Decisions needed from you
+## 5. Status after user decisions (2026-12-07)
+Decided: headline 2001-2025 with 1990-2000 as separate supplementary SIC context; ACS 5-year windows primary with the 2000 long-form as separate context and no cross-source growth; pipeline-only work approved. Pending checks done: see `audit/HISTORICAL_BUILD_REPORT.md` (2020 base does not equal the 2020 Census count; 2000/2001 break not distinguishable at the national level).
+
+## 6. Original decision list (answered)
 - (a) Headline start year for employment and wages: 2001 (uniform NAICS basis, recommended) or 2000 with a visible break?
 - (b) Whether 2000-Census-to-ACS income and housing contrasts should appear at all, or only the ACS-window comparisons?
 - (c) Approve starting implementation steps 1-3 (pipeline only, no website change).

@@ -56,3 +56,9 @@ All of the above has been exercised only on synthetic test fixtures. Nothing has
 - 1990s county population validated against state and national totals (51/51 states exact). QCEW 1990-2025 county/state/national consistency documented.
 - County-year comparability table with documented geography events (Connecticut, Broomfield, Bedford, Clifton Forge, Oglala Lakota, Kusilvak, Valdez-Cordova, Alaska, Puerto Rico).
 - Integration proposal written for review: `analysis/HISTORICAL_INTEGRATION_PROPOSAL.md`. Nothing integrated into the website.
+
+## Historical loaders (pipeline only)
+- Added `pipeline/historical.py`, `historical-build.yml`, `tests/test_historical.py`; tables in `data/historical/`; coverage record `SOURCES_COVERAGE.json`.
+- Vintage 2025 April 2020 base differs from the 2020 Census count (documented; no splice). QCEW 2000/2001 break quantified (national gap within normal range; county effect confounded with the 2001 recession).
+- Headline employment window set to 2001-2025; 1990-2000 SIC kept separate. ACS windows primary; 2000 long-form context only.
+- No website change.
