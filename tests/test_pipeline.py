@@ -72,3 +72,13 @@ def test_derive_typology_and_summary_roundtrip():
     S = b.summarize(df, meta)
     json.dumps(S, allow_nan=False, default=lambda o: o.item())
     assert json.dumps(b.clean(df), allow_nan=False)
+
+
+def test_acs_html_error_page_is_reported_with_its_title():
+    import pytest
+    class R:
+        status_code = 200
+        text = "<html><head><title>Invalid Key</title></head></html>"
+        def json(self): raise ValueError("no json")
+    with pytest.raises(ValueError, match="Invalid Key.*key_sent=True"):
+        b.acs_json(R(), key_present=True)

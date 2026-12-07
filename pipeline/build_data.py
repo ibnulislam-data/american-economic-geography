@@ -72,6 +72,17 @@ def parse_popest(df):
     return out
 
 
+def acs_json(resp, key_present=False):
+    """Return the JSON rows, or raise an error that says what the Census API actually answered."""
+    try:
+        return resp.json()
+    except ValueError:
+        import re
+        m = re.search(r"<title>(.*?)</title>", resp.text, re.S | re.I)
+        raise ValueError(f"Census API returned non-JSON (HTTP {resp.status_code}, "
+                         f"title={m.group(1).strip() if m else resp.text[:80]!r}, key_sent={key_present})")
+
+
 def parse_acs(rows):
     df = pd.DataFrame(rows[1:], columns=rows[0])
     df["fips"] = df["state"] + df["county"]
@@ -262,7 +273,8 @@ def main():
     def acs(year):
         p = {"get": "NAME," + ",".join(ACS_VARS), "for": "county:*"}
         if key: p["key"] = key
-        return parse_acs(get(f"https://api.census.gov/data/{year}/acs/acs5", params=p).json())
+        r = get(f"https://api.census.gov/data/{year}/acs/acs5", params=p)
+        return parse_acs(acs_json(r, key_present=bool(key)))
     acs_new, acs_year = None, None
     for y in (2024, 2023, 2022):
         acs_new = attempt(src, "acs_new", f"ACS 5-year estimates {y - 4}-{y} (B01003, B19013, B25077, B25064, B25071, B25001)",
