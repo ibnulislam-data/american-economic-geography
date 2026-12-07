@@ -1,5 +1,5 @@
 {
-  "run_utc": "2026-12-07T03:29:07.099102Z",
+  "run_utc": "2026-12-07T03:41:04.473839Z",
   "sources": {
     "census_pep_2025": {
       "ok": true,
@@ -46,64 +46,106 @@
       ]
     },
     "acs5_2024_full": {
-      "ok": false,
+      "ok": true,
       "status": 200,
-      "ctype": "text/html",
-      "bytes": 8804,
-      "head": "<html style=\"font-size: 14px;\">  <head>     <title>Invalid Key</title>     <link rel=\"icon\" type=\"image/x-icon\" href=\"favicon.ico\">     <link rel=\"stylesheet\" t",
+      "ctype": "application/json;charset=utf-8",
+      "bytes": 281271,
+      "head": "[[\"NAME\",\"B01003_001E\",\"B19013_001E\",\"B25077_001E\",\"B25064_001E\",\"B25071_001E\",\"B25001_001E\",\"state\",\"county\"], [\"Autauga County, Alabama\",\"59947\",\"72481\",\"2072",
       "key_present": true,
-      "key_length": 41,
-      "json_error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+      "key_length": 40,
+      "rows": 3222,
+      "ct_county_codes": [
+        "110",
+        "120",
+        "130",
+        "140",
+        "150",
+        "160",
+        "170",
+        "180",
+        "190"
+      ]
     },
     "acs5_2024_state_only": {
-      "ok": false,
+      "ok": true,
       "status": 200,
-      "ctype": "text/html",
-      "bytes": 8804,
-      "head": "<html style=\"font-size: 14px;\">  <head>     <title>Invalid Key</title>     <link rel=\"icon\" type=\"image/x-icon\" href=\"favicon.ico\">     <link rel=\"stylesheet\" t",
+      "ctype": "application/json;charset=utf-8",
+      "bytes": 64,
+      "head": "[[\"NAME\",\"B01003_001E\",\"state\"], [\"Connecticut\",\"3624508\",\"09\"]]",
       "key_present": true,
-      "key_length": 41,
-      "json_error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+      "key_length": 40,
+      "rows": 1
     },
     "acs5_2024_ct_counties": {
-      "ok": false,
+      "ok": true,
       "status": 200,
-      "ctype": "text/html",
-      "bytes": 8804,
-      "head": "<html style=\"font-size: 14px;\">  <head>     <title>Invalid Key</title>     <link rel=\"icon\" type=\"image/x-icon\" href=\"favicon.ico\">     <link rel=\"stylesheet\" t",
+      "ctype": "application/json;charset=utf-8",
+      "bytes": 713,
+      "head": "[[\"NAME\",\"B01003_001E\",\"state\",\"county\"], [\"Capitol Planning Region, Connecticut\",\"977290\",\"09\",\"110\"], [\"Greater Bridgeport Planning Region, Connecticut\",\"3292",
       "key_present": true,
-      "key_length": 41,
-      "json_error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+      "key_length": 40,
+      "rows": 9,
+      "ct_county_codes": [
+        "110",
+        "120",
+        "130",
+        "140",
+        "150",
+        "160",
+        "170",
+        "180",
+        "190"
+      ]
     },
     "acs5_2019_full": {
-      "ok": false,
+      "ok": true,
       "status": 200,
-      "ctype": "text/html",
-      "bytes": 8804,
-      "head": "<html style=\"font-size: 14px;\">  <head>     <title>Invalid Key</title>     <link rel=\"icon\" type=\"image/x-icon\" href=\"favicon.ico\">     <link rel=\"stylesheet\" t",
+      "ctype": "application/json;charset=utf-8",
+      "bytes": 279477,
+      "head": "[[\"NAME\",\"B01003_001E\",\"B19013_001E\",\"B25077_001E\",\"B25064_001E\",\"B25071_001E\",\"B25001_001E\",\"state\",\"county\"], [\"Fayette County, Illinois\",\"21565\",\"46650\",\"883",
       "key_present": true,
-      "key_length": 41,
-      "json_error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+      "key_length": 40,
+      "rows": 3220,
+      "ct_county_codes": [
+        "001",
+        "003",
+        "005",
+        "007",
+        "009",
+        "011",
+        "013",
+        "015"
+      ]
     },
     "acs5_2019_state_only": {
-      "ok": false,
+      "ok": true,
       "status": 200,
-      "ctype": "text/html",
-      "bytes": 8804,
-      "head": "<html style=\"font-size: 14px;\">  <head>     <title>Invalid Key</title>     <link rel=\"icon\" type=\"image/x-icon\" href=\"favicon.ico\">     <link rel=\"stylesheet\" t",
+      "ctype": "application/json;charset=utf-8",
+      "bytes": 64,
+      "head": "[[\"NAME\",\"B01003_001E\",\"state\"], [\"Connecticut\",\"3575074\",\"09\"]]",
       "key_present": true,
-      "key_length": 41,
-      "json_error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+      "key_length": 40,
+      "rows": 1
     },
     "acs5_2019_ct_counties": {
-      "ok": false,
+      "ok": true,
       "status": 200,
-      "ctype": "text/html",
-      "bytes": 8804,
-      "head": "<html style=\"font-size: 14px;\">  <head>     <title>Invalid Key</title>     <link rel=\"icon\" type=\"image/x-icon\" href=\"favicon.ico\">     <link rel=\"stylesheet\" t",
+      "ctype": "application/json;charset=utf-8",
+      "bytes": 478,
+      "head": "[[\"NAME\",\"B01003_001E\",\"state\",\"county\"], [\"New Haven County, Connecticut\",\"857513\",\"09\",\"009\"], [\"Hartford County, Connecticut\",\"893561\",\"09\",\"003\"], [\"Windham",
       "key_present": true,
-      "key_length": 41,
-      "json_error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+      "key_length": 40,
+      "rows": 8,
+      "ct_county_codes": [
+        "001",
+        "003",
+        "005",
+        "007",
+        "009",
+        "011",
+        "013",
+        "015"
+      ]
     },
     "qcew_api_2019": {
       "ok": true,
