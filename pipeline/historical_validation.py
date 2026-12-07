@@ -73,6 +73,43 @@ def parse_pep_text(text):
         rows.append({"fips": t[0], "name": " ".join(t[1:]), "values": nums})
     return rows
 
+STATE_FIPS = {"Alabama": "01", "Alaska": "02", "Arizona": "04", "Arkansas": "05", "California": "06", "Colorado": "08", "Connecticut": "09", "Delaware": "10",
+    "District of Columbia": "11", "Florida": "12", "Georgia": "13", "Hawaii": "15", "Idaho": "16", "Illinois": "17", "Indiana": "18", "Iowa": "19", "Kansas": "20",
+    "Kentucky": "21", "Louisiana": "22", "Maine": "23", "Maryland": "24", "Massachusetts": "25", "Michigan": "26", "Minnesota": "27", "Mississippi": "28",
+    "Missouri": "29", "Montana": "30", "Nebraska": "31", "Nevada": "32", "New Hampshire": "33", "New Jersey": "34", "New Mexico": "35", "New York": "36",
+    "North Carolina": "37", "North Dakota": "38", "Ohio": "39", "Oklahoma": "40", "Oregon": "41", "Pennsylvania": "42", "Rhode Island": "44", "South Carolina": "45",
+    "South Dakota": "46", "Tennessee": "47", "Texas": "48", "Utah": "49", "Vermont": "50", "Virginia": "51", "Washington": "53", "West Virginia": "54",
+    "Wisconsin": "55", "Wyoming": "56"}
+
+def parse_named_rows(text):
+    """Parse state/national text tables whose lines start with an area NAME (not a FIPS): 'Alabama.......  4,369,862  4,351,037 ...'.
+    Returns {normalised_name: [floats]}. Dot leaders and extra spaces are stripped. Lines with fewer than 2 numeric tokens are ignored."""
+    out = {}
+    for line in text.splitlines():
+        t = line.split()
+        vals = []
+        while t and NUM.match(t[-1].rstrip(".")):
+            vals.append(t.pop())
+        if len(vals) < 2 or not t:
+            continue
+        name = re.sub(r"[.\s]+$", "", re.sub(r"\.{2,}", " ", " ".join(t))).strip()
+        if not re.search(r"[A-Za-z]", name):
+            continue
+        out.setdefault(name, [float(v.replace(",", "").rstrip("%")) for v in reversed(vals)])
+    return out
+
+def find_matching_column(county_sums, state_rows):
+    """county_sums {state_fips: value}; state_rows {name: [values]}. Returns [(col_idx, n_states_matching_exactly, n_states_compared)] sorted best first.
+    Used to identify which published column corresponds to the county sum without assuming the file layout."""
+    res = {}
+    for name, vals in state_rows.items():
+        f = STATE_FIPS.get(name)
+        if f is None or f not in county_sums:
+            continue
+        for i, v in enumerate(vals):
+            m = res.setdefault(i, [0, 0]); m[1] += 1; m[0] += int(abs(v - county_sums[f]) < 0.5)
+    return sorted(((i, a, b) for i, (a, b) in res.items()), key=lambda x: (-x[1], -x[2]))
+
 def split_levels(rows):
     """Separate national (00000), state (xx000) and county rows. Levels are never mixed."""
     us = [r for r in rows if r["fips"] == "00000"]
@@ -146,8 +183,13 @@ def comparability_rows(fips_by_year, years):
 
 # ---------------------------------------------------------------- runner-only code
 def _get(url, **kw):
-    import requests
-    return requests.get(url, headers={"User-Agent": "american-economic-geography historical validation"}, timeout=600, **kw)
+    import requests, time
+    for wait in (0, 5, 20, 60):          # polite retry: the Census host rate-limits (HTTP 429)
+        time.sleep(wait)
+        r = requests.get(url, headers={"User-Agent": "american-economic-geography historical validation"}, timeout=600, **kw)
+        if r.status_code != 429:
+            break
+    return r
 
 def run():
     import pandas as pd
@@ -175,7 +217,27 @@ def run():
                                 "sum_of_state_rows": float(sum(tot_states)),
                                 "sum_of_county_rows": float(sum(sum(x["values"][0] for x in split_levels(v)[2]) for v in by_state.values()))}
         # county FIPS sets and values kept only as audit evidence, never merged with state/national rows
+        out["pep1990s"][tag]["county_sum_by_state"] = {st: float(sum(x["values"][0] for x in split_levels(v)[2])) for st, v in by_state.items()}
         out["pep1990s"][tag]["fips_counties"] = sorted({x["fips"] for v in by_state.values() for x in split_levels(v)[2]})
+    # --- 1990s state and national published totals (separate geographic level; used ONLY as a consistency check on county sums)
+    try:
+        import time
+        sums = out["pep1990s"]["99c1"]["county_sum_by_state"]; found = {}
+        for pg in ("1990s-state.html", "1990s-national.html"):
+            r = _get("https://www.census.gov/data/tables/time-series/demo/popest/" + pg)
+            links = sorted(set(re.findall(r'href="([^"]+\.(?:txt|csv|xls|xlsx))"', r.text, re.I)))
+            found[pg] = {"status": r.status_code, "links": links[:60]}
+            for l in [x for x in links if re.search(r"/(state|national)/", x) and x.lower().endswith(".txt")][:40]:
+                u = "https:" + l if l.startswith("//") else l
+                time.sleep(0.3); t = _get(u)
+                if t.status_code != 200: continue
+                nr = parse_named_rows(t.text)
+                m = find_matching_column(sums, nr)
+                found[pg].setdefault("files", {})[u.rsplit("/", 1)[-1]] = {"n_named_rows": len(nr), "head": t.text[:500].replace("\r", "")[:500],
+                    "best_column_matches_vs_county_sum_1999": m[:3], "us_row": nr.get("United States")}
+        out["pep1990s_state_national"] = found
+    except Exception as e:
+        out["errors"]["pep1990s_state_national"] = repr(e)[:300]
     # --- QCEW 1990-2025
     recs, fips_by_year = [], {}
     for y in YEARS_QCEW:

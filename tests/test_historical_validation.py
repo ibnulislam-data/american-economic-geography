@@ -103,3 +103,17 @@ def test_audit_script_fills_nothing():
 def test_validation_module_has_no_imputation():
     s = (ROOT / "pipeline" / "historical_validation.py").read_text()
     assert "interpolate" not in s and "ffill" not in s and "bfill" not in s
+
+
+def test_parse_named_rows_handles_dot_leaders_and_ignores_headers():
+    txt = "Table header 1990\nUnited States...........  272,690,813  270,298,524  2,392,289  0.9\nAlabama.......  4,369,862 4,351,037\n\nsome words 12\n"
+    r = hv.parse_named_rows(txt)
+    assert r["Alabama"] == [4369862.0, 4351037.0] and r["United States"][0] == 272690813.0 and "some words" not in r
+
+def test_find_matching_column_identifies_the_right_column_without_assuming_layout():
+    rows = {"Alabama": [99.0, 30.0, 5.0], "Alaska": [88.0, 20.0, 6.0], "United States": [187.0, 50.0, 11.0]}
+    m = hv.find_matching_column({"01": 30.0, "02": 20.0}, rows)
+    assert m[0] == (1, 2, 2) and all(c[1] < 2 for c in m[1:])
+
+def test_state_fips_table_is_complete():
+    assert len(hv.STATE_FIPS) == 51 and hv.STATE_FIPS["Connecticut"] == "09"
