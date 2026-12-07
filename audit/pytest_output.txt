@@ -44,4 +44,4 @@ tests/test_scenario.py::test_stated_method_matches_numbers_hand_check PASSED [ 9
 tests/test_scenario.py::test_regions_with_no_base_are_skipped_not_invented PASSED [ 97%]
 tests/test_scenario.py::test_site_text_states_the_offset_and_target_date_used_by_the_code PASSED [100%]
 
-============================== 39 passed in 1.47s ==============================
+============================== 39 passed in 1.71s ==============================
