@@ -62,3 +62,21 @@ All of the above has been exercised only on synthetic test fixtures. Nothing has
 - Vintage 2025 April 2020 base differs from the 2020 Census count (documented; no splice). QCEW 2000/2001 break quantified (national gap within normal range; county effect confounded with the 2001 recession).
 - Headline employment window set to 2001-2025; 1990-2000 SIC kept separate. ACS windows primary; 2000 long-form context only.
 - No website change.
+
+## History view (validated historical data integrated into the site)
+
+### Added
+- **History page** (`docs/history.html`, `docs/assets/history.js`, `docs/assets/history_core.js`): interactive, filterable charts, county
+  comparison and maps. Headline 2000-2025 with 2019-2025 highlighted; 1990-2000 shown as separate supplementary context.
+- Employment/wages: 2001-2025 (NAICS) headline and 1990-2000 (SIC) context are separate charts; no growth rate is computed across the
+  2000/2001 break (`HC.guardEmployment`).
+- Population: three separate vintage segments (2000-2010 and 2010-2020 intercensal, Vintage 2025 for 2020-2025); change only inside a segment;
+  segment lines are never joined; component identity gap shown (0 in all segments).
+- Income/housing: ACS 5-year windows with margins of error and significance; the 2000 long-form is shown as values only, with no change function.
+- Connecticut ("not comparable") and boundary-change counties are flagged everywhere; missing values are never filled.
+- Chapter notes, home-page card, county record in the explorer, and updated methodology/limitations/sources text.
+- `pipeline/history_export.py` writes `docs/data/history.json` and `history_summary.json` from `data/historical/`; the historical-build workflow regenerates them.
+- Tests: `tests/test_history_js.py` (Node, 9), `tests/test_history_export.py` (data contracts and static wiring), History block in `tests/browser/smoke_browser.py`.
+
+### Not verified here
+Map rendering and the explorer record need topojson from the CDN and were checked only by the runner browser smoke test.

@@ -21,11 +21,16 @@
 <li><b>Geography.</b> Boundary and code changes (for example, Connecticut's nine planning regions in the 2020&ndash;2025 Census, ACS 2020&ndash;2024 and QCEW 2025 data versus its eight former counties in the 2015&ndash;2019 ACS, the 2019 QCEW baseline and the map shapes) mean Connecticut has current values but no change measures; it appears grey on change maps. This is recorded, not approximated. Counties are administrative units of very different size.</li>
 <li><b>The typology is a convention.</b> Median thresholds are arbitrary and results are sensitive to them.</li>
 <li><b>No forecast.</b> The 2035 table is a mechanical extrapolation of a short period that includes pandemic-era patterns.</li>
-<li><b>Time coverage.</b> Results cover 2015&ndash;2025 (population 2020&ndash;2025, ACS 2015&ndash;2019 vs 2020&ndash;2024, QCEW 2019&ndash;2025). Longer histories (2000&ndash;2025, then 1990&ndash;2025) are planned and are not available yet; see <code>analysis/HISTORICAL_EXPANSION_PLAN.md</code>.</li>
+<li><b>Time coverage.</b> The chapters use 2019&ndash;2025 windows (population April 2020&ndash;July 2025, ACS 2015&ndash;2019 vs 2020&ndash;2024, QCEW 2019&ndash;2025). The <a href="history.html">History view</a> adds 2000&ndash;2025 (employment and wages 2001&ndash;2025; population in separate Census segments; ACS 5-year windows from 2005&ndash;2009) and 1990&ndash;2000 as separate context. 1990&ndash;1999 county population files were validated but are not displayed.</li>
+<li><b>Historical series have breaks.</b> QCEW changed from SIC to NAICS in 2001 (no growth rate is calculated across 2000&rarr;2001, and the break cannot be separated from the 2001 recession); population estimates come from different Census vintages that are never chained (the Vintage 2025 April 2020 base differs from the 2020 Census count by up to 4,728 persons in a county); ACS windows are pooled samples with margins of error; the 2000 Census long-form is shown as context only and is not a comparable baseline.</li>
+<li><b>Historical employment panels are restricted.</b> They contain only counties with stable codes and boundaries and an observation every year; Connecticut and counties with documented boundary changes are excluded, and county sums do not equal national employment because QCEW has unallocated rows from 2001.</li>
+
 <li><b>Not yet included.</b> IRS migration data, BDS dynamics, FHFA price indexes, BEA income and industry composition, and the author's existing research files.</li>
 </ul>
 </main>
 <div id="site-footer"></div>
 <script src="assets/chapters.js"></script>
+<script src="assets/history_core.js"></script>
+<script src="assets/history.js"></script>
 <script src="assets/app.js"></script>
 </body></html>

@@ -1,11 +1,12 @@
 name: historical-build
 # Pipeline-only: builds tidy historical tables, the 2020 base tie-out and the QCEW 2000/2001 break quantification on a runner.
-# Writes data/historical/, audit/ and analysis/ evidence to the feature branch. Does NOT touch docs/ (the website).
+# Writes data/historical/, audit/ and analysis/ evidence to the feature branch, then regenerates the website's history JSON
+# (docs/data/history*.json) from those validated tables with pipeline/history_export.py.
 on:
   workflow_dispatch:
   push:
     branches: [phase1-corrections]
-    paths: [".github/workflows/historical-build.yml", "pipeline/historical.py", "audit/.build_rerun"]
+    paths: [".github/workflows/historical-build.yml", "pipeline/historical.py", "pipeline/history_export.py", "audit/.build_rerun"]
 permissions:
   contents: write
 jobs:
@@ -25,13 +26,15 @@ jobs:
         run: python pipeline/historical.py build 2>&1 | tee audit/historical_build_log.txt
       - name: Quantify QCEW 2000/2001 break
         run: python pipeline/historical.py break 2>&1 | tee audit/qcew_break_log.txt
+      - name: Export website history JSON
+        run: python pipeline/history_export.py 2>&1 | tee audit/history_export_log.txt
       - name: Full test suite on the new data
         run: python -m pytest tests -q 2>&1 | tee audit/historical_build_pytest.txt
       - name: Commit evidence to feature branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add audit data/historical
+          git add audit data/historical docs/data/history.json docs/data/history_summary.json
           git commit -m "Historical build evidence (automated) [skip ci]" || echo "nothing to commit"
           git pull --rebase origin phase1-corrections
           git push origin HEAD:phase1-corrections

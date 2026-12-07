@@ -37,3 +37,9 @@ pre{overflow-x:auto;background:var(--card);padding:.8rem;border:1px solid var(--
 .hl{font-weight:700;color:var(--accent)}button.lnk{all:unset;cursor:pointer;color:var(--accent);text-decoration:underline;font:inherit}
 button.lnk:focus-visible{outline:2px solid var(--accent)}h4{font:600 .95rem -apple-system,sans-serif;margin:1rem 0 .2rem;color:var(--muted)}
 .ctl label{display:inline-flex;gap:.25rem;align-items:center}#detail{scroll-margin-top:1rem}
+
+.badge{font:600 .75rem -apple-system,sans-serif;padding:.15rem .5rem;border-radius:999px;border:1px solid var(--rule);background:var(--bg)}
+.badge.ok{background:var(--ok);border-color:#7fb08f}.badge.warn{background:var(--warn);border-color:var(--warnb)}
+.chip{display:inline-flex;gap:.3rem;align-items:center;border:2px solid var(--rule);border-radius:999px;padding:.05rem .5rem;font:.8rem -apple-system,sans-serif}
+.segs{display:flex;flex-wrap:wrap;gap:1rem}.seg{flex:1 1 280px;min-width:0}.seg h4{margin-top:0}
+.hist-chart{max-width:100%}.hist-record h4{margin-top:.8rem}

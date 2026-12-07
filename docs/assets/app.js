@@ -43,7 +43,7 @@
   /* ---------- shell ---------- */
   function shell(ctx) {
     const links = [["index.html", "Overview"], ...C.map((c, i) => ["chapters/" + c.slug + ".html", LABELS[i]]),
-      ["explorer.html", "Regions & Counties"], ["methodology.html", "Methodology"], ["sources.html", "Sources"], ["limitations.html", "Limitations"], ["conclusion.html", "Conclusion"]];
+      ["history.html", "History"], ["explorer.html", "Regions & Counties"], ["methodology.html", "Methodology"], ["sources.html", "Sources"], ["limitations.html", "Limitations"], ["conclusion.html", "Conclusion"]];
     const nav = h("nav", { "aria-label": "Primary" }, links.map(([href, t]) => {
       const a = h("a", { href: BASE + href }, t);
       if (href.replace(/^chapters\//, "").replace(".html", "") === PAGE) a.setAttribute("aria-current", "page");
@@ -60,9 +60,11 @@
       const rs = await Promise.all(["counties", "summary", "meta"].map(n => fetch(BASE + "data/" + n + ".json")));
       if (rs.some(r => !r.ok)) throw new Error("missing");
       const [rows, S, meta] = await Promise.all(rs.map(r => r.json()));
-      return { rows, S, meta };
+      let hist = null; try { const hr = await fetch(BASE + "data/history_summary.json"); if (hr.ok) hist = await hr.json(); } catch (e) { hist = null; }
+      return { rows, S, meta, hist };
     } catch (e) { return null; }
   }
+  let histP; const loadHistory = () => histP || (histP = fetch(BASE + "data/history.json").then(r => { if (!r.ok) throw new Error("history.json missing"); return r.json(); }));
   const noData = () => h("div", { class: "note" }, h("b", {}, "No data in this build. "), "The data files (docs/data/*.json) have not been generated yet. Run ",
     h("code", {}, "python pipeline/build_data.py"), " or the GitHub Actions workflow, then reload. If you opened this page directly from disk, serve it with ", h("code", {}, "python -m http.server --directory docs"), " so the browser can fetch the data.");
   const has = (rows, k) => rows.some(r => r[k] != null);
@@ -180,12 +182,14 @@
     };
     sel.addEventListener("change", render); onView(render); render(); return box;
   }
-  function detailCard(host) {
+  function detailCard(host, ctx) {
     const show = r => {
       const d = window.detailSections(r);
       host.replaceChildren(h("h3", {}, `${r.county}, ${r.state}`), ...d.sections.map(([t, rows]) => h("div", {}, h("h4", {}, t), table(["Measure", "Value"], rows.map(([a, b]) => [a, b])))),
         ...d.notes.map(t => h("div", { class: "note" }, t)),
         h("p", { class: "src" }, "\u00b1 = 90% margin of error (ACS). Real = CPI-U adjusted (fallback index; see Methodology). Nominal and real changes are both shown; neither is a causal estimate."));
+      if (ctx && ctx.hist && window.historyCountyBlock) { const slot = h("div", {}, h("p", { class: "src" }, "Loading historical record\u2026")); host.append(slot);
+        loadHistory().then(D => slot.replaceChildren(window.historyCountyBlock(r.fips, AEG, ctx.hist, D))).catch(e => { slot.textContent = "Historical record unavailable: " + e.message; }); }
       host.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
     return show;
@@ -201,6 +205,7 @@
     else {
       const f = c.findings(ctx); m.append(h("h2", {}, "Findings from the data"), h("ul", { class: "tight" }, f.map(t => h("li", { html: t }))),
         h("p", { class: "src" }, "Sentences above are generated from the processed data at page load. Interpretation is limited to description."));
+      const hn = window.historyChapterNote && window.historyChapterNote(ctx, PAGE, AEG); if (hn) m.append(hn);
       if (c.maps.length || c.stats) m.append(h("h2", {}, "Interactive views"), viewBar(ctx));
       if (c.stats) m.append(statsPanel(S, c.stats));
       if (c.maps.length) m.append(h("h2", {}, "Map"), mapViz(ctx.rows, c.maps, S));
@@ -222,7 +227,8 @@
   }
   function homePage(ctx) {
     const st = $("#stats"), cards = $("#chapter-cards"), status = $("#status");
-    cards.append(...C.map(c => h("a", { class: "card", href: "chapters/" + c.slug + ".html" }, h("small", {}, "Chapter " + c.num), h("h3", {}, c.title), h("p", {}, c.short))));
+    cards.append(...C.map(c => h("a", { class: "card", href: "chapters/" + c.slug + ".html" }, h("small", {}, "Chapter " + c.num), h("h3", {}, c.title), h("p", {}, c.short))),
+      h("a", { class: "card", href: "history.html" }, h("small", {}, "Long-run view"), h("h3", {}, "History: 2000\u20132025"), h("p", {}, "Employment, population, income and housing over time, with every source break shown; 1990s as separate context.")));
     if (!ctx) { status.append(noData()); return; }
     const n = ctx.S.national, w = ctx.S.windows, s = (b, t) => h("div", { class: "stat" }, h("b", {}, b), h("span", {}, t));
     st.append(s(F.int(ctx.S.n_counties), "counties and county equivalents in the dataset"), s(F.pct((n.pop_latest / n.pop_base - 1) * 100, 2), `population change, April 2020 \u2192 July ${w.pop_years[1]} (Census PEP)`),
@@ -235,7 +241,7 @@
     const S = ctx.S, rr = window.regionRows(S);
     $("#regions").append(table(["Region", "Population (latest)", "Total change", "Domestic migration", "International migration", "Natural change", "Other (Census residual)", "Covered employment change", "Median price/income"],
       rr.map(r => { const s0 = S.regions.find(x => x.region === r.region); return [r.region, F.int(r.pop_latest), F.pct(r.g, 2), F.pct(r.dm, 2), F.pct(r.im, 2), F.pct(r.nc, 2), r.rs != null ? F.pct(r.rs, 2) : "\u2014", s0.emp_base ? F.pct((s0.emp_latest / s0.emp_base - 1) * 100) : "\u2014", s0.median_price_to_income != null ? F.ratio(s0.median_price_to_income) : "\u2014"]; })));
-    const detailHost = h("div", { class: "viz", id: "detail" }, h("p", { class: "src" }, "Click a county on the map, or choose one from the lookup below, to see its full profile with margins of error.")), showDetail = detailCard(detailHost);
+    const detailHost = h("div", { class: "viz", id: "detail" }, h("p", { class: "src" }, "Click a county on the map, or choose one from the lookup below, to see its full profile with margins of error.")), showDetail = detailCard(detailHost, ctx);
     $("#views-host").append(viewBar(ctx)); $("#compare-host").append(regionCompare(S));
     const allMaps = []; window.CHAPTERS.forEach(c => c.maps.forEach(mp => { if (!allMaps.some(x => x.key === mp.key)) allMaps.push(mp); }));
     $("#map-host").append(mapViz(ctx.rows, allMaps, S, { onSelect: showDetail })); $("#detail-host").append(detailHost);
@@ -277,15 +283,18 @@
   }
   function conclusionPage(ctx) {
     const r = $("#recap"); if (!r) return; if (!ctx) { r.append(noData()); return; }
+    ["population-migration", "employment", "housing-affordability"].forEach(sl => { const n = window.historyChapterNote && window.historyChapterNote(ctx, sl, AEG); if (n) r.append(n); });
     C.forEach(c => { if (!has(ctx.rows, c.needs[0]) || c.special === "scenario") return; r.append(h("h3", {}, `${c.num}. ${c.title}`), h("ul", { class: "tight" }, c.findings(ctx).map(t => h("li", { html: t })))); });
   }
 
+  const AEG = { h, table, tip, tipHide, mapViz, barList, VIEW, setView, onView, BASE, loadHistory };
   (async function () {
     const ctx = await loadData(); shell(ctx);
     try {
       if (C.some(c => c.slug === PAGE)) chapterPage(ctx);
       else if (PAGE === "index") homePage(ctx);
       else if (PAGE === "explorer") explorerPage(ctx);
+      else if (PAGE === "history") { if (!ctx) $("#main").append(noData()); else await window.renderHistory(ctx, AEG); }
       else if (PAGE === "methodology") { methodPage(ctx); if (ctx) methodExtras(ctx); }
       else if (PAGE === "conclusion") conclusionPage(ctx);
     } catch (e) { console.error(e); $("#main").append(h("div", { class: "note" }, "A display error occurred: " + e.message)); }

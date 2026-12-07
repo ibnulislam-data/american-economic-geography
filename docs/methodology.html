@@ -53,6 +53,16 @@
 <li><b>Population components.</b> Census total population change includes a residual that is not attributed to births, deaths or migration. This site reports natural change, net international migration, net domestic migration and the residual together, so they sum to total change. The first component period in the Census file is April&ndash;June 2020 and is included so that components cover the same window as total change.</li>
 <li><b>Scenario.</b> Chapter 6 holds each region's observed average annual compound growth rate constant. With g = latest population &divide; April 1, 2020 estimates base and elapsed = (latest year &minus; 2020) + 0.25 years (April 1, 2020 to July 1 of the latest year), the extrapolated July 1, 2035 population is latest population &times; g<sup>(2035 &minus; latest year) &divide; elapsed</sup>. It is a mechanical illustration with no behavioural model and no uncertainty interval, and it is not a forecast.</li>
 </ul>
+<h2>Historical data (2000&ndash;2025, with 1990s context)</h2>
+<p>The <a href="history.html">History view</a> is built from validated tables in <code>data/historical/</code> (exported by <code>pipeline/history_export.py</code>; coverage record <code>data/historical/SOURCES_COVERAGE.json</code>). Rules:</p>
+<ul class="tight">
+<li><b>Headline period 2000&ndash;2025; recent developments 2019&ndash;2025; supplementary context 1990&ndash;2000.</b></li>
+<li><b>Employment and wages:</b> BLS QCEW annual averages, all industries. Headline 2001&ndash;2025 (NAICS); 1990&ndash;2000 (SIC) is a separate panel. No growth rate is calculated across 2000&rarr;2001; <code>qcew_panel</code> and the page code refuse it. Panels contain stable-FIPS counties observed every year; unallocated (999) rows are excluded.</li>
+<li><b>Population:</b> three segments, each from one Census vintage: 2000&ndash;2010 intercensal, 2010&ndash;2020 intercensal, and Vintage 2025 (April 2020 base to July 2025). Changes are computed inside a segment only. Components come from the evaluation (2000&ndash;2010), Vintage 2020 and Vintage 2025 files and describe composition within their own vintage.</li>
+<li><b>Income and housing:</b> ACS 5-year windows (2005&ndash;2009, 2010&ndash;2014, 2015&ndash;2019, 2020&ndash;2024), non-overlapping, with 90% margins of error and the same significance rule as the chapters. Real values use annual-average CPI-U (national index). The 2000 Census long-form (SF3) is displayed separately; no change is calculated against it.</li>
+<li><b>Geography:</b> a county-year comparability table classifies every code (Connecticut not comparable; Broomfield, Bedford, Clifton Forge, Oglala Lakota, Kusilvak, Valdez-Cordova and Alaska changes flagged). Nothing is allocated or imputed.</li>
+<li><b>Validation:</b> see <code>audit/HISTORICAL_VALIDATION.md</code>, <code>audit/HISTORICAL_BUILD_REPORT.md</code> and <code>analysis/QCEW_BREAK_2000_2001.md</code>.</li>
+</ul>
 <h2>Reproducing the results</h2>
 <pre><code>pip install -r requirements.txt
 pytest tests
@@ -66,5 +76,7 @@ python -m http.server --directory docs   # view the site at http://localhost:800
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script src="assets/chapters.js"></script>
+<script src="assets/history_core.js"></script>
+<script src="assets/history.js"></script>
 <script src="assets/app.js"></script>
 </body></html>
