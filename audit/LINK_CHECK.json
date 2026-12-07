@@ -1,27 +1,7 @@
 {
  "not_reachable": {
-  "https://api.bls.gov/publicAPI/v1/timeseries/data/": {
-   "files": [
-    "audit/LINK_CHECK.json",
-    "pipeline/audit_historical.py",
-    "pipeline/audit_sources.py",
-    "pipeline/build_data.py",
-    "pipeline/historical.py"
-   ],
-   "ok": false,
-   "status": 415
-  },
-  "https://api.census.gov/data/2024/acs/acs5": {
-   "files": [
-    "audit/LINK_CHECK.json",
-    "docs/data/meta.json"
-   ],
-   "ok": false,
-   "status": 404
-  },
   "https://data.bls.gov/cew/data/files/": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/sources.html"
    ],
    "ok": false,
@@ -29,7 +9,6 @@
   },
   "https://www.bls.gov/cew/": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/sources.html"
    ],
    "ok": false,
@@ -37,7 +16,6 @@
   },
   "https://www.bls.gov/cpi/": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/sources.html"
    ],
    "ok": false,
@@ -45,7 +23,6 @@
   },
   "https://www.bls.gov/cpi/research-series/home.htm": {
    "files": [
-    "audit/LINK_CHECK.json",
     "pipeline/audit_sources.py"
    ],
    "ok": false,
@@ -53,7 +30,6 @@
   },
   "https://www.bls.gov/cpi/research-series/r-cpi-u-rs-home.htm": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/sources.html",
     "pipeline/audit_sources.py"
    ],
@@ -62,7 +38,6 @@
   },
   "https://www.census.gov/data/tables/time-series/demo/popest/": {
    "files": [
-    "audit/LINK_CHECK.json",
     "pipeline/historical_validation.py"
    ],
    "ok": false,
@@ -70,102 +45,27 @@
   },
   "https://www.census.gov/programs-surveys/geography/technical-documentation/county-changes": {
    "files": [
-    "audit/LINK_CHECK.json",
     "pipeline/historical_validation.py"
-   ],
-   "ok": false,
-   "status": 404
-  },
-  "https://www2.census.gov/programs-surveys/popest/datasets/2000-2010/intercensal/county/co-e": {
-   "files": [
-    "audit/HISTORICAL_AUDIT.md",
-    "audit/LINK_CHECK.json"
-   ],
-   "ok": false,
-   "status": 404
-  },
-  "https://www2.census.gov/programs-surveys/popest/datasets/2000-2010/intercensal/county/co-est00i": {
-   "files": [
-    "analysis/PROJECT_INVENTORY.md",
-    "audit/LINK_CHECK.json"
-   ],
-   "ok": false,
-   "status": 404
-  },
-  "https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/counties/totals/co-est2": {
-   "files": [
-    "audit/HISTORICAL_AUDIT.md",
-    "audit/LINK_CHECK.json"
-   ],
-   "ok": false,
-   "status": 404
-  },
-  "https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/counties/totals/co-est2020-a": {
-   "files": [
-    "analysis/PROJECT_INVENTORY.md",
-    "audit/LINK_CHECK.json"
-   ],
-   "ok": false,
-   "status": 404
-  },
-  "https://www2.census.gov/programs-surveys/popest/datasets/2010/2010-eval-estimates/co-est20": {
-   "files": [
-    "audit/HISTORICAL_AUDIT.md",
-    "audit/LINK_CHECK.json"
-   ],
-   "ok": false,
-   "status": 404
-  },
-  "https://www2.census.gov/programs-surveys/popest/datasets/2010/2010-eval-estimates/co-est2010-al": {
-   "files": [
-    "analysis/PROJECT_INVENTORY.md",
-    "audit/LINK_CHECK.json"
-   ],
-   "ok": false,
-   "status": 404
-  },
-  "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-a": {
-   "files": [
-    "analysis/PROJECT_INVENTORY.md",
-    "audit/LINK_CHECK.json"
-   ],
-   "ok": false,
-   "status": 404
-  },
-  "https://www2.census.gov/programs-surveys/popest/tables/2010-2020/intercensal/county/co-est2020i": {
-   "files": [
-    "analysis/PROJECT_INVENTORY.md",
-    "audit/LINK_CHECK.json"
-   ],
-   "ok": false,
-   "status": 404
-  },
-  "https://www2.census.gov/programs-surveys/popest/tables/2010-2020/intercensal/county/co-est2020int-pop-XX.xlsx": {
-   "files": [
-    "audit/LINK_CHECK.json",
-    "data/historical/SOURCES_COVERAGE.json",
-    "docs/data/history_summary.json"
    ],
    "ok": false,
    "status": 404
   }
  },
- "reachable": 42,
+ "reachable": 40,
  "results": {
   "https://api.bls.gov/publicAPI/v1/timeseries/data/": {
    "files": [
-    "audit/LINK_CHECK.json",
     "pipeline/audit_historical.py",
     "pipeline/audit_sources.py",
     "pipeline/build_data.py",
     "pipeline/historical.py"
    ],
-   "ok": false,
+   "note": "endpoint answers but does not accept this request type (POST-only API)",
+   "ok": true,
    "status": 415
   },
   "https://api.census.gov/data/2000/dec/sf3": {
    "files": [
-    "audit/LINK_CHECK.json",
     "pipeline/audit_historical.py"
    ],
    "ok": true,
@@ -173,7 +73,6 @@
   },
   "https://api.census.gov/data/2019/acs/acs5": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/data/meta.json"
    ],
    "ok": true,
@@ -181,23 +80,13 @@
   },
   "https://api.census.gov/data/2024/acs/acs5": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/data/meta.json"
-   ],
-   "ok": false,
-   "status": 404
-  },
-  "https://api.census.gov/data/key_signup.html": {
-   "files": [
-    "audit/LINK_CHECK.json",
-    "audit/PHASE2_REPORT.md"
    ],
    "ok": true,
    "status": 200
   },
   "https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/chapters/business-dynamics.html",
     "docs/chapters/employment.html",
     "docs/chapters/future.html",
@@ -214,7 +103,6 @@
   },
   "https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/chapters/business-dynamics.html",
     "docs/chapters/employment.html",
     "docs/chapters/future.html",
@@ -231,7 +119,6 @@
   },
   "https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/counties-10m.json": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/assets/app.js"
    ],
    "ok": true,
@@ -239,7 +126,6 @@
   },
   "https://cdn.jsdelivr.net/npm/us-atlas@3/counties-10m.json": {
    "files": [
-    "audit/LINK_CHECK.json",
     "pipeline/audit_sources.py"
    ],
    "ok": true,
@@ -247,7 +133,6 @@
   },
   "https://census.gov/programs-surveys/acs/technical-documentation/table-and-geography-changes/2015/geography-changes.html": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/data/history_summary.json",
     "pipeline/historical_validation.py"
    ],
@@ -256,7 +141,6 @@
   },
   "https://d3js.org": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/sources.html"
    ],
    "ok": true,
@@ -264,7 +148,6 @@
   },
   "https://data.bls.gov/cew/data/api/2019/a/industry/10.csv": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/data/meta.json",
     "pipeline/build_data.py"
    ],
@@ -273,7 +156,6 @@
   },
   "https://data.bls.gov/cew/data/api/2025/a/industry/10.csv": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/data/meta.json"
    ],
    "ok": true,
@@ -281,7 +163,6 @@
   },
   "https://data.bls.gov/cew/data/files/": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/sources.html"
    ],
    "ok": false,
@@ -289,7 +170,6 @@
   },
   "https://ftp.cdc.gov/pub/Health_statistics/NCHS/Datasets/NVSS/bridgepop/2017/County-Geography-Changes-1990-present.pdf": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/data/history_summary.json",
     "pipeline/historical_validation.py"
    ],
@@ -298,7 +178,6 @@
   },
   "https://github.com/ibnulislam-data/american-economic-geography": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/assets/app.js",
     "pipeline/audit_historical.py",
     "pipeline/audit_sources.py",
@@ -310,7 +189,6 @@
   },
   "https://github.com/topojson/topojson-client": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/sources.html"
    ],
    "ok": true,
@@ -318,7 +196,6 @@
   },
   "https://github.com/topojson/us-atlas": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/sources.html"
    ],
    "ok": true,
@@ -326,7 +203,6 @@
   },
   "https://www.bea.gov/data/economic-accounts/regional": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/sources.html"
    ],
    "ok": true,
@@ -334,7 +210,6 @@
   },
   "https://www.bls.gov/cew/": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/sources.html"
    ],
    "ok": false,
@@ -342,7 +217,6 @@
   },
   "https://www.bls.gov/cpi/": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/sources.html"
    ],
    "ok": false,
@@ -350,7 +224,6 @@
   },
   "https://www.bls.gov/cpi/research-series/home.htm": {
    "files": [
-    "audit/LINK_CHECK.json",
     "pipeline/audit_sources.py"
    ],
    "ok": false,
@@ -358,7 +231,6 @@
   },
   "https://www.bls.gov/cpi/research-series/r-cpi-u-rs-home.htm": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/sources.html",
     "pipeline/audit_sources.py"
    ],
@@ -367,7 +239,6 @@
   },
   "https://www.census.gov/data/datasets/time-series/demo/popest/intercensal-2000-2010-counties.html": {
    "files": [
-    "audit/LINK_CHECK.json",
     "pipeline/audit_historical.py"
    ],
    "ok": true,
@@ -375,7 +246,6 @@
   },
   "https://www.census.gov/data/datasets/time-series/demo/popest/intercensal-2010-2020-counties.html": {
    "files": [
-    "audit/LINK_CHECK.json",
     "pipeline/audit_historical.py"
    ],
    "ok": true,
@@ -383,7 +253,6 @@
   },
   "https://www.census.gov/data/developers/data-sets/acs-5year.html": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/sources.html"
    ],
    "ok": true,
@@ -391,7 +260,6 @@
   },
   "https://www.census.gov/data/tables/time-series/demo/popest/": {
    "files": [
-    "audit/LINK_CHECK.json",
     "pipeline/historical_validation.py"
    ],
    "ok": false,
@@ -399,7 +267,6 @@
   },
   "https://www.census.gov/data/tables/time-series/demo/popest/1990s-county.html": {
    "files": [
-    "audit/LINK_CHECK.json",
     "pipeline/audit_historical.py"
    ],
    "ok": true,
@@ -407,7 +274,6 @@
   },
   "https://www.census.gov/data/tables/time-series/demo/popest/1990s-national.html": {
    "files": [
-    "audit/LINK_CHECK.json",
     "pipeline/audit_historical.py"
    ],
    "ok": true,
@@ -415,7 +281,6 @@
   },
   "https://www.census.gov/data/tables/time-series/demo/popest/1990s-state.html": {
    "files": [
-    "audit/LINK_CHECK.json",
     "pipeline/audit_historical.py"
    ],
    "ok": true,
@@ -423,7 +288,6 @@
   },
   "https://www.census.gov/data/tables/time-series/demo/popest/2020s-counties-total.html": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/sources.html"
    ],
    "ok": true,
@@ -431,7 +295,6 @@
   },
   "https://www.census.gov/newsroom/press-releases/2026/acs-5-year-gains-educational-attainment.html": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/sources.html"
    ],
    "ok": true,
@@ -439,7 +302,6 @@
   },
   "https://www.census.gov/programs-surveys/bds.html": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/sources.html"
    ],
    "ok": true,
@@ -447,39 +309,34 @@
   },
   "https://www.census.gov/programs-surveys/geography/technical-documentation/county-changes": {
    "files": [
-    "audit/LINK_CHECK.json",
     "pipeline/historical_validation.py"
    ],
    "ok": false,
    "status": 404
   },
+  "https://www.census.gov/programs-surveys/geography/technical-documentation/county-changes.2000.html": {
+   "files": [
+    "docs/data/history_summary.json"
+   ],
+   "ok": true,
+   "status": 200
+  },
+  "https://www.census.gov/programs-surveys/geography/technical-documentation/county-changes.2010.html": {
+   "files": [
+    "docs/data/history_summary.json"
+   ],
+   "ok": true,
+   "status": 200
+  },
   "https://www.census.gov/programs-surveys/geography/technical-documentation/county-changes.html": {
    "files": [
-    "audit/LINK_CHECK.json",
     "pipeline/audit_historical.py"
-   ],
-   "ok": true,
-   "status": 200
-  },
-  "https://www.census.gov/programs-surveys/geography/technical-documentation/county-changes/2000.html": {
-   "files": [
-    "audit/LINK_CHECK.json",
-    "docs/data/history_summary.json"
-   ],
-   "ok": true,
-   "status": 200
-  },
-  "https://www.census.gov/programs-surveys/geography/technical-documentation/county-changes/2010.html": {
-   "files": [
-    "audit/LINK_CHECK.json",
-    "docs/data/history_summary.json"
    ],
    "ok": true,
    "status": 200
   },
   "https://www.federalregister.gov/documents/full_text/xml/2022/06/06/2022-12063.xml": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/data/history_summary.json",
     "pipeline/historical_validation.py"
    ],
@@ -488,7 +345,6 @@
   },
   "https://www.fhfa.gov/data/hpi": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/sources.html"
    ],
    "ok": true,
@@ -496,48 +352,13 @@
   },
   "https://www.irs.gov/statistics/soi-tax-stats-migration-data": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/sources.html"
-   ],
-   "ok": true,
-   "status": 200
-  },
-  "https://www2.census.gov/geo/docs/reference/ct_change/ct_cou_to_cousub_crosswalk.txt": {
-   "files": [
-    "audit/HISTORICAL_AUDIT.md",
-    "audit/LINK_CHECK.json",
-    "audit/historical_audit.json"
-   ],
-   "ok": true,
-   "status": 200
-  },
-  "https://www2.census.gov/geo/docs/reference/ct_change/ct_cou_to_cousub_crosswalk.xlsx": {
-   "files": [
-    "audit/LINK_CHECK.json",
-    "audit/historical_audit.json"
-   ],
-   "ok": true,
-   "status": 200
-  },
-  "https://www2.census.gov/geo/maps/DC2020/GARM20/updated/CT_STCO_Outline_2023.pdf": {
-   "files": [
-    "audit/LINK_CHECK.json",
-    "audit/historical_audit.json"
-   ],
-   "ok": true,
-   "status": 200
-  },
-  "https://www2.census.gov/geo/pdfs/reference/ct_county_equiv_change.pdf": {
-   "files": [
-    "audit/LINK_CHECK.json",
-    "audit/historical_audit.json"
    ],
    "ok": true,
    "status": 200
   },
   "https://www2.census.gov/programs-surveys/popest/": {
    "files": [
-    "audit/LINK_CHECK.json",
     "docs/sources.html",
     "pipeline/audit_historical.py",
     "pipeline/historical.py"
@@ -545,78 +366,27 @@
    "ok": true,
    "status": 200
   },
-  "https://www2.census.gov/programs-surveys/popest/datasets/2000-2010/intercensal/county/co-e": {
-   "files": [
-    "audit/HISTORICAL_AUDIT.md",
-    "audit/LINK_CHECK.json"
-   ],
-   "ok": false,
-   "status": 404
-  },
-  "https://www2.census.gov/programs-surveys/popest/datasets/2000-2010/intercensal/county/co-est00i": {
-   "files": [
-    "analysis/PROJECT_INVENTORY.md",
-    "audit/LINK_CHECK.json"
-   ],
-   "ok": false,
-   "status": 404
-  },
   "https://www2.census.gov/programs-surveys/popest/datasets/2000-2010/intercensal/county/co-est00int-tot.csv": {
    "files": [
-    "audit/LINK_CHECK.json",
-    "audit/historical_audit.json",
+    "analysis/PROJECT_INVENTORY.md",
     "data/historical/SOURCES_COVERAGE.json",
     "docs/data/history_summary.json"
    ],
    "ok": true,
    "status": 200
-  },
-  "https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/counties/totals/co-est2": {
-   "files": [
-    "audit/HISTORICAL_AUDIT.md",
-    "audit/LINK_CHECK.json"
-   ],
-   "ok": false,
-   "status": 404
-  },
-  "https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/counties/totals/co-est2020-a": {
-   "files": [
-    "analysis/PROJECT_INVENTORY.md",
-    "audit/LINK_CHECK.json"
-   ],
-   "ok": false,
-   "status": 404
   },
   "https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/counties/totals/co-est2020-alldata.csv": {
    "files": [
-    "audit/LINK_CHECK.json",
-    "audit/historical_audit.json",
+    "analysis/PROJECT_INVENTORY.md",
     "data/historical/SOURCES_COVERAGE.json",
     "docs/data/history_summary.json"
    ],
    "ok": true,
    "status": 200
   },
-  "https://www2.census.gov/programs-surveys/popest/datasets/2010/2010-eval-estimates/co-est20": {
-   "files": [
-    "audit/HISTORICAL_AUDIT.md",
-    "audit/LINK_CHECK.json"
-   ],
-   "ok": false,
-   "status": 404
-  },
-  "https://www2.census.gov/programs-surveys/popest/datasets/2010/2010-eval-estimates/co-est2010-al": {
-   "files": [
-    "analysis/PROJECT_INVENTORY.md",
-    "audit/LINK_CHECK.json"
-   ],
-   "ok": false,
-   "status": 404
-  },
   "https://www2.census.gov/programs-surveys/popest/datasets/2010/2010-eval-estimates/co-est2010-alldata.csv": {
    "files": [
-    "audit/LINK_CHECK.json",
-    "audit/historical_audit.json",
+    "analysis/PROJECT_INVENTORY.md",
     "data/historical/SOURCES_COVERAGE.json",
     "docs/data/history_summary.json"
    ],
@@ -625,23 +395,14 @@
   },
   "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/counties/totals/co-est2024-alldata.csv": {
    "files": [
-    "audit/LINK_CHECK.json",
     "pipeline/build_data.py"
    ],
    "ok": true,
    "status": 200
   },
-  "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-a": {
-   "files": [
-    "analysis/PROJECT_INVENTORY.md",
-    "audit/LINK_CHECK.json"
-   ],
-   "ok": false,
-   "status": 404
-  },
   "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-alldata.csv": {
    "files": [
-    "audit/LINK_CHECK.json",
+    "analysis/PROJECT_INVENTORY.md",
     "data/historical/SOURCES_COVERAGE.json",
     "docs/data/history_summary.json",
     "docs/data/meta.json",
@@ -653,29 +414,20 @@
   },
   "https://www2.census.gov/programs-surveys/popest/tables/1990-2000/counties/totals/": {
    "files": [
-    "audit/LINK_CHECK.json",
     "pipeline/historical_validation.py"
    ],
    "ok": true,
    "status": 200
   },
-  "https://www2.census.gov/programs-surveys/popest/tables/2010-2020/intercensal/county/co-est2020i": {
-   "files": [
-    "analysis/PROJECT_INVENTORY.md",
-    "audit/LINK_CHECK.json"
-   ],
-   "ok": false,
-   "status": 404
-  },
   "https://www2.census.gov/programs-surveys/popest/tables/2010-2020/intercensal/county/co-est2020int-pop-XX.xlsx": {
    "files": [
-    "audit/LINK_CHECK.json",
+    "analysis/PROJECT_INVENTORY.md",
     "data/historical/SOURCES_COVERAGE.json",
     "docs/data/history_summary.json"
    ],
-   "ok": false,
-   "status": 404
+   "ok": true,
+   "status": 200
   }
  },
- "total": 60
+ "total": 47
 }
