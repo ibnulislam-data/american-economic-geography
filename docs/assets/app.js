@@ -4,7 +4,7 @@
   const BASE = document.body.dataset.base || "", PAGE = document.body.dataset.page || "index";
   const C = window.CHAPTERS, F = window.F, W = window.W, med = window.med;
   const $ = (s, r = document) => r.querySelector(s);
-  const NOFILL = "#cfcfcf", TYP = { "Growing, lower cost": "#2a9d8f", "Growing, higher cost": "#e9c46a", "Lagging, lower cost": "#8ab6d6", "Lagging, higher cost": "#c0504d" };
+  const NOFILL = "#cfcfcf", TYP = window.TYP, fmtv = window.fmtv, tipHtml = window.tipHtml;  /* defined in chapters.js so they can be unit-tested */
   const LABELS = ["Migration", "Business", "Jobs", "Housing", "Prosperity", "Future"];
   function h(tag, attrs, ...kids) {
     const e = document.createElement(tag);
@@ -12,7 +12,6 @@
     for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(k));
     return e;
   }
-  const fmtv = (f, v) => v == null ? "\u2014" : (F[f] || F.plain)(v);
   const fill = (s, S) => { const w = S ? W(S) : {}; return s.replace(/\{(pop|acs|qcew)\}/g, (_, k) => w[k] || "n/a"); };
 
   /* ---------- shell ---------- */
@@ -68,7 +67,7 @@
       const path = d3.geoPath(d3.geoAlbersUsa().scale(1280).translate([480, 300]));
       const svg = d3.create("svg").attr("viewBox", "0 0 960 650").attr("role", "img").attr("aria-label", fill(spec.label, S));
       svg.append("g").selectAll("path").data(feats).join("path").attr("d", path).attr("fill", d => col(by.get(d.id)))
-        .on("mousemove", (ev, d) => { const r = by.get(d.id); tip(ev, r ? `<b>${r.county}, ${r.state}</b><br>${fmtv(spec.fmt, r[spec.key])}` : "No data"); }).on("mouseleave", tipHide);
+        .on("mousemove", (ev, d) => tip(ev, tipHtml(spec, by.get(d.id)))).on("mouseleave", tipHide);
       svg.append("path").attr("d", path(topojson.mesh(topo, topo.objects.states, (a, b) => a !== b))).attr("fill", "none").attr("stroke", "#fff").attr("stroke-width", .7).attr("pointer-events", "none");
       const lg = svg.append("g").attr("transform", "translate(250,615)").style("font", "12px sans-serif").style("fill", "currentColor");
       if (spec.mode === "cat") Object.entries(TYP).forEach(([k, c], i) => { lg.append("rect").attr("x", (i % 2) * 230 - 40).attr("y", Math.floor(i / 2) * 16 - 12).attr("width", 11).attr("height", 11).attr("fill", c); lg.append("text").attr("x", (i % 2) * 230 - 24).attr("y", Math.floor(i / 2) * 16 - 2).text(k); });
@@ -138,7 +137,7 @@
       }
       if (c.special === "scenario") {
         const tot = S.scenario.rows.reduce((a, r) => a + r.pop_2035, 0), tn = S.regions.reduce((a, r) => a + r.pop_latest, 0), w = S.windows.pop_years[1];
-        m.append(h("h2", {}, "Mechanical extrapolation (not a forecast)"), table(["Region", `Population ${w}`, "Extrapolated 2035", `Share ${w}`, "Share 2035"], S.scenario.rows.map(r => { const cur = S.regions.find(x => x.region === r.region); return [r.region, F.int(cur.pop_latest), F.int(r.pop_2035), F.share(cur.pop_latest / tn), F.share(r.pop_2035 / tot)]; })),
+        m.append(h("h2", {}, "Mechanical extrapolation (not a forecast)"), table(["Region", `Population ${w}`, "Extrapolated 2035", `Share ${w}`, "Share 2035", "Implied annual growth"], S.scenario.rows.map(r => { const cur = S.regions.find(x => x.region === r.region); return [r.region, F.int(cur.pop_latest), F.int(r.pop_2035), F.share(cur.pop_latest / tn), F.share(r.pop_2035 / tot), r.annual_growth_pct != null ? F.pct(r.annual_growth_pct, 2) : "\u2014"]; })),
           h("div", { class: "note" }, S.scenario.note), h("h2", {}, "What would change the picture"),
           h("ul", { class: "tight" }, ["Housing supply: where permitting and construction respond to demand, growth can continue without pushing price-to-income ratios as high; where supply is constrained, growth and affordability may trade off. (Hypothesis consistent with the housing literature; not tested here.)", "Remote and hybrid work, which can separate where people live from where firms are located.", "Population aging and lower birth rates, which reduce natural increase and raise the importance of migration.", "Immigration policy and international migration flows.", "Local fiscal capacity and infrastructure."].map(t => h("li", {}, t))));
       }
@@ -160,8 +159,8 @@
   function explorerPage(ctx) {
     const m = $("#main"); if (!ctx) { m.append(noData()); return; }
     const S = ctx.S, rr = window.regionRows(S);
-    $("#regions").append(table(["Region", "Population (latest)", "Total change", "Domestic migration", "International migration", "Natural change", "Covered employment change", "Median price/income"],
-      rr.map(r => { const s0 = S.regions.find(x => x.region === r.region); return [r.region, F.int(r.pop_latest), F.pct(r.g, 2), F.pct(r.dm, 2), F.pct(r.im, 2), F.pct(r.nc, 2), s0.emp_base ? F.pct((s0.emp_latest / s0.emp_base - 1) * 100) : "\u2014", s0.median_price_to_income != null ? F.ratio(s0.median_price_to_income) : "\u2014"]; })));
+    $("#regions").append(table(["Region", "Population (latest)", "Total change", "Domestic migration", "International migration", "Natural change", "Other (Census residual)", "Covered employment change", "Median price/income"],
+      rr.map(r => { const s0 = S.regions.find(x => x.region === r.region); return [r.region, F.int(r.pop_latest), F.pct(r.g, 2), F.pct(r.dm, 2), F.pct(r.im, 2), F.pct(r.nc, 2), r.rs != null ? F.pct(r.rs, 2) : "\u2014", s0.emp_base ? F.pct((s0.emp_latest / s0.emp_base - 1) * 100) : "\u2014", s0.median_price_to_income != null ? F.ratio(s0.median_price_to_income) : "\u2014"]; })));
     const cases = $("#cases");
     [["pop_gain_abs", "Largest absolute gains", "int"], ["pop_loss_abs", "Largest absolute losses", "int"], ["pop_gain_pct", "Fastest growth (10k+ base)", "pct"], ["pop_loss_pct", "Fastest decline (10k+ base)", "pct"]].forEach(([k, t, f]) => cases.append(h("div", { class: "card" }, h("h3", {}, t), h("ol", { class: "tight" }, S.rankings[k].slice(0, 5).map(d => h("li", {}, `${d.name}: ${fmtv(f, d.value)}`))))));
     const cols = [["pop_latest", "Population", "int"], ["pop_change_pct", "Pop. change", "pct"], ["dom_mig_rate", "Net domestic migration", "pct"], ["emp_change_pct", "Employment change", "pct"], ["price_to_income", "Price/income", "ratio"]];

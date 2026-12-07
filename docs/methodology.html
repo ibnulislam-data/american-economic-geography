@@ -28,10 +28,11 @@
 <h2>Derived variables</h2>
 <div class="scroll"><table><thead><tr><th>Variable</th><th>Definition</th></tr></thead><tbody>
 <tr><td>pop_change_pct</td><td>(latest July 1 estimate / April 2020 estimates base &minus; 1) &times; 100</td></tr>
-<tr><td>dom_mig_rate, intl_mig_rate, natural_rate</td><td>Sum of annual estimated components since 2020 divided by the 2020 base, &times; 100</td></tr>
+<tr><td>dom_mig_rate, intl_mig_rate, natural_rate, residual_rate</td><td>Cumulative estimated component from April 1, 2020 to July 1 of the latest year (Census's April&ndash;June 2020 period plus each July&ndash;June year after it), divided by the April 2020 estimates base, &times; 100</td></tr>
+<tr><td>components_gap</td><td>(Latest estimate &minus; April 2020 base) &minus; (natural change + net international + net domestic + residual). Census's identity implies 0; the Chapter 1 findings report how many counties meet it exactly</td></tr>
 <tr><td>emp_change_pct, estab_change_pct</td><td>Percent change in QCEW annual-average employment / establishments, 2019 to latest year</td></tr>
 <tr><td>price_to_income</td><td>Median home value / median household income (ACS latest)</td></tr>
-<tr><td>income_change_pct, home_value_change_pct</td><td>Nominal percent change between the two ACS 5-year releases</td></tr>
+<tr><td>income_change_pct, home_value_change_pct</td><td>Percent change between the two ACS 5-year releases. Each release is expressed in the dollars of its own final year (2019 and 2024), so these changes are <b>not adjusted for inflation between the two periods</b>. A CPI-based adjustment is proposed in <code>analysis/INFLATION_ADJUSTMENT.md</code> and is not yet applied</td></tr>
 <tr><td>hu_vs_pop_gap</td><td>Percent growth in ACS housing units minus percent growth in ACS population (percentage points)</td></tr>
 <tr><td>wage_per_worker</td><td>QCEW total annual wages / annual-average employment (nominal)</td></tr>
 <tr><td>typology</td><td>Growing = population change and employment change both above the median of counties with complete data; lower cost = price-to-income at or below that median</td></tr>
@@ -43,7 +44,8 @@
 <li><b>Rankings.</b> Percent-change rankings require a 2020 base of at least 10,000 to avoid tiny-county noise; absolute rankings have no filter.</li>
 <li><b>Correlations.</b> Spearman rank correlations with pairwise complete observations. They describe association only.</li>
 <li><b>Maps.</b> Colour scales are clipped at the 5th and 95th percentiles. County geometry is from the us-atlas package, itself derived from Census Bureau cartographic boundaries; counties whose codes differ between geometry and data are shown in grey.</li>
-<li><b>Scenario.</b> Chapter 6 extends each region's observed compound annual growth rate to 2035. It is a mechanical illustration with no behavioural model and no uncertainty interval.</li>
+<li><b>Population components.</b> Census total population change includes a residual that is not attributed to births, deaths or migration. This site reports natural change, net international migration, net domestic migration and the residual together, so they sum to total change. The first component period in the Census file is April&ndash;June 2020 and is included so that components cover the same window as total change.</li>
+<li><b>Scenario.</b> Chapter 6 holds each region's observed average annual compound growth rate constant. With g = latest population &divide; April 1, 2020 estimates base and elapsed = (latest year &minus; 2020) + 0.25 years (April 1, 2020 to July 1 of the latest year), the extrapolated July 1, 2035 population is latest population &times; g<sup>(2035 &minus; latest year) &divide; elapsed</sup>. It is a mechanical illustration with no behavioural model and no uncertainty interval, and it is not a forecast.</li>
 </ul>
 <h2>Reproducing the results</h2>
 <pre><code>pip install -r requirements.txt

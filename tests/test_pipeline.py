@@ -7,22 +7,43 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
 import build_data as b
 
 
-def popest_fixture():
-    return pd.DataFrame({"SUMLEV": ["040", "050", "050", "050", "050"], "REGION": ["3"] * 5, "DIVISION": ["5"] * 5,
-        "STATE": ["1", "1", "1", "2", "2"], "COUNTY": ["0", "1", "3", "13", "16"],
-        "STNAME": ["A"] * 5, "CTYNAME": ["S", "C1", "C2", "C3", "C4"],
-        "ESTIMATESBASE2020": ["100", "100", "200", "300", "400"], "POPESTIMATE2020": ["100"] * 5,
-        "POPESTIMATE2021": ["101", "101", "190", "310", "400"], "POPESTIMATE2022": ["105", "105", "180", "330", "390"],
-        "DOMESTICMIG2021": ["0", "1", "-10", "5", "0"], "DOMESTICMIG2022": ["0", "3", "-10", "5", "-5"],
-        "INTERNATIONALMIG2021": ["0", "1", "0", "1", "0"], "INTERNATIONALMIG2022": ["0", "1", "0", "1", "0"],
-        "NATURALCHG2021": ["0", "0", "-1", "0", "0"], "NATURALCHG2022": ["0", "1", "-1", "0", "0"]})
+# SYNTHETIC test fixture (never written to the website or data/processed). Per county and year the tuple is
+# (natural change, net international, net domestic, residual). The 2020 column is the April-June 2020 period, as in
+# the Census CO-EST files. Population estimates are built so that the Census identity holds exactly:
+#   POPESTIMATE(y) = POPESTIMATE(y-1) + natural + international + domestic + residual
+COUNTIES = [("1", "1", "C1", 100, {2020: (1, 2, -3, 1), 2021: (2, 3, 4, -1), 2022: (1, 1, 2, 0)}),
+            ("1", "3", "C2", 200, {2020: (0, 0, -1, 0), 2021: (-1, 1, -10, 2), 2022: (-1, 0, -10, 1)}),
+            ("2", "13", "C3", 300, {2020: (0, 1, 2, 0), 2021: (0, 1, 5, 0), 2022: (1, 2, 5, -1)}),
+            ("2", "16", "C4", 400, {2020: (-1, 0, 0, 3), 2021: (0, 0, 0, 0), 2022: (0, 1, -5, 0)})]
+NAMES = ["NATURALCHG", "INTERNATIONALMIG", "DOMESTICMIG", "RESIDUAL"]
+
+
+def popest_fixture(drop=(), bump_pop2022=0):
+    cols = {"SUMLEV": ["040"], "REGION": ["3"], "DIVISION": ["5"], "STATE": ["1"], "COUNTY": ["0"], "STNAME": ["A"],
+            "CTYNAME": ["S"], "ESTIMATESBASE2020": ["999"]}
+    for y in (2020, 2021, 2022):
+        cols[f"POPESTIMATE{y}"] = ["999"]
+        for n in NAMES:
+            cols[f"{n}{y}"] = ["0"]            # row 0 is a state-level row (SUMLEV 040) that must be filtered out
+    for st, co, nm, base, comp in COUNTIES:
+        cols["SUMLEV"].append("050"); cols["REGION"].append("3"); cols["DIVISION"].append("5")
+        cols["STATE"].append(st); cols["COUNTY"].append(co); cols["STNAME"].append("A"); cols["CTYNAME"].append(nm)
+        cols["ESTIMATESBASE2020"].append(str(base)); pop = base
+        for y in (2020, 2021, 2022):
+            pop += sum(comp[y])
+            cols[f"POPESTIMATE{y}"].append(str(pop + (bump_pop2022 if (y == 2022 and nm == "C2") else 0)))
+            for n, v in zip(NAMES, comp[y]):
+                cols[f"{n}{y}"].append(str(v))
+    for c in drop:
+        del cols[c]
+    return pd.DataFrame(cols)
 
 
 def test_popest_filters_counties_and_builds_fips():
     p = b.parse_popest(popest_fixture())
     assert list(p.fips) == ["01001", "01003", "02013", "02016"]
     assert p.attrs["last_year"] == 2022
-    assert p.loc[p.fips == "01001", "dom_mig"].item() == 4
+    assert p.loc[p.fips == "01001", "dom_mig"].item() == 3   # -3 (Apr-Jun 2020) + 4 + 2: the 2020 period is included
 
 
 def test_acs_sentinels_become_nan():

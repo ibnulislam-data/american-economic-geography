@@ -45,6 +45,10 @@ python pipeline/build_data.py
 python -m http.server --directory docs     # open http://localhost:8000
 ```
 
+## Change history
+
+See `CHANGELOG.md` (Phase 1 corrections) and `analysis/INFLATION_ADJUSTMENT.md` (proposed CPI adjustment, not yet applied).
+
 ## Next session
 
 Upload your `Economic_Geography_OpEds` files to `data/user-provided/` (or send them in chat), plus the first Actions

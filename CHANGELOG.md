@@ -1,0 +1,30 @@
+# Changelog
+
+## Phase 1 corrections
+
+Scope: fixes and clarifications only. No pages removed or redesigned; no real data in the repository was touched (there is
+none yet); no synthetic data is written to `docs/data/` or `data/processed/`.
+
+### Fixed
+- **Chapter 5 typology map hover tooltip** threw `TypeError: n.toFixed is not a function` (a numeric formatter was applied to a
+  category label). `fmtv`, `tipHtml` and `TYP` now live in `docs/assets/chapters.js`; `app.js` uses them. `fmtv` also now returns
+  an em dash for non-finite numbers instead of text such as "Infinity%".
+- **Population components did not reconcile with total change.** Components summed 2021+ only (omitting Census's April-June
+  2020 period) and dropped the residual. They now cover April 1, 2020 to July 1 of the latest year and include `RESIDUAL`.
+  **Research-definition change (intentional):** `dom_mig`, `intl_mig`, `natural` and their `_rate` fields now include the
+  April-June 2020 period, so values differ slightly from the previous definition. New fields: `residual`, `residual_rate`,
+  `components_gap`; new summary blocks `reconciliation` and `national.residual_total`.
+- **Scenario description now matches the code.** Calculation unchanged (verified against the legacy expression); the elapsed time
+  is (latest year - 2020) + 0.25 years and the target date is July 1, 2035. Parameters are exposed in `summary.json` and shown on
+  Chapter 6.
+- **"Nominal" wording corrected** for ACS dollar changes (each ACS release is in its own final-year dollars). Text only; no
+  calculation changed.
+
+### Added
+- `pipeline/inflation.py` and `analysis/INFLATION_ADJUSTMENT.md`: proposed CPI adjustment method; helper functions are tested but
+  not yet used by the pipeline.
+- Tests: `test_js_helpers.py`, `test_population_reconciliation.py`, `test_scenario.py`, `test_inflation.py`; fixtures in
+  `test_pipeline.py` and `test_end_to_end.py` updated to the full Census column layout (synthetic, test-only).
+
+### Not verified
+All of the above has been exercised only on synthetic test fixtures. Nothing has run against live Census, ACS or BLS data.

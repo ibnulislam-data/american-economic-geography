@@ -27,6 +27,16 @@ POPEST_URLS = [
     ("2025", "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-alldata.csv"),
     ("2024", "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/counties/totals/co-est2024-alldata.csv"),
 ]
+# Census PEP components. In the 2020s county files the "2020" column of each component covers
+# April 1 - June 30, 2020 (estimates base to the first July 1 estimate); column "Y" for Y >= 2021
+# covers July 1, Y-1 - June 30, Y. Census states that total population change includes a residual:
+#   POPESTIMATE(latest) - ESTIMATESBASE2020 = NATURALCHG + INTERNATIONALMIG + DOMESTICMIG + RESIDUAL
+# summed over every year column from 2020 through the latest year.
+# Source: CO-EST2025-ALLDATA file layout, www2.census.gov/programs-surveys/popest/technical-documentation/
+COMPONENT_PREFIXES = {"dom_mig": "DOMESTICMIG", "intl_mig": "INTERNATIONALMIG",
+                      "natural": "NATURALCHG", "residual": "RESIDUAL"}
+BASE_TO_JULY_YEARS = 0.25   # April 1 -> July 1 of the first estimate year (about 91 days)
+SCENARIO_HORIZON = 2035     # mechanical extrapolation target: July 1, 2035
 ACS_VARS = {"B01003_001E": "acs_pop", "B19013_001E": "med_income", "B25077_001E": "med_home_value",
             "B25064_001E": "med_rent", "B25071_001E": "rent_burden", "B25001_001E": "housing_units"}
 
@@ -42,15 +52,21 @@ def parse_popest(df):
     df = df[pd.to_numeric(df["SUMLEV"], errors="coerce") == 50].copy()
     df["fips"] = df["STATE"].astype(str).str.zfill(2) + df["COUNTY"].astype(str).str.zfill(3)
     years = sorted(int(c[11:]) for c in df.columns if c.startswith("POPESTIMATE") and c[11:].isdigit())
+    if not years or years[0] != 2020:
+        raise ValueError(f"PEP file has no POPESTIMATE2020 column (found years {years})")
     y1 = years[-1]
-    mig = [y for y in years if y > 2020]
-    s = lambda p: sum(pd.to_numeric(df[f"{p}{y}"], errors="coerce") for y in mig)
+    # Components must cover the SAME window as total change (April 1, 2020 -> July 1, y1), so every
+    # year column from 2020 (April-June 2020) onward is summed, and the residual is kept.
+    missing = [f"{p}{y}" for p in COMPONENT_PREFIXES.values() for y in years if f"{p}{y}" not in df.columns]
+    if missing:
+        raise ValueError("PEP file is missing component columns needed to reconcile total change: " + ", ".join(missing[:8]))
+    s = lambda p: sum(pd.to_numeric(df[f"{p}{y}"], errors="coerce") for y in years)
     out = pd.DataFrame({
         "fips": df["fips"], "state": df["STNAME"], "county": df["CTYNAME"],
         "region": pd.to_numeric(df["REGION"], errors="coerce").map(REGIONS),
         "pop_base": pd.to_numeric(df["ESTIMATESBASE2020"], errors="coerce"),
         "pop_latest": pd.to_numeric(df[f"POPESTIMATE{y1}"], errors="coerce"),
-        "dom_mig": s("DOMESTICMIG"), "intl_mig": s("INTERNATIONALMIG"), "natural": s("NATURALCHG"),
+        **{k: s(p) for k, p in COMPONENT_PREFIXES.items()},
     })
     out.attrs["last_year"] = y1
     return out
@@ -84,8 +100,11 @@ def derive(pop, acs_new, acs_old, q_new, q_old):
     df = pop.copy()
     df["pop_change_abs"] = df.pop_latest - df.pop_base
     df["pop_change_pct"] = pct(df.pop_latest, df.pop_base)
-    for k in ("dom_mig", "intl_mig", "natural"):
+    for k in COMPONENT_PREFIXES:
         df[f"{k}_rate"] = df[k] / df.pop_base.where(df.pop_base > 0) * 100
+    # Reconciliation: total change minus the sum of all four Census components. Should be 0 (Census
+    # identity); kept as a column so any county where it is not 0 is visible rather than hidden.
+    df["components_gap"] = df.pop_change_abs - (df.dom_mig + df.intl_mig + df.natural + df.residual)
     if acs_new is not None:
         df = df.merge(acs_new, on="fips", how="left")
         df["price_to_income"] = df.med_home_value / df.med_income
@@ -130,11 +149,44 @@ def rank(df, col, n=10, asc=False, min_pop=0):
     return [{"fips": r.fips, "name": f"{r.county}, {r.state}", "value": round(float(r[col]), 2)} for _, r in d.iterrows()]
 
 
+def reconcile(df):
+    """Summarise how well the four Census components add up to total population change."""
+    gap = df["components_gap"].dropna()
+    return {"definition": "(latest estimate - April 2020 base) - (natural change + net international + net domestic + residual)",
+            "n_checked": int(len(gap)), "n_exact": int((gap == 0).sum()), "n_within_1": int((gap.abs() <= 1).sum()),
+            "max_abs_gap": float(gap.abs().max()) if len(gap) else None, "sum_gap": float(gap.sum())}
+
+
+def scenario(rows, y_latest, horizon=SCENARIO_HORIZON):
+    """Mechanical extrapolation. NOT a forecast.
+
+    For each region: g = pop_latest / pop_base (growth from April 1, 2020 to July 1, y_latest).
+    elapsed = (y_latest - 2020) + 0.25 years. The observed growth is converted to a constant annual
+    compound rate (g ** (1/elapsed) - 1) and applied for (horizon - y_latest) more years, i.e. to July 1, horizon:
+        pop_horizon = pop_latest * g ** ((horizon - y_latest) / elapsed)
+    """
+    elapsed = (y_latest - 2020) + BASE_TO_JULY_YEARS
+    ahead = horizon - y_latest
+    exponent = ahead / elapsed
+    out = []
+    for r in rows:
+        if r["pop_base"] > 0:
+            g = r["pop_latest"] / r["pop_base"]
+            out.append({"region": r["region"], "pop_2035": r["pop_latest"] * g ** exponent,
+                        "annual_growth_pct": (g ** (1 / elapsed) - 1) * 100})
+    return {"note": "Mechanical extrapolation of each region's compound annual growth over the observed window. "
+                    "NOT a forecast: it ignores changes in births, deaths, migration and the economy.",
+            "horizon_year": horizon, "base_date": "April 1, 2020", "latest_date": f"July 1, {y_latest}",
+            "target_date": f"July 1, {horizon}", "elapsed_years": elapsed, "years_ahead": ahead, "exponent": exponent,
+            "rows": out}
+
+
 def summarize(df, meta):
     S = {"n_counties": int(len(df)), "windows": meta["windows"]}
     S["national"] = {"pop_base": float(df.pop_base.sum()), "pop_latest": float(df.pop_latest.sum()),
                      "dom_mig_counties_positive": int((df.dom_mig > 0).sum()),
-                     "intl_mig_total": float(df.intl_mig.sum()), "natural_total": float(df.natural.sum())}
+                     "intl_mig_total": float(df.intl_mig.sum()), "natural_total": float(df.natural.sum()),
+                     "residual_total": float(df.residual.sum())}
     gain = df.loc[df.pop_change_abs > 0, "pop_change_abs"].sort_values(ascending=False)
     S["national"]["counties_gaining"] = int(len(gain))
     S["national"]["top50_share_of_gross_gain"] = float(gain.head(50).sum() / gain.sum()) if len(gain) else None
@@ -145,7 +197,8 @@ def summarize(df, meta):
     rows = []
     for name, g in df.groupby("region"):
         r = {"region": name, "n": int(len(g)), "pop_base": float(g.pop_base.sum()), "pop_latest": float(g.pop_latest.sum()),
-             "dom_mig": float(g.dom_mig.sum()), "intl_mig": float(g.intl_mig.sum()), "natural": float(g.natural.sum())}
+             "dom_mig": float(g.dom_mig.sum()), "intl_mig": float(g.intl_mig.sum()), "natural": float(g.natural.sum()),
+             "residual": float(g.residual.sum())}
         if "employment_base" in g:
             gg = g.dropna(subset=["employment", "employment_base"])
             r.update(emp_base=float(gg.employment_base.sum()), emp_latest=float(gg.employment.sum()))
@@ -155,11 +208,8 @@ def summarize(df, meta):
         rows.append(r)
     S["regions"] = rows
     yrs = meta["windows"]["pop_years"]
-    S["scenario"] = {"note": "Mechanical extrapolation of each region's compound annual growth over the observed window. "
-                     "NOT a forecast: it ignores changes in births, deaths, migration and the economy.",
-                     "horizon_year": 2035, "rows": [
-        {"region": r["region"], "pop_2035": r["pop_latest"] * (r["pop_latest"] / r["pop_base"]) ** (((2035 - yrs[1]) / (yrs[1] - yrs[0] + 0.25)))}
-        for r in rows if r["pop_base"] > 0]}
+    S["scenario"] = scenario(rows, yrs[1])
+    S["reconciliation"] = reconcile(df)
     S["rankings"] = {
         "pop_gain_abs": rank(df, "pop_change_abs"), "pop_loss_abs": rank(df, "pop_change_abs", asc=True),
         "pop_gain_pct": rank(df, "pop_change_pct", min_pop=10000), "pop_loss_pct": rank(df, "pop_change_pct", asc=True, min_pop=10000)}
