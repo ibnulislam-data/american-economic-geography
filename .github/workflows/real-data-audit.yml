@@ -26,7 +26,7 @@ jobs:
       - name: Tests (after the pipeline, so JS tests exercise the real data)
         run: python -m pytest -v -rs 2>&1 | tee audit/pytest_output.txt || true
       - name: Generate findings from pipeline output
-        run: python analysis/make_findings.py
+        run: python analysis/make_findings.py && python analysis/make_data_record.py
       - name: Browser smoke test (headless Chromium)
         run: |
           pip install playwright && python -m playwright install --with-deps chromium
@@ -35,6 +35,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add audit docs/data data/processed analysis/FINDINGS.md
+          git add audit docs/data data/processed analysis/FINDINGS.md analysis/DATA_RECORD.md
           git commit -m "Real-data audit and pipeline run (automated) [skip ci]" || echo "nothing to commit"
           git push origin HEAD:phase1-corrections

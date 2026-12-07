@@ -168,8 +168,8 @@
         if (m != null) out.push(`The median county price-to-income ratio is ${F.ratio(m)}.`);
         const byR = S.regions.filter(r => r.median_price_to_income != null);
         if (byR.length) out.push("Median county ratio by region: " + byR.map(r => `${r.region} ${F.ratio(r.median_price_to_income)}`).join("; ") + ".");
-        const g = med(rows.map(r => r.hu_vs_pop_gap)); if (g != null) out.push(`The median county's housing-unit growth exceeded its population growth by ${F.num(g)} percentage points (ACS windows; negative values mean housing grew more slowly).`);
-        const c = cr(S, "price_to_income", "pop_change_pct", "higher price-to-income ratios and population growth"); if (c) out.push(c);
+        const g = med(rows.map(r => r.hu_vs_pop_gap)); if (g != null) out.push(`The median county's housing-unit growth ${g >= 0 ? "exceeded" : "fell short of"} its population growth by ${F.num(Math.abs(g))} percentage points (ACS windows).`);
+        const c = cr(S, "price_to_income", "pop_change_pct", "price-to-income ratios and population growth move together"); if (c) out.push(c);
         const pi = tcSentence(S, "price_to_income", "Price-to-income ratio", "ratio"); if (pi) out.push(pi + (S.weighted.price_to_income.weighted_median > S.weighted.price_to_income.unweighted_median ? " Residents are concentrated in higher-ratio counties, which is why the resident-weighted figure is higher." : ""));
         const hv = S.weighted && S.weighted.home_value_change_pct, hr = S.weighted && S.weighted.home_value_change_real_pct;
         if (hv && hr) out.push(`Median home values rose ${F.pct(hv.unweighted_median)} in the typical county in nominal terms and ${F.pct(hr.unweighted_median)} after CPI-U adjustment (typical resident: ${F.pct(hv.weighted_median)} and ${F.pct(hr.weighted_median)}). The nominal figure overstates the gain in purchasing power.`);
@@ -193,7 +193,7 @@
         const t = S.typology, out = [];
         if (!t) return out;
         out.push(`Thresholds (national county medians): population change ${F.pct(t.thresholds.pop_change_pct, 2)}, employment change ${F.pct(t.thresholds.emp_change_pct, 2)}, price-to-income ${F.ratio(t.thresholds.price_to_income)}.`);
-        out.push(t.groups.map(g => `${g.group}: ${F.int(g.n)} counties, ${F.share(g.pop_share)} of population`).join("; ") + ".");
+        out.push(t.groups.map(g => `${g.group}: ${F.int(g.n)} counties, ${F.share(g.pop_share)} of the classified population`).join("; ") + ".");
         const ir = S.weighted && S.weighted.income_change_real_pct, inn = S.weighted && S.weighted.income_change_pct;
         if (ir && inn) out.push(`Median household income rose ${F.pct(inn.unweighted_median)} in the typical county in nominal terms; after CPI-U adjustment the typical county's real change is ${F.pct(ir.unweighted_median)} and the typical resident's is ${F.pct(ir.weighted_median)}.`);
         const sg = sigSentence(S, "income_change_real_sig", "Income (real change)"); if (sg) out.push(sg + " Maps of apparent income gains should therefore be read with the significance filter on.");

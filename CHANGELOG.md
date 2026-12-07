@@ -36,3 +36,12 @@ All of the above has been exercised only on synthetic test fixtures. Nothing has
 - Milestone: first complete real-data run (Census PEP V2025 + ACS 2015-2019 & 2020-2024 + QCEW 2019 & 2025), 3,144 county-level rows. ACS dollar changes are still NOT inflation-adjusted; do not present them as real changes.
 - Inflation: CPI-U fallback implemented (BLS API, fetched at run time). R-CPI-U-RS: BLS 2019 annual value seen (376.5) but 2024 not verifiable from an official source, so not used. Real columns added beside nominal ones; national validation vs Census-published +4.4% (ours +4.7%, tolerance 0.5 pp, passed). Site default remains nominal.
 - Added ACS margins of error, significance flags (90%), population-weighted summaries, `analysis/make_findings.py` -> `analysis/FINDINGS.md` (generated from pipeline output). 39 tests.
+
+## Phase 3 — website integration (feature branch)
+- View bar (nominal default; real/CPI-U, typical county/resident, significance filter) on chapters and explorer, shareable through the URL hash.
+- Typical-county vs typical-resident panel in each chapter; ACS margin-of-error tooltips; click-through county profiles; regional comparison chart; explorer map of any measure.
+- Data-driven findings extended for all six chapters; interpretive clauses are conditional on the numbers.
+- Methodology shows inflation status, significance results and the missing-data record from the pipeline output; Limitations and Sources updated.
+- `.github/workflows/pages.yml` (build and verify; deploy only manually from main). Headless-browser smoke test `tests/browser/smoke_browser.py` run on the Actions runner (12 pages, no console errors; toggles, filter, profiles verified).
+- New: `analysis/HISTORICAL_EXPANSION_PLAN.md`, `analysis/make_data_record.py`; tests `tests/test_site_views.py` (48 tests total).
+- Fixed: weighted summary omitted several displayed measures; the real-data test caught it.
