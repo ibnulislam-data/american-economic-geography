@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [phase1-corrections]
-    paths: [".github/workflows/real-data-audit.yml", "pipeline/audit_sources.py"]
+    paths: [".github/workflows/real-data-audit.yml", "pipeline/audit_sources.py", "audit/.rerun"]
 permissions:
   contents: write
 jobs:
