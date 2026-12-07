@@ -4,7 +4,7 @@ Writes audit/real_data_audit.json and audit/REAL_DATA_AUDIT.md describing, per s
 HTTP status, size, header/columns, coverage actually observed, and Connecticut geography.
 Run: python pipeline/audit_sources.py
 """
-import io, json, sys, zipfile, datetime
+import io, json, os, sys, zipfile, datetime
 from pathlib import Path
 import pandas as pd, requests
 
@@ -40,8 +40,10 @@ for y in (2024, 2019):
                           ("state_only", {"get": "NAME,B01003_001E", "for": "state:09"}),
                           ("ct_counties", {"get": "NAME,B01003_001E", "for": "county:*", "in": "state:09"})]:
         try:
+            KEY = os.environ.get("CENSUS_API_KEY", "").strip()
+            if KEY: params = dict(params, key=KEY)
             r = fetch(f"https://api.census.gov/data/{y}/acs/acs5", params=params)
-            info = dict(status=r.status_code, ctype=r.headers.get("Content-Type"), bytes=len(r.content), head=r.text[:160].replace("\n", " "))
+            info = dict(status=r.status_code, ctype=r.headers.get("Content-Type"), bytes=len(r.content), head=r.text[:160].replace("\n", " "), key_present=bool(KEY), key_length=len(KEY))
             ok = False
             try:
                 rows = r.json(); df = pd.DataFrame(rows[1:], columns=rows[0]); ok = True
@@ -94,4 +96,3 @@ for k, v in res["sources"].items():
     facts = "; ".join(f"{a}={b}" for a, b in v.items() if a != "ok")
     lines.append(f"| {k} | {v['ok']} | {facts[:400]} |")
 (OUT / "REAL_DATA_AUDIT.md").write_text("\n".join(lines) + "\n")
-# rerun with CENSUS_API_KEY
