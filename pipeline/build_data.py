@@ -17,6 +17,8 @@ import numpy as np
 import pandas as pd
 import requests
 
+import inflation as infl
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "data"
 PROC = ROOT / "data" / "processed"
@@ -107,7 +109,51 @@ def pct(new, old):
     return (new / old.where(old > 0) - 1) * 100
 
 
-def derive(pop, acs_new, acs_old, q_new, q_old):
+# ---------- inflation (CPI-U fallback; see analysis/INFLATION_ADJUSTMENT.md) ----------
+CPI_SERIES = "CUUR0000SA0"   # CPI-U, U.S. city average, all items, not seasonally adjusted
+# Published benchmark for the national validation check (Census Bureau press release on the 2020-2024 ACS 5-year,
+# January 2026): real median household income rose 4.4% between 2015-2019 and 2020-2024 (2024 dollars).
+# Census adjusts with the R-CPI-U-RS; this pipeline uses CPI-U, so a small gap is expected. Tolerance is set in advance.
+CENSUS_BENCHMARK_REAL_INCOME_PCT = 4.4
+VALIDATION_TOLERANCE_PP = 0.5
+
+
+def parse_cpi_api(j):
+    """Annual-average (period M13) values from a BLS public-API response -> {year: value}. Missing years are absent."""
+    out = {}
+    for d in j["Results"]["series"][0]["data"]:
+        if d.get("period") == "M13":
+            out[int(d["year"])] = float(d["value"])
+    return out
+
+
+def fetch_cpi_u(y0, y1):
+    r = requests.post("https://api.bls.gov/publicAPI/v1/timeseries/data/", headers=HEADERS, timeout=60,
+                      json={"seriesid": [CPI_SERIES], "startyear": str(y0), "endyear": str(y1), "annualaverage": True})
+    r.raise_for_status()
+    return parse_cpi_api(r.json())
+
+
+def inflation_factors(cpi, acs_year, q_years):
+    """Build the factor dict used by derive(). Only factors whose two index values were actually retrieved are made."""
+    f = {}
+    if acs_year and (acs_year in cpi) and (acs_year - 5 in cpi):
+        f["acs"] = infl.adjustment_factor(cpi[acs_year], cpi[acs_year - 5])
+    if q_years and all(y in cpi for y in q_years):
+        f["qcew"] = infl.adjustment_factor(cpi[q_years[1]], cpi[q_years[0]])
+    return f
+
+
+def national_validation(med_new, med_base, factor):
+    """Compare our CPI-based real change in NATIONAL median household income with Census's published 4.4%."""
+    ours = float(infl.real_pct_change(np.array([med_new], float), np.array([med_base], float), factor)[0])
+    gap = ours - CENSUS_BENCHMARK_REAL_INCOME_PCT
+    return {"our_real_change_pct": round(ours, 2), "census_published_pct": CENSUS_BENCHMARK_REAL_INCOME_PCT,
+            "gap_pp": round(gap, 2), "tolerance_pp": VALIDATION_TOLERANCE_PP, "passed": bool(abs(gap) <= VALIDATION_TOLERANCE_PP),
+            "national_median_new": med_new, "national_median_base": med_base}
+
+
+def derive(pop, acs_new, acs_old, q_new, q_old, factors=None):
     df = pop.copy()
     df["pop_change_abs"] = df.pop_latest - df.pop_base
     df["pop_change_pct"] = pct(df.pop_latest, df.pop_base)
@@ -127,6 +173,12 @@ def derive(pop, acs_new, acs_old, q_new, q_old):
         df["acs_pop_change_pct"] = pct(df.acs_pop, df.acs_pop_base)
         df["housing_units_change_pct"] = pct(df.housing_units, df.housing_units_base)
         df["hu_vs_pop_gap"] = df.housing_units_change_pct - df.acs_pop_change_pct
+        df["rent_change_pct"] = pct(df.med_rent, df.med_rent_base)
+        if factors and "acs" in factors:   # real columns are ADDED; nominal/source columns above are untouched
+            f = factors["acs"]
+            for v, name in (("med_income", "income"), ("med_home_value", "home_value"), ("med_rent", "rent")):
+                df[f"{v}_base_real"] = infl.to_target_dollars(df[f"{v}_base"], f)
+                df[f"{name}_change_real_pct"] = infl.real_pct_change(df[v], df[f"{v}_base"], f)
     if q_new is not None:
         df = df.merge(q_new, on="fips", how="left")
         df["wage_per_worker"] = df.wages / df.employment.where(df.employment > 0)
@@ -137,6 +189,11 @@ def derive(pop, acs_new, acs_old, q_new, q_old):
         df["emp_change_pct"] = pct(df.employment, df.employment_base)
         df["estab_change_abs"] = df.estabs - df.estabs_base
         df["estab_change_pct"] = pct(df.estabs, df.estabs_base)
+        df["wage_per_worker_base"] = df.wages_base / df.employment_base.where(df.employment_base > 0)
+        df["wage_change_pct"] = pct(df.wage_per_worker, df.wage_per_worker_base)
+        if factors and "qcew" in factors:
+            df["wage_per_worker_base_real"] = infl.to_target_dollars(df.wage_per_worker_base, factors["qcew"])
+            df["wage_change_real_pct"] = infl.real_pct_change(df.wage_per_worker, df.wage_per_worker_base, factors["qcew"])
     return df
 
 
@@ -295,10 +352,38 @@ def main():
     q_old = attempt(src, "qcew_base", "BLS QCEW annual averages 2019, all industries, total covered", lambda: qcew(2019),
                     "https://data.bls.gov/cew/data/api/2019/a/industry/10.csv")
 
-    df = derive(pop, acs_new, acs_old, q_new, q_old)
+    # --- inflation: retrieved at run time, never typed in; missing index years -> real columns omitted ---
+    infl_meta = {"index": "CPI-U (BLS series " + CPI_SERIES + ", annual average)", "primary_index_status":
+                 "R-CPI-U-RS is the preferred index but its 2024 annual value could not be verified from an official source; "
+                 "CPI-U is the documented fallback.", "real_columns": False}
+    factors = {}
+    try:
+        yrs = [2019, 2024] if not acs_year else [acs_year - 5, acs_year, 2019, q_year or 2025]
+        cpi = fetch_cpi_u(min(yrs), max(yrs))
+        infl_meta["cpi_annual_avg"] = {str(k): v for k, v in sorted(cpi.items())}
+        factors = inflation_factors(cpi, acs_year, [2019, q_year] if q_year else None)
+        infl_meta["factors"] = factors
+        if "acs" not in factors: infl_meta["note_acs"] = "CPI-U annual average missing for an ACS year; real ACS columns omitted"
+        if "qcew" not in factors: infl_meta["note_qcew"] = "CPI-U annual average missing for the QCEW comparison year; real wage columns omitted"
+    except Exception as e:
+        infl_meta["error"] = str(e)[:300]
+    df = derive(pop, acs_new, acs_old, q_new, q_old, factors)
+    if "acs" in factors:
+        try:
+            def us_med(year):
+                p = {"get": "B19013_001E", "for": "us:1"}
+                if key: p["key"] = key
+                return float(acs_json(get(f"https://api.census.gov/data/{year}/acs/acs5", params=p), bool(key))[1][0])
+            infl_meta["validation"] = national_validation(us_med(acs_year), us_med(acs_year - 5), factors["acs"])
+        except Exception as e:
+            infl_meta["validation"] = {"passed": False, "error": str(e)[:300]}
+    v = infl_meta.get("validation", {})
+    infl_meta["real_columns"] = "acs" in factors
+    infl_meta["validated"] = bool(v.get("passed"))
+    infl_meta["site_default"] = "nominal"   # real values never the default until validated AND reviewed by the owner
     df, med = typology(df)
     meta = {"retrieved_utc": now.strftime("%Y-%m-%d"), "sources": src, "typology_thresholds": med,
-            "windows": {"pop_years": [2020, y1], "acs": [acs_year - 5, acs_year] if acs_year else None,
+            "inflation": infl_meta, "windows": {"pop_years": [2020, y1], "acs": [acs_year - 5, acs_year] if acs_year else None,
                         "qcew": [2019, q_year] if q_year else None}}
     OUT.mkdir(parents=True, exist_ok=True); PROC.mkdir(parents=True, exist_ok=True)
     df.to_csv(PROC / "counties.csv", index=False)

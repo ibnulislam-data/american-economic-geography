@@ -1,0 +1,62 @@
+"""Tests for the real-dollar (CPI-U fallback) columns. Fixtures are SYNTHETIC code-path checks only."""
+import sys
+from pathlib import Path
+import numpy as np, pandas as pd, pytest
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
+import build_data as b
+
+
+def _pop():
+    return pd.DataFrame({"fips": ["01001", "01003"], "pop_base": [100, 200], "pop_latest": [110, 190],
+                         "dom_mig": [5, -12], "intl_mig": [3, 2], "natural": [2, 0], "residual": [0, 0]})
+
+
+def _acs(scale):
+    return pd.DataFrame({"fips": ["01001", "01003"], "acs_pop": [100, 200], "med_income": [50000 * scale, 60000 * scale],
+                         "med_home_value": [200000 * scale, 300000 * scale], "med_rent": [1000 * scale, 1200 * scale],
+                         "rent_burden": [30, 31], "housing_units": [40, 80]})
+
+
+def test_parse_cpi_api_keeps_only_annual_average_and_omits_missing_years():
+    j = {"Results": {"series": [{"data": [
+        {"year": "2024", "period": "M13", "value": "313.689"}, {"year": "2024", "period": "M12", "value": "317.604"},
+        {"year": "2019", "period": "M13", "value": "255.657"}]}]}}
+    assert b.parse_cpi_api(j) == {2024: 313.689, 2019: 255.657}
+
+
+def test_factors_only_built_from_retrieved_values():
+    f = b.inflation_factors({2024: 313.689, 2019: 255.657}, 2024, [2019, 2025])
+    assert f["acs"] == pytest.approx(313.689 / 255.657) and "qcew" not in f   # 2025 index missing -> not guessed
+    assert b.inflation_factors({2024: 313.689}, 2024, None) == {}
+
+
+def test_real_columns_added_nominal_preserved_hand_check():
+    f = 1.25
+    d = b.derive(_pop(), _acs(1.0), _acs(0.8), None, None, {"acs": f})
+    # base income 40,000 (2019$) -> 50,000 in 2024$; latest 50,000 -> real change 0%, nominal +25%
+    assert d.loc[0, "med_income_base"] == 40000 and d.loc[0, "income_change_pct"] == pytest.approx(25.0)
+    assert d.loc[0, "med_income_base_real"] == pytest.approx(50000)
+    assert d.loc[0, "income_change_real_pct"] == pytest.approx(0.0)
+    assert d.loc[0, "rent_change_pct"] == pytest.approx(25.0) and d.loc[0, "rent_change_real_pct"] == pytest.approx(0.0)
+
+
+def test_no_real_columns_without_factors():
+    d = b.derive(_pop(), _acs(1.0), _acs(0.8), None, None, None)
+    assert not [c for c in d.columns if c.endswith("_real") or c.endswith("_real_pct")]
+    assert "income_change_pct" in d
+
+
+def test_real_wage_needs_qcew_factor():
+    q = lambda e, w: pd.DataFrame({"fips": ["01001", "01003"], "estabs": [5, 5], "employment": [e, e], "wages": [w, w]})
+    d0 = b.derive(_pop(), None, None, q(10, 1000), q(10, 800), None)
+    assert "wage_change_pct" in d0 and "wage_change_real_pct" not in d0
+    d1 = b.derive(_pop(), None, None, q(10, 1000), q(10, 800), {"qcew": 1.25})
+    assert d1.loc[0, "wage_change_pct"] == pytest.approx(25.0) and d1.loc[0, "wage_change_real_pct"] == pytest.approx(0.0)
+
+
+def test_national_validation_pass_and_fail_are_reported_not_hidden():
+    # synthetic numbers chosen so the real change is exactly +4.4% / +6.0% with factor 1.0
+    ok = b.national_validation(104.4, 100.0, 1.0)
+    assert ok["passed"] and ok["gap_pp"] == pytest.approx(0.0, abs=1e-9)
+    bad = b.national_validation(106.0, 100.0, 1.0)
+    assert not bad["passed"] and bad["gap_pp"] == pytest.approx(1.6, abs=1e-9)
