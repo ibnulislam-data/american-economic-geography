@@ -53,4 +53,4 @@ tests/test_site_views.py::test_every_chapter_text_on_real_data_has_no_nan_or_und
 tests/test_site_views.py::test_every_chapter_stat_and_map_key_exists_in_real_data PASSED [ 97%]
 tests/test_site_views.py::test_real_view_values_match_hand_computation PASSED [100%]
 
-============================== 48 passed in 2.30s ==============================
+============================== 48 passed in 1.92s ==============================
