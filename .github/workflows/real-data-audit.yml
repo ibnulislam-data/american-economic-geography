@@ -12,6 +12,8 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

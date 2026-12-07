@@ -28,3 +28,7 @@ none yet); no synthetic data is written to `docs/data/` or `data/processed/`.
 
 ### Not verified
 All of the above has been exercised only on synthetic test fixtures. Nothing has run against live Census, ACS or BLS data.
+
+## Phase 2 (in progress) — real-data audit
+- Added `pipeline/audit_sources.py` and `.github/workflows/real-data-audit.yml` (feature branch only; no deploy).
+- First real run: Census PEP and BLS QCEW OK; ACS blocked by missing API key. See `audit/PHASE2_REPORT.md`.
