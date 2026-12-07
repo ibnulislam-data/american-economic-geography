@@ -177,6 +177,93 @@ def _():
                     "n_only_source": len(s - base), "n_only_2024": len(base - s)}
     return {"reference": "acs2024 county list (planning regions in Connecticut)", "comparison": pairs}
 
+
+# ---------- round 2: continuity, identities, and the open questions from round 1 ----------
+def page_links(url, pat=r'href="([^"]+\.(?:txt|csv|xls|xlsx|zip|pdf))"'):
+    r = get(url); r.raise_for_status()
+    return sorted(set(re.findall(pat, r.text, re.I))), r.text
+
+@probe("pep_2010_2020_intercensal_page")
+def _():
+    out = {}
+    for name, url in {"intercensal_2010_2020_counties": "https://www.census.gov/data/datasets/time-series/demo/popest/intercensal-2010-2020-counties.html",
+                      "intercensal_2000_2010_counties": "https://www.census.gov/data/datasets/time-series/demo/popest/intercensal-2000-2010-counties.html",
+                      "pep_1990s_counties": "https://www.census.gov/data/tables/time-series/demo/popest/1990s-county.html",
+                      "pep_1990s_state": "https://www.census.gov/data/tables/time-series/demo/popest/1990s-state.html",
+                      "pep_1990s_national": "https://www.census.gov/data/tables/time-series/demo/popest/1990s-national.html"}.items():
+        try:
+            links, txt = page_links(url)
+            keep = [l for l in links if "asrh" not in l][:25]
+            out[name] = {"status": 200, "n_links": len(links), "non_asrh_links": keep}
+        except Exception as e:
+            out[name] = {"error": repr(e)[:150]}
+    return out
+
+@probe("pep_2000_2010_identities_and_vintage_gap")
+def _():
+    ev, _i = csv_probe(CENSUS + "datasets/2010/2010-eval-estimates/co-est2010-alldata.csv")
+    ev = ev[ev.SUMLEV.astype(str).str.lstrip("0") == "50"].copy(); ev["fips"] = ev.STATE.str.zfill(2) + ev.COUNTY.str.zfill(3)
+    num = lambda c: pd.to_numeric(ev[c], errors="coerce")
+    res = {"n": len(ev)}
+    ok_nat = ok_chg = ok_mig = 0; tot = 0; maxgap = 0
+    for y in range(2001, 2011):
+        chg = num(f"NPOPCHG_{y}"); nat = num(f"NATURALINC_{y}"); mig = num(f"NETMIG_{y}"); resid = num(f"RESIDUAL_{y}")
+        dom = num(f"DOMESTICMIG_{y}"); intl = num(f"INTERNATIONALMIG_{y}")
+        g1 = (chg - (nat + mig + resid)).abs(); g2 = (mig - (dom + intl)).abs(); g3 = (num(f"POPESTIMATE{y}") - num(f"POPESTIMATE{y-1}") - chg).abs()
+        tot += len(ev); ok_nat += int((g1 == 0).sum()); ok_mig += int((g2 == 0).sum()); ok_chg += int((g3 == 0).sum()); maxgap = max(maxgap, float(g1.max()), float(g3.max()))
+    res.update(identity_change_eq_nat_mig_resid_exact=f"{ok_nat}/{tot}", netmig_eq_dom_plus_intl_exact=f"{ok_mig}/{tot}", year_over_year_change_eq_npopchg_exact=f"{ok_chg}/{tot}", max_gap=maxgap)
+    # vintage gap: evaluation (postcensal-based) vs intercensal totals
+    it, _j = csv_probe(CENSUS + "datasets/2000-2010/intercensal/county/co-est00int-tot.csv")
+    it = it[it.SUMLEV.astype(str).str.lstrip("0") == "50"].copy(); it["fips"] = it.STATE.str.zfill(2) + it.COUNTY.str.zfill(3)
+    m = ev.merge(it, on="fips", suffixes=("_ev", "_it"))
+    for y in (2000, 2005, 2009, 2010):
+        a = pd.to_numeric(m[f"POPESTIMATE{y}_ev"]); b = pd.to_numeric(m[f"POPESTIMATE{y}_it"]); d = (a - b).abs()
+        res[f"POPESTIMATE{y}_eval_vs_intercensal"] = {"counties_differing": int((d > 0).sum()), "max_abs_diff": float(d.max()), "sum_diff": float((a - b).sum())}
+    a = pd.to_numeric(m["CENSUS2000POP_ev"] if "CENSUS2000POP_ev" in m else m["CENSUS2000POP"]); res["census2000pop_national_sum"] = float(a.sum())
+    return res
+
+@probe("decennial_2000_vs_pep_census2000")
+def _():
+    j, info = api("https://api.census.gov/data/2000/dec/sf3", {"get": "NAME,P001001", "for": "county:*"})
+    d = pd.DataFrame(j[1:], columns=j[0]); d["fips"] = d.state + d.county
+    ev, _i = csv_probe(CENSUS + "datasets/2010/2010-eval-estimates/co-est2010-alldata.csv")
+    ev = ev[ev.SUMLEV.astype(str).str.lstrip("0") == "50"].copy(); ev["fips"] = ev.STATE.str.zfill(2) + ev.COUNTY.str.zfill(3)
+    m = d.merge(ev[["fips", "CENSUS2000POP"]], on="fips")
+    diff = (pd.to_numeric(m.P001001) - pd.to_numeric(m.CENSUS2000POP)).abs()
+    return {"n_merged": len(m), "counties_differing": int((diff > 0).sum()), "max_abs_diff": float(diff.max()), "sf3_sum": float(pd.to_numeric(m.P001001).sum()), "note": "SF3 is a sample-based long-form tabulation of total population; small differences from the 100% count are expected"}
+
+def qcew_detail(y):
+    url = f"https://data.bls.gov/cew/data/files/{y}/csv/{y}_annual_by_industry.zip"
+    r = get(url); r.raise_for_status(); z = zipfile.ZipFile(io.BytesIO(r.content))
+    name = [n for n in z.namelist() if "Total, all industries" in n and n.endswith(".csv")][0]
+    df = pd.read_csv(z.open(name), dtype={"area_fips": str}, low_memory=False); df = df[df.own_code == 0]
+    e = lambda x: pd.to_numeric(x.annual_avg_emplvl, errors="coerce").fillna(0).sum()
+    cty = df[df.agglvl_code == 70]; real = cty[~cty.area_fips.str.endswith("999")]; unk = cty[cty.area_fips.str.endswith("999")]
+    st = df[df.agglvl_code == 50]; us = df[df.area_fips == "US000"]
+    return {"agglvls_present": sorted(df.agglvl_code.unique().tolist()), "county_rows": len(cty), "county_rows_excluding_999": len(real), "n_999_rows": len(unk),
+            "emp_999_rows": float(e(unk)), "emp_counties_excl_999": float(e(real)), "emp_state_sum": float(e(st)), "emp_us": float(e(us)),
+            "ratio_counties_excl_999_to_us": round(float(e(real)) / float(e(us)), 4), "ratio_state_sum_to_us": round(float(e(st)) / float(e(us)), 4),
+            "agglvl_70_codes_nonstandard": sorted(set(cty.area_fips[~cty.area_fips.str.match(r"^\d{5}$")]))[:10]}
+for yy in (2000, 2001, 2010, 2024):
+    probe(f"qcew_{yy}_consistency_detail")(lambda yy=yy: qcew_detail(yy))
+
+@probe("cpi_u_annual_1990_2025_chunked")
+def _():
+    vals = {}; msgs = []
+    for a, b in ((1990, 1999), (2000, 2009), (2010, 2019), (2020, 2025)):
+        rr = requests.post("https://api.bls.gov/publicAPI/v1/timeseries/data/", headers=UA, timeout=60, json={"seriesid": ["CUUR0000SA0"], "startyear": str(a), "endyear": str(b), "annualaverage": True})
+        j = rr.json(); msgs.append(j.get("message"))
+        for d in j["Results"]["series"][0]["data"]:
+            if d["period"] == "M13": vals[int(d["year"])] = float(d["value"])
+    return {"missing_1990_2025": [y for y in range(1990, 2026) if y not in vals], "values": {str(k): v for k, v in sorted(vals.items())}, "messages": msgs}
+
+@probe("county_change_page_text")
+def _():
+    r = get("https://www.census.gov/programs-surveys/geography/technical-documentation/county-changes.html"); r.raise_for_status()
+    t = re.sub(r"<script.*?</script>|<style.*?</style>", " ", r.text, flags=re.S); t = re.sub(r"<[^>]+>", " ", t); t = re.sub(r"\s+", " ", t)
+    i = t.find("2020")
+    return {"excerpt_2010s_2020s": t[t.find("Substantial Changes"): t.find("Substantial Changes") + 200], "mentions": {k: (k in t) for k in ("Broomfield", "Bedford", "Wade Hampton", "Shannon", "Valdez", "Connecticut", "Kusilvak", "Oglala")}}
+
 OUT.mkdir(exist_ok=True)
 (OUT / "historical_audit.json").write_text(json.dumps(R, indent=1, default=str))
 lines = [f"# Historical source audit\n\nRun (UTC): {R['run_utc']}\n", "| Probe | OK | Key facts |", "|---|---|---|"]
