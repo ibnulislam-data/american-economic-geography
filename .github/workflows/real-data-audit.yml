@@ -41,6 +41,8 @@ jobs:
         run: python tests/browser/a11y_audit.py 2>&1 | tee audit/a11y_audit_output.txt || true
       - name: Visualization inventory (counts what is actually rendered)
         run: python tests/browser/inventory.py 2>&1 | tee audit/inventory_output.txt || true
+      - name: External link check (evidence only; unreachable links are listed, not hidden)
+        run: python pipeline/check_links.py 2>&1 | tee audit/link_check_output.txt || true
       - name: Commit evidence to the branch this run started from
         env:
           BRANCH: ${{ github.ref_name }}

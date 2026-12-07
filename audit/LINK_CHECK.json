@@ -1,0 +1,1039 @@
+{
+ "not_reachable": {
+  "https://api.bls.gov/publicAPI/v1/timeseries/data/": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/audit_historical.py",
+    "pipeline/audit_sources.py",
+    "pipeline/build_data.py",
+    "pipeline/historical.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://api.census.gov/data/2000/dec/sf3": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/audit_historical.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://api.census.gov/data/2019/acs/acs5": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/data/meta.json"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://api.census.gov/data/2024/acs/acs5": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/data/meta.json"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://api.census.gov/data/key_signup.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "audit/PHASE2_REPORT.md"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/chapters/business-dynamics.html",
+    "docs/chapters/employment.html",
+    "docs/chapters/future.html",
+    "docs/chapters/geography-of-prosperity.html",
+    "docs/chapters/housing-affordability.html",
+    "docs/chapters/population-migration.html",
+    "docs/conclusion.html",
+    "docs/explorer.html",
+    "docs/history.html",
+    "docs/index.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/chapters/business-dynamics.html",
+    "docs/chapters/employment.html",
+    "docs/chapters/future.html",
+    "docs/chapters/geography-of-prosperity.html",
+    "docs/chapters/housing-affordability.html",
+    "docs/chapters/population-migration.html",
+    "docs/conclusion.html",
+    "docs/explorer.html",
+    "docs/history.html",
+    "docs/index.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/counties-10m.json": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/assets/app.js"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://cdn.jsdelivr.net/npm/us-atlas@3/counties-10m.json": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/audit_sources.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://census.gov/programs-surveys/acs/technical-documentation/table-and-geography-changes/2015/geography-changes.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/data/history_summary.json",
+    "pipeline/historical_validation.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://d3js.org": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://data.bls.gov/cew/data/api/2019/a/industry/10.csv": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/data/meta.json",
+    "pipeline/build_data.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://data.bls.gov/cew/data/api/2025/a/industry/10.csv": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/data/meta.json"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://data.bls.gov/cew/data/files/": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://ftp.cdc.gov/pub/Health_statistics/NCHS/Datasets/NVSS/bridgepop/2017/County-Geography-Changes-1990-present.pdf": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/data/history_summary.json",
+    "pipeline/historical_validation.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://github.com/topojson/topojson-client": {
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": 403
+  },
+  "https://github.com/topojson/us-atlas": {
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": 403
+  },
+  "https://www.bea.gov/data/economic-accounts/regional": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.bls.gov/cew/": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.bls.gov/cpi/": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.bls.gov/cpi/research-series/home.htm": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/audit_sources.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.bls.gov/cpi/research-series/r-cpi-u-rs-home.htm": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html",
+    "pipeline/audit_sources.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/data/datasets/time-series/demo/popest/intercensal-2000-2010-counties.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/audit_historical.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/data/datasets/time-series/demo/popest/intercensal-2010-2020-counties.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/audit_historical.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/data/developers/data-sets/acs-5year.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/data/tables/time-series/demo/popest/": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/historical_validation.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/data/tables/time-series/demo/popest/1990s-county.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/audit_historical.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/data/tables/time-series/demo/popest/1990s-national.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/audit_historical.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/data/tables/time-series/demo/popest/1990s-state.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/audit_historical.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/data/tables/time-series/demo/popest/2020s-counties-total.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/newsroom/press-releases/2026/acs-5-year-gains-educational-attainment.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/programs-surveys/bds.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/programs-surveys/geography/technical-documentation/county-changes": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/historical_validation.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/programs-surveys/geography/technical-documentation/county-changes.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/audit_historical.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/programs-surveys/geography/technical-documentation/county-changes/2000.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/data/history_summary.json"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/programs-surveys/geography/technical-documentation/county-changes/2010.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/data/history_summary.json"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.federalregister.gov/documents/full_text/xml/2022/06/06/2022-12063.xml": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/data/history_summary.json",
+    "pipeline/historical_validation.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.fhfa.gov/data/hpi": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.irs.gov/statistics/soi-tax-stats-migration-data": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/geo/docs/reference/ct_change/ct_cou_to_cousub_crosswalk.txt": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "audit/HISTORICAL_AUDIT.md",
+    "audit/historical_audit.json"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/geo/docs/reference/ct_change/ct_cou_to_cousub_crosswalk.xlsx": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "audit/historical_audit.json"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/geo/maps/DC2020/GARM20/updated/CT_STCO_Outline_2023.pdf": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "audit/historical_audit.json"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/geo/pdfs/reference/ct_county_equiv_change.pdf": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "audit/historical_audit.json"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html",
+    "pipeline/audit_historical.py",
+    "pipeline/historical.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/datasets/2000-2010/intercensal/county/co-e": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "audit/HISTORICAL_AUDIT.md"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/datasets/2000-2010/intercensal/county/co-est00i": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "analysis/PROJECT_INVENTORY.md"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/datasets/2000-2010/intercensal/county/co-est00int-tot.csv": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "audit/historical_audit.json",
+    "data/historical/SOURCES_COVERAGE.json",
+    "docs/data/history_summary.json"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/counties/totals/co-est2": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "audit/HISTORICAL_AUDIT.md"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/counties/totals/co-est2020-a": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "analysis/PROJECT_INVENTORY.md"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/counties/totals/co-est2020-alldata.csv": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "audit/historical_audit.json",
+    "data/historical/SOURCES_COVERAGE.json",
+    "docs/data/history_summary.json"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/datasets/2010/2010-eval-estimates/co-est20": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "audit/HISTORICAL_AUDIT.md"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/datasets/2010/2010-eval-estimates/co-est2010-al": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "analysis/PROJECT_INVENTORY.md"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/datasets/2010/2010-eval-estimates/co-est2010-alldata.csv": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "audit/historical_audit.json",
+    "data/historical/SOURCES_COVERAGE.json",
+    "docs/data/history_summary.json"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/counties/totals/co-est2024-alldata.csv": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/build_data.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-a": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "analysis/PROJECT_INVENTORY.md"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-alldata.csv": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "data/historical/SOURCES_COVERAGE.json",
+    "docs/data/history_summary.json",
+    "docs/data/meta.json",
+    "pipeline/audit_sources.py",
+    "pipeline/build_data.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/tables/1990-2000/counties/totals/": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/historical_validation.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/tables/2010-2020/intercensal/county/co-est2020i": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "analysis/PROJECT_INVENTORY.md"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/tables/2010-2020/intercensal/county/co-est2020int-pop-XX.xlsx": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "data/historical/SOURCES_COVERAGE.json",
+    "docs/data/history_summary.json"
+   ],
+   "ok": false,
+   "status": null
+  }
+ },
+ "reachable": 1,
+ "results": {
+  "https://api.bls.gov/publicAPI/v1/timeseries/data/": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/audit_historical.py",
+    "pipeline/audit_sources.py",
+    "pipeline/build_data.py",
+    "pipeline/historical.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://api.census.gov/data/2000/dec/sf3": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/audit_historical.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://api.census.gov/data/2019/acs/acs5": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/data/meta.json"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://api.census.gov/data/2024/acs/acs5": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/data/meta.json"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://api.census.gov/data/key_signup.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "audit/PHASE2_REPORT.md"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/chapters/business-dynamics.html",
+    "docs/chapters/employment.html",
+    "docs/chapters/future.html",
+    "docs/chapters/geography-of-prosperity.html",
+    "docs/chapters/housing-affordability.html",
+    "docs/chapters/population-migration.html",
+    "docs/conclusion.html",
+    "docs/explorer.html",
+    "docs/history.html",
+    "docs/index.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/chapters/business-dynamics.html",
+    "docs/chapters/employment.html",
+    "docs/chapters/future.html",
+    "docs/chapters/geography-of-prosperity.html",
+    "docs/chapters/housing-affordability.html",
+    "docs/chapters/population-migration.html",
+    "docs/conclusion.html",
+    "docs/explorer.html",
+    "docs/history.html",
+    "docs/index.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/counties-10m.json": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/assets/app.js"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://cdn.jsdelivr.net/npm/us-atlas@3/counties-10m.json": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/audit_sources.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://census.gov/programs-surveys/acs/technical-documentation/table-and-geography-changes/2015/geography-changes.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/data/history_summary.json",
+    "pipeline/historical_validation.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://d3js.org": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://data.bls.gov/cew/data/api/2019/a/industry/10.csv": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/data/meta.json",
+    "pipeline/build_data.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://data.bls.gov/cew/data/api/2025/a/industry/10.csv": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/data/meta.json"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://data.bls.gov/cew/data/files/": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://ftp.cdc.gov/pub/Health_statistics/NCHS/Datasets/NVSS/bridgepop/2017/County-Geography-Changes-1990-present.pdf": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/data/history_summary.json",
+    "pipeline/historical_validation.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://github.com/ibnulislam-data/american-economic-geography": {
+   "files": [
+    "docs/assets/app.js",
+    "pipeline/audit_historical.py",
+    "pipeline/audit_sources.py",
+    "pipeline/build_data.py",
+    "pipeline/historical.py"
+   ],
+   "ok": true,
+   "status": 200
+  },
+  "https://github.com/topojson/topojson-client": {
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": 403
+  },
+  "https://github.com/topojson/us-atlas": {
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": 403
+  },
+  "https://www.bea.gov/data/economic-accounts/regional": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.bls.gov/cew/": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.bls.gov/cpi/": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.bls.gov/cpi/research-series/home.htm": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/audit_sources.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.bls.gov/cpi/research-series/r-cpi-u-rs-home.htm": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html",
+    "pipeline/audit_sources.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/data/datasets/time-series/demo/popest/intercensal-2000-2010-counties.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/audit_historical.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/data/datasets/time-series/demo/popest/intercensal-2010-2020-counties.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/audit_historical.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/data/developers/data-sets/acs-5year.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/data/tables/time-series/demo/popest/": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/historical_validation.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/data/tables/time-series/demo/popest/1990s-county.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/audit_historical.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/data/tables/time-series/demo/popest/1990s-national.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/audit_historical.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/data/tables/time-series/demo/popest/1990s-state.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/audit_historical.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/data/tables/time-series/demo/popest/2020s-counties-total.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/newsroom/press-releases/2026/acs-5-year-gains-educational-attainment.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/programs-surveys/bds.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/programs-surveys/geography/technical-documentation/county-changes": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/historical_validation.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/programs-surveys/geography/technical-documentation/county-changes.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/audit_historical.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/programs-surveys/geography/technical-documentation/county-changes/2000.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/data/history_summary.json"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.census.gov/programs-surveys/geography/technical-documentation/county-changes/2010.html": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/data/history_summary.json"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.federalregister.gov/documents/full_text/xml/2022/06/06/2022-12063.xml": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/data/history_summary.json",
+    "pipeline/historical_validation.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.fhfa.gov/data/hpi": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www.irs.gov/statistics/soi-tax-stats-migration-data": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/geo/docs/reference/ct_change/ct_cou_to_cousub_crosswalk.txt": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "audit/HISTORICAL_AUDIT.md",
+    "audit/historical_audit.json"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/geo/docs/reference/ct_change/ct_cou_to_cousub_crosswalk.xlsx": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "audit/historical_audit.json"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/geo/maps/DC2020/GARM20/updated/CT_STCO_Outline_2023.pdf": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "audit/historical_audit.json"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/geo/pdfs/reference/ct_county_equiv_change.pdf": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "audit/historical_audit.json"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "docs/sources.html",
+    "pipeline/audit_historical.py",
+    "pipeline/historical.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/datasets/2000-2010/intercensal/county/co-e": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "audit/HISTORICAL_AUDIT.md"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/datasets/2000-2010/intercensal/county/co-est00i": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "analysis/PROJECT_INVENTORY.md"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/datasets/2000-2010/intercensal/county/co-est00int-tot.csv": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "audit/historical_audit.json",
+    "data/historical/SOURCES_COVERAGE.json",
+    "docs/data/history_summary.json"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/counties/totals/co-est2": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "audit/HISTORICAL_AUDIT.md"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/counties/totals/co-est2020-a": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "analysis/PROJECT_INVENTORY.md"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/counties/totals/co-est2020-alldata.csv": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "audit/historical_audit.json",
+    "data/historical/SOURCES_COVERAGE.json",
+    "docs/data/history_summary.json"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/datasets/2010/2010-eval-estimates/co-est20": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "audit/HISTORICAL_AUDIT.md"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/datasets/2010/2010-eval-estimates/co-est2010-al": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "analysis/PROJECT_INVENTORY.md"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/datasets/2010/2010-eval-estimates/co-est2010-alldata.csv": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "audit/historical_audit.json",
+    "data/historical/SOURCES_COVERAGE.json",
+    "docs/data/history_summary.json"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/counties/totals/co-est2024-alldata.csv": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/build_data.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-a": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "analysis/PROJECT_INVENTORY.md"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-alldata.csv": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "data/historical/SOURCES_COVERAGE.json",
+    "docs/data/history_summary.json",
+    "docs/data/meta.json",
+    "pipeline/audit_sources.py",
+    "pipeline/build_data.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/tables/1990-2000/counties/totals/": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "pipeline/historical_validation.py"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/tables/2010-2020/intercensal/county/co-est2020i": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "analysis/PROJECT_INVENTORY.md"
+   ],
+   "ok": false,
+   "status": null
+  },
+  "https://www2.census.gov/programs-surveys/popest/tables/2010-2020/intercensal/county/co-est2020int-pop-XX.xlsx": {
+   "error": "URLError: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>",
+   "files": [
+    "data/historical/SOURCES_COVERAGE.json",
+    "docs/data/history_summary.json"
+   ],
+   "ok": false,
+   "status": null
+  }
+ },
+ "total": 60
+}
