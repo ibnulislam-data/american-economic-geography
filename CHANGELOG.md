@@ -45,3 +45,8 @@ All of the above has been exercised only on synthetic test fixtures. Nothing has
 - `.github/workflows/pages.yml` (build and verify; deploy only manually from main). Headless-browser smoke test `tests/browser/smoke_browser.py` run on the Actions runner (12 pages, no console errors; toggles, filter, profiles verified).
 - New: `analysis/HISTORICAL_EXPANSION_PLAN.md`, `analysis/make_data_record.py`; tests `tests/test_site_views.py` (48 tests total).
 - Fixed: weighted summary omitted several displayed measures; the real-data test caught it.
+
+## Historical audit (rounds 1-3)
+- Added `pipeline/audit_historical.py`, `historical-audit.yml`; evidence in `audit/`. Verdict: `audit/HISTORICAL_VERDICT.md`.
+- Fixed component-column names (no underscore) in the identity probe; identities exact for 2000-2010.
+- Nothing integrated into the site.
