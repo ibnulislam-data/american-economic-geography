@@ -1,6 +1,6 @@
 # data/user-provided  (integration point for the author's existing research)
 
-Place files from `/Users/ibnulislam/Economic_Geography_OpEds` here, for example:
+Place files from the author's earlier research folder (`Economic_Geography_OpEds`, kept on the author's own computer) here, for example:
 
 - `Op-ed_1.R`
 - raw Census county population data

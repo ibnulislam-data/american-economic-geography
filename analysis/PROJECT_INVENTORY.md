@@ -28,7 +28,9 @@ Data retrieved (UTC): 2026-12-07. County rows in the chapter data: 3,144 (9 Conn
 
 Validated but not displayed: 1990s county population files (3,141 counties; sums match state totals in 51 of 51 states) and the county-year comparability table (`data/historical_audit/`).
 
-Not integrated (listed on the Sources page as planned): Census BDS, FHFA HPI, IRS SOI migration, BEA regional accounts.
+## Source families NOT integrated
+
+Census Business Dynamics Statistics (BDS), FHFA House Price Index, IRS Statistics of Income migration data and BEA regional accounts are listed on the Sources page as possible future work only. No data from them are in this repository, the pipeline or any figure on the site. Chapter 2 uses QCEW establishment counts (net change, not births and deaths); Chapter 4 uses ACS values (no house-price index); Chapter 1 uses Census estimates (no tax-return migration).
 
 ## C. What is actually rendered (from `audit/VISUALIZATION_INVENTORY.json`, default state, real data)
 

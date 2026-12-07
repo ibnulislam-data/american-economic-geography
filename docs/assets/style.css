@@ -51,3 +51,13 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,su
 nav a{display:inline-block;padding:.35rem 0}.brand{display:inline-block;padding:.3rem 0}.pager a{display:inline-block;padding:.45rem 0}footer.site a{display:inline-block;padding:.35rem .2rem}
 .ctl label{min-height:24px;padding:.2rem 0}input[type=radio],input[type=checkbox]{width:1.15rem;height:1.15rem;margin:0 .2rem 0 0;accent-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* phone navigation (release polish) */
+.navtoggle{display:none;font:600 .9rem -apple-system,"Segoe UI",sans-serif;padding:.55rem .9rem;min-height:44px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer}
+@media(max-width:760px){
+ header.site .in{justify-content:space-between}
+ .navtoggle{display:inline-block}
+ nav.collapsible{display:none;width:100%}
+ nav.collapsible.open{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem;border-top:1px solid var(--rule);margin-top:.3rem}
+ nav.collapsible a{display:block;min-height:44px;padding:.7rem 0;border-bottom:1px solid var(--rule);font-size:.95rem}
+}

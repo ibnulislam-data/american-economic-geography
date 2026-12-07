@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0 release-polish pass (on `main`)
+
+Narrow pass; no research, data, methodology or limitation text changed.
+- **Privacy:** removed a local macOS username and filesystem path from `data/user-provided/README.md`; a repo-wide search found no other tracked occurrence, and a test now guards against local paths. The old line still exists in earlier commits (it is a path, not a credential); history was not rewritten again.
+- **Overview question:** now asks where people, businesses, jobs and opportunities are growing or declining and how the geographic distribution of prosperity has changed, without implying causes.
+- **Mobile navigation:** below 760 px the 13 links collapse behind a Menu button that shows the current page; it is keyboard operable, sets `aria-expanded`, closes on Escape, and opens as a two-column grid of 44 px touch targets. Without JavaScript, and on wider screens, the full list shows. No page was removed.
+- **Scope wording:** the Overview page gained an Integrated / Not integrated panel; the README, generated inventory and Chapter 1 note state plainly that Census BDS, FHFA HPI, IRS SOI migration and BEA regional data are not integrated and that no figure comes from them. The README status line was corrected (the branch is merged into `main`; nothing is published).
+- **Tests:** one new text/privacy test (117 total); the browser smoke now checks the 375 px menu (13 links, open/close, Escape, no sideways scroll) and the desktop nav.
+
 ## Phase 1 corrections
 
 Scope: fixes and clarifications only. No pages removed or redesigned; no real data in the repository was touched (there is

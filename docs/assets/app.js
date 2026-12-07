@@ -41,16 +41,26 @@
   const fill = (s, S) => { const w = S ? W(S) : {}; return s.replace(/\{(pop|acs|qcew)\}/g, (_, k) => w[k] || "n/a"); };
 
   /* ---------- shell ---------- */
+  /* Phone navigation: the same 13 links, collapsed behind a Menu button below 760 px (without JavaScript the full list simply shows). */
+  function navToggle(nav, links) {
+    const cur = links.find(([href]) => href.replace(/^chapters\//, "").replace(".html", "") === PAGE);
+    const btn = h("button", { type: "button", class: "navtoggle", "aria-expanded": "false", "aria-controls": "site-nav" }, "Menu" + (cur ? " \u00b7 " + cur[1] : ""));
+    nav.classList.add("collapsible");
+    const set = open => { nav.classList.toggle("open", open); btn.setAttribute("aria-expanded", String(open)); };
+    btn.addEventListener("click", () => set(!nav.classList.contains("open")));
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && nav.classList.contains("open")) { set(false); btn.focus(); } });
+    return btn;
+  }
   function shell(ctx) {
     const links = [["index.html", "Overview"], ...C.map((c, i) => ["chapters/" + c.slug + ".html", LABELS[i]]),
       ["history.html", "History"], ["explorer.html", "Regions & Counties"], ["methodology.html", "Methodology"], ["sources.html", "Sources"], ["limitations.html", "Limitations"], ["conclusion.html", "Conclusion"]];
-    const nav = h("nav", { "aria-label": "Primary" }, links.map(([href, t]) => {
+    const nav = h("nav", { "aria-label": "Primary", id: "site-nav" }, links.map(([href, t]) => {
       const a = h("a", { href: BASE + href }, t);
       if (href.replace(/^chapters\//, "").replace(".html", "") === PAGE) a.setAttribute("aria-current", "page");
       return a;
     }));
     if (!document.querySelector("a.skip")) document.body.prepend(h("a", { class: "skip", href: "#main" }, "Skip to main content"));
-    const hd = $("#site-header"); if (hd) hd.replaceWith(h("header", { class: "site" }, h("div", { class: "in" }, h("a", { class: "brand", href: BASE + "index.html" }, "American Economic Geography"), nav)));
+    const hd = $("#site-header"); if (hd) hd.replaceWith(h("header", { class: "site" }, h("div", { class: "in" }, h("a", { class: "brand", href: BASE + "index.html" }, "American Economic Geography"), navToggle(nav, links), nav)));
     const ft = $("#site-footer"); if (ft) ft.replaceWith(h("footer", { class: "site" },
       ctx ? `County data retrieved ${ctx.meta.retrieved_utc} (UTC) from U.S. Census Bureau and BLS public sources. ` : "Data have not been generated in this build. ",
       "Descriptive research; correlations are not causal. ", h("a", { href: "https://github.com/ibnulislam-data/american-economic-geography" }, "Source code and pipeline")));

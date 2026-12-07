@@ -28,7 +28,7 @@ for name, r in cov.items():
     src = (r.get("source") or {"acs5_windows.csv": "Census ACS 5-year API (B19013, B25077, B25064 with margins of error)", "census2000_sf3_context.csv": "Census 2000 Summary File 3 (long form)", "qcew_headline_2001_2025.csv": "BLS QCEW annual files, NAICS", "qcew_context_1990_2000_sic.csv": "BLS QCEW annual files, SIC"}.get(name, ""))[:95]
     w(f"| `{name}` | {src} | {yrs} | {r['rows']:,} | {r['n_counties']:,} | {role.get(name, '')} |")
 w("\nValidated but not displayed: 1990s county population files (3,141 counties; sums match state totals in 51 of 51 states) and the county-year comparability table (`data/historical_audit/`).\n")
-w("Not integrated (listed on the Sources page as planned): Census BDS, FHFA HPI, IRS SOI migration, BEA regional accounts.\n")
+w("## Source families NOT integrated\n\nCensus Business Dynamics Statistics (BDS), FHFA House Price Index, IRS Statistics of Income migration data and BEA regional accounts are listed on the Sources page as possible future work only. No data from them are in this repository, the pipeline or any figure on the site. Chapter 2 uses QCEW establishment counts (net change, not births and deaths); Chapter 4 uses ACS values (no house-price index); Chapter 1 uses Census estimates (no tax-return migration).\n")
 vi = ROOT / "audit" / "VISUALIZATION_INVENTORY.json"
 if vi.exists():
     v = json.loads(vi.read_text()); t = v["_totals"]

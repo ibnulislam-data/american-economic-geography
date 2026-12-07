@@ -44,3 +44,27 @@ def test_every_page_has_title_description_viewport_and_noscript():
     for p in list(DOCS.glob("*.html")) + list(DOCS.glob("chapters/*.html")):
         t = text(p)
         assert "<title>" in t and 'name="viewport"' in t and "<noscript>" in t and 'name="description"' in t, p.name
+
+
+def test_polish_pass_wording_and_privacy():
+    import pathlib, re, subprocess
+    root = pathlib.Path(__file__).resolve().parents[1]
+    idx = (root / "docs" / "index.html").read_text()
+    assert "how has the geographic distribution of prosperity changed" in idx
+    assert not re.search(r"\bwhy\b[^.]*\b(growing|declining)", idx.split("<h2")[0], re.I)
+    # integrated vs not-integrated distinction on the front page and README
+    assert "Not integrated" in idx and "Integrated" in idx
+    readme = (root / "README.md").read_text()
+    assert "Not included in this version" in readme
+    for name in ("Business Dynamics", "FHFA", "IRS", "BEA"):
+        assert name in readme and name in idx
+    assert "will be reported separately" not in idx and "will be shown separately" not in (root / "docs/assets/chapters.js").read_text()
+    # no local filesystem paths or usernames in tracked text files
+    files = subprocess.run(["git", "ls-files"], cwd=root, capture_output=True, text=True).stdout.split()
+    pat = re.compile(r"/Users/[A-Za-z0-9_.-]+|/home/[a-z]+/Desktop|C:\\\\Users\\\\")
+    for f in files:
+        if f.endswith((".md", ".html", ".js", ".py", ".json", ".yml", ".css")) and f != "tests/test_site_text.py":
+            try: txt = (root / f).read_text()
+            except Exception: continue
+            if f.startswith("audit/") or f == "CHANGELOG.md": txt = re.sub(r"`?/Users/<[^>]*>[^`\s]*`?", "", txt)
+            assert not pat.search(txt.replace("/home/claude", "")), f

@@ -41,6 +41,23 @@ with sync_playwright() as p:
         if errs: fail(f"{page_name}: console errors {errs[:3]}")
         if bad: fail(f"{page_name}: bad text {bad}")
         pg.close()
+    # ---- mobile navigation: 13 links collapse behind a Menu button at phone width
+    nctx = b.new_context(viewport={"width": 375, "height": 740}); route_cdn(nctx); npg = nctx.new_page(); npg.goto(URL + "index.html"); npg.wait_for_selector("button.navtoggle")
+    btn = npg.locator("button.navtoggle")
+    if not btn.is_visible(): fail("mobile: Menu button not visible at 375px")
+    if npg.locator("#site-nav").is_visible(): fail("mobile: nav list should start collapsed")
+    btn.click()
+    if btn.get_attribute("aria-expanded") != "true" or not npg.locator("#site-nav").is_visible(): fail("mobile: Menu did not open")
+    nlinks = npg.locator("#site-nav a").count()
+    if nlinks != 13: fail(f"mobile: expected 13 nav links, found {nlinks}")
+    if npg.evaluate("document.documentElement.scrollWidth") > 377: fail("mobile: open menu causes sideways scroll")
+    npg.keyboard.press("Escape")
+    if btn.get_attribute("aria-expanded") != "false" or npg.locator("#site-nav").is_visible(): fail("mobile: Escape did not close the menu")
+    report["interactions"]["mobile_nav"] = {"links": nlinks}
+    nctx.close()
+    dctx = b.new_context(viewport={"width": 1280, "height": 800}); route_cdn(dctx); dpg = dctx.new_page(); dpg.goto(URL + "index.html"); dpg.wait_for_selector("#site-nav")
+    if dpg.locator("button.navtoggle").is_visible() or dpg.locator("#site-nav a:visible").count() != 13: fail("desktop: nav should show all 13 links without a Menu button")
+    dctx.close()
     # ---- mobile: no page may scroll sideways at phone width (regression for wide control labels)
     mctx = b.new_context(viewport={"width": 375, "height": 740}); route_cdn(mctx); report["interactions"]["mobile_overflow"] = {}
     for page_name in PAGES:

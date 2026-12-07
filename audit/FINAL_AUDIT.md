@@ -31,6 +31,11 @@ Limit of independence: the audit was run by the same assistant that built the Hi
 ## Follow-up (resolved after this audit)
 Issue 1: history rewritten on `main` and `phase1-corrections` (all emails now the account's GitHub noreply address; contents, names, dates and messages unchanged; old-history backup kept outside the repository). Issue 2 (large files): the two largest tables are now lossless `.csv.gz`; `.DS_Store` removal is still pending approval.
 
+## Release-polish pass (after the pre-publication review)
+
+Items: local path removal, causal-neutral Overview question, collapsible phone navigation, integrated versus not-integrated wording. Research, historical data, methodology and limitations were not changed. 117 tests pass; the offline browser smoke and accessibility audit pass locally; the runner repeats the real-data pipeline, smoke (including the 375 px menu check) and accessibility audit.
+Remaining notes: (1) the removed local path still appears in earlier commits (a path only; no credential or email); (2) the earlier GitHub cached-commit purge request is still the author's to make; (3) Pages remains disabled; nothing was published.
+
 ## Readiness
 Data integrity and the History view's separation rules hold up under independent recomputation and tests. Ready to merge on content. Resolve issue 1 first (it is the only item that cannot be undone once published); issues 2-7 can follow after the merge. Publishing is a separate step that needs GitHub Pages enabled and your approval.
 
