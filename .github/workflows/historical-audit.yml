@@ -1,0 +1,30 @@
+name: historical-audit
+# Probes historical sources (2000-2025, 1990s context) on a GitHub runner and commits evidence to the feature branch only.
+on:
+  workflow_dispatch:
+  push:
+    branches: [phase1-corrections]
+    paths: [".github/workflows/historical-audit.yml", "pipeline/audit_historical.py", "audit/.hist_rerun"]
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - name: Historical source audit
+        run: mkdir -p audit && python pipeline/audit_historical.py 2>&1 | tee audit/historical_audit_log.txt
+      - name: Commit evidence to feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audit
+          git commit -m "Historical source audit evidence (automated) [skip ci]" || echo "nothing to commit"
+          git pull --rebase origin phase1-corrections
+          git push origin HEAD:phase1-corrections
