@@ -8,9 +8,9 @@ Source and coverage record (machine-readable): `data/historical/SOURCES_COVERAGE
 | qcew_headline_2001_2025.csv | headline employment and wages (NAICS) | 78,025 | 3,121 stable | 0 |
 | qcew_context_1990_2000_sic.csv | supplementary (SIC), separate | 34,309 | 3,119 | 0 |
 | pop_2000_2010_intercensal.csv | population totals, intercensal | 40,859 | 3,143 | 0 |
-| pop_components_2000_2010_evaluation.csv | components and levels, evaluation vintage | 282,870 | 3,143 | 6 |
+| pop_components_2000_2010_evaluation.csv.gz | components and levels, evaluation vintage | 282,870 | 3,143 | 6 |
 | pop_2010_2020_intercensal.csv | population totals, intercensal (from per-state xlsx) | 37,716 | 3,143 | 0 |
-| pop_2010_2020_vintage2020.csv | postcensal estimates with components | 282,870 | 3,143 | 2 |
+| pop_2010_2020_vintage2020.csv.gz | postcensal estimates with components | 282,870 | 3,143 | 2 |
 | pop_2020_2025_vintage2025.csv | Vintage 2025 (Connecticut planning regions) | 154,056 | 3,144 | 0 |
 | acs5_windows.csv | primary income/housing basis: 2005-09, 2010-14, 2015-19, 2020-24, with margins of error | 12,883 | 3,234 | income 1, home value 9, rent 12 |
 | census2000_sf3_context.csv | separate context; not comparable to ACS | 3,219 | 3,219 | 0 |

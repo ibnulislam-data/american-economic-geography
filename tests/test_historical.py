@@ -114,7 +114,7 @@ def test_saved_context_panel_is_separate_sic():
     assert p.year.max() == 2000 and set(p.classification) == {"SIC"}
 
 def test_saved_population_tables_have_exactly_one_vintage_each():
-    for n in ("pop_2000_2010_intercensal.csv", "pop_components_2000_2010_evaluation.csv", "pop_2010_2020_intercensal.csv", "pop_2010_2020_vintage2020.csv", "pop_2020_2025_vintage2025.csv"):
+    for n in ("pop_2000_2010_intercensal.csv", "pop_components_2000_2010_evaluation.csv.gz", "pop_2010_2020_intercensal.csv", "pop_2010_2020_vintage2020.csv.gz", "pop_2020_2025_vintage2025.csv"):
         t = _need(n); assert t.vintage.nunique() == 1, n
 
 def test_saved_acs_windows_and_2000_context_are_separate():
@@ -127,7 +127,7 @@ def test_coverage_record_exists_and_lists_every_table():
     if not p.exists(): pytest.skip("coverage record not generated yet")
     import json
     r = json.loads(p.read_text())
-    on_disk = {x.name for x in HIST.glob("*.csv")}
+    on_disk = {x.name for x in HIST.glob("*.csv")} | {x.name for x in HIST.glob("*.csv.gz")}
     assert on_disk <= set(r["tables"]), on_disk - set(r["tables"])
 
 def test_base_check_and_break_results_are_recorded():
@@ -139,3 +139,24 @@ def test_base_check_and_break_results_are_recorded():
     b = ROOT / "audit" / "qcew_break.json"
     if b.exists():
         r = json.loads(b.read_text()); assert "national_employment" in r and r["caveats"]
+
+
+def test_large_population_tables_are_lossless_gzip_with_recorded_hashes():
+    """The two large tables are stored as .csv.gz; this must not skip, and the decompressed bytes must match the recorded hash."""
+    import gzip, hashlib, json
+    r = json.loads((HIST / "SOURCES_COVERAGE.json").read_text())["tables"]
+    for n in ("pop_components_2000_2010_evaluation.csv.gz", "pop_2010_2020_vintage2020.csv.gz"):
+        assert (HIST / n).exists(), n
+        assert not (HIST / n[:-3]).exists(), "an uncompressed duplicate is still tracked: " + n[:-3]
+        raw = gzip.open(HIST / n, "rb").read()
+        assert hashlib.sha256(raw).hexdigest() == r[n]["uncompressed_sha256"] and len(raw) == r[n]["uncompressed_bytes"]
+        assert raw.count(b"\n") - 1 == r[n]["rows"] == 282870
+
+def test_gzip_writer_is_deterministic_and_round_trips(tmp_path):
+    import gzip, sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
+    import historical as h
+    raw = b"fips,year,value\n01001,2000,1\n"
+    h.write_gzip(tmp_path / "a.csv.gz", raw); h.write_gzip(tmp_path / "b.csv.gz", raw)
+    assert (tmp_path / "a.csv.gz").read_bytes() == (tmp_path / "b.csv.gz").read_bytes() and gzip.open(tmp_path / "a.csv.gz").read() == raw
+    assert pd.read_csv(tmp_path / "a.csv.gz").shape == (1, 3)

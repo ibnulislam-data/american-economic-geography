@@ -9,22 +9,6 @@
    "period": "2000-2010",
    "note": "totals only"
   },
-  "pop_components_2000_2010_evaluation.csv": {
-   "rows": 282870,
-   "n_counties": 3143,
-   "missing_values": 6,
-   "source": "https://www2.census.gov/programs-surveys/popest/datasets/2010/2010-eval-estimates/co-est2010-alldata.csv",
-   "period": "2000-2010",
-   "note": "components and population are evaluation-vintage; levels differ from the intercensal totals and must not be combined with them"
-  },
-  "pop_2010_2020_vintage2020.csv": {
-   "rows": 282870,
-   "n_counties": 3143,
-   "missing_values": 2,
-   "source": "https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/counties/totals/co-est2020-alldata.csv",
-   "period": "2010-2020",
-   "note": "includes components"
-  },
   "pop_2020_2025_vintage2025.csv": {
    "rows": 154056,
    "n_counties": 3144,
@@ -83,6 +67,28 @@
    "missing_employment": 0,
    "classification": "SIC",
    "role": "supplementary context"
+  },
+  "pop_components_2000_2010_evaluation.csv.gz": {
+   "rows": 282870,
+   "n_counties": 3143,
+   "missing_values": 6,
+   "source": "https://www2.census.gov/programs-surveys/popest/datasets/2010/2010-eval-estimates/co-est2010-alldata.csv",
+   "period": "2000-2010",
+   "note": "components and population are evaluation-vintage; levels differ from the intercensal totals and must not be combined with them",
+   "compression": "gzip (lossless; mtime=0)",
+   "uncompressed_sha256": "3b6e82f2b08c39edd02dfbc09b916c1dc5d2db0dd9e48641fb21318055237813",
+   "uncompressed_bytes": 43094945
+  },
+  "pop_2010_2020_vintage2020.csv.gz": {
+   "rows": 282870,
+   "n_counties": 3143,
+   "missing_values": 2,
+   "source": "https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/counties/totals/co-est2020-alldata.csv",
+   "period": "2010-2020",
+   "note": "includes components",
+   "compression": "gzip (lossless; mtime=0)",
+   "uncompressed_sha256": "69642c383160fd3e5cf2ae30356917b46e5e910994d4f48b8eb25aed7a769590",
+   "uncompressed_bytes": 40245150
   }
  },
  "checks": {

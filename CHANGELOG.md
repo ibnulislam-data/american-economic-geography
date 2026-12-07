@@ -85,3 +85,8 @@ Map rendering and the explorer record need topojson from the CDN and were checke
 - **Mobile:** control labels no longer force horizontal scrolling at phone width (all 13 pages now fit 375 px); a mobile no-overflow check was added to the browser smoke test.
 - **Workflows:** bot workflows now share one concurrency group and rebase before pushing (a push race had rejected a run); `real-data-audit` fails the job when pytest or the browser smoke test fails (the evidence is still committed first); `pages.yml` runs configure/upload only on `main`, so it no longer fails on every feature-branch push, and it checks the history files.
 - **Docs:** README and PROJECT_GUIDE no longer say real data are missing, the history is only planned, or deployment is via a `build-site.yml` that does not exist; status notes added to the inflation and historical-expansion documents; `.gitignore` added.
+
+## Large population tables compressed
+- `pop_components_2000_2010_evaluation.csv` (43 MB) and `pop_2010_2020_vintage2020.csv` (40 MB) are now stored as lossless `.csv.gz` (about 1.5 MB each). Decompressed bytes are identical to the former CSVs (SHA-256 recorded in `SOURCES_COVERAGE.json`); `history.json` regenerates byte-for-byte unchanged.
+- `pipeline/historical.py` writes them with a fixed gzip header time, so a rebuild of the same data gives identical files; the exporter reads them through pandas unchanged. Tests now require the files to exist (no skip), reject a leftover uncompressed copy and check the recorded hashes and row counts.
+- Git history was also rewritten earlier (author/committer emails normalised to the account's GitHub noreply address); commit hashes changed, contents did not.

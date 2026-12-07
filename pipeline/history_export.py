@@ -109,9 +109,9 @@ def build():
                 "identity_gap": nul(pop_last - pop_base - (nat + cum["internationalmig"] + cum["domesticmig"] + cum["residual"]))}
         segs.append(s); detail.setdefault("pop_segments", {})[sid] = {"points": labels, "values": arr}
     seg_from("pop_2000_2010_intercensal.csv", "inter2000", "2000–2010 intercensal estimates", "2000-2010 intercensal estimates", "July 1, 2000 to July 1, 2010", [("july", y, None) for y in range(2000, 2011)],
-             "pop_components_2000_2010_evaluation.csv", "Components come from the 2010 evaluation-estimates file, a different vintage from the intercensal totals; levels differ, so components describe composition only and will not sum to the intercensal change.")
+             "pop_components_2000_2010_evaluation.csv.gz", "Components come from the 2010 evaluation-estimates file, a different vintage from the intercensal totals; levels differ, so components describe composition only and will not sum to the intercensal change.")
     seg_from("pop_2010_2020_intercensal.csv", "inter2010", "2010–2020 intercensal estimates", "2010-2020 intercensal estimates", "April 1, 2010 to April 1, 2020", [("base", 2010, None)] + [("july", y, None) for y in range(2010, 2020)] + [("census", 2020, None)],
-             "pop_2010_2020_vintage2020.csv", "Components come from the Vintage 2020 postcensal file, a different vintage from the intercensal totals; composition only.")
+             "pop_2010_2020_vintage2020.csv.gz", "Components come from the Vintage 2020 postcensal file, a different vintage from the intercensal totals; composition only.")
     seg_from("pop_2020_2025_vintage2025.csv", "v2025", "2020–2025 Vintage 2025 estimates", "Vintage 2025 postcensal estimates", "April 1, 2020 estimates base to July 1, 2025", [("base", 2020, "ESTIMATESBASE2020")] + [("july", y, None) for y in range(2020, 2026)],
              "pop_2020_2025_vintage2025.csv", "Same vintage as the totals (identity holds).")
     summ["population_segments"] = segs

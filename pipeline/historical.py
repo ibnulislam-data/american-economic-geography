@@ -8,7 +8,7 @@ Rules (user decisions 2026-12-07):
     can never be turned into a growth rate against ACS (guarded in `acs_window_change`).
   * Connecticut and boundary-changed counties keep their documented status; nothing is allocated or imputed.
 Pure functions are unit-tested; `build()` / `build_break()` run on the Actions runner (open internet)."""
-import datetime, io, json, os, re, sys, zipfile
+import datetime, gzip, hashlib, io, json, os, re, sys, zipfile
 from pathlib import Path
 import numpy as np, pandas as pd
 
@@ -156,6 +156,11 @@ def _get(url, **kw):
 def _csv(url):
     return pd.read_csv(io.BytesIO(_get(url).content), encoding="latin-1", dtype=str)
 
+def write_gzip(path, raw):
+    """Lossless gzip with a fixed header time, so rebuilding the same data gives byte-identical files."""
+    with open(path, "wb") as f, gzip.GzipFile(filename="", mode="wb", fileobj=f, compresslevel=9, mtime=0) as g:
+        g.write(raw)
+
 def build():
     """Runner: population segments, 2020 base tie-out, ACS windows, 2000 context, coverage record. Writes data/historical/*."""
     HIST.mkdir(parents=True, exist_ok=True); rec = {"built_utc": datetime.datetime.utcnow().isoformat() + "Z", "tables": {}, "checks": {}, "errors": {}}
@@ -165,8 +170,14 @@ def build():
 
     def save(name, df, **meta):
         df = df.copy(); df["geography_status"] = df["fips"].map(status).fillna("not_in_qcew_comparability_table")
-        df.to_csv(HIST / name, index=False)
-        rec["tables"][name] = {"rows": int(len(df)), "n_counties": int(df.fips.nunique()), "missing_values": int(df["value"].isna().sum()) if "value" in df else None, **meta}
+        extra = {}
+        if name.endswith(".csv.gz"):          # lossless gzip, mtime=0 so identical content gives identical bytes; the hash of the uncompressed CSV is recorded
+            raw = df.to_csv(index=False).encode("utf-8")
+            write_gzip(HIST / name, raw)
+            extra = {"compression": "gzip (lossless; mtime=0)", "uncompressed_sha256": hashlib.sha256(raw).hexdigest(), "uncompressed_bytes": len(raw)}
+        else:
+            df.to_csv(HIST / name, index=False)
+        rec["tables"][name] = {"rows": int(len(df)), "n_counties": int(df.fips.nunique()), "missing_values": int(df["value"].isna().sum()) if "value" in df else None, **meta, **extra}
 
     # --- three separate population vintages (never chained)
     try:
@@ -174,11 +185,11 @@ def build():
         save("pop_2000_2010_intercensal.csv", melt_pep(a, "2000-2010 intercensal estimates", "2000-2010", "co-est00int-tot.csv"),
              source=CENSUS + "datasets/2000-2010/intercensal/county/co-est00int-tot.csv", period="2000-2010", note="totals only")
         e = _csv(CENSUS + "datasets/2010/2010-eval-estimates/co-est2010-alldata.csv")
-        save("pop_components_2000_2010_evaluation.csv", melt_pep(e, "2010 evaluation estimates (NOT intercensal)", "2000-2010", "co-est2010-alldata.csv"),
+        save("pop_components_2000_2010_evaluation.csv.gz", melt_pep(e, "2010 evaluation estimates (NOT intercensal)", "2000-2010", "co-est2010-alldata.csv"),
              source=CENSUS + "datasets/2010/2010-eval-estimates/co-est2010-alldata.csv", period="2000-2010",
              note="components and population are evaluation-vintage; levels differ from the intercensal totals and must not be combined with them")
         b = _csv(CENSUS + "datasets/2010-2020/counties/totals/co-est2020-alldata.csv")
-        save("pop_2010_2020_vintage2020.csv", melt_pep(b, "Vintage 2020 postcensal estimates", "2010-2020", "co-est2020-alldata.csv"),
+        save("pop_2010_2020_vintage2020.csv.gz", melt_pep(b, "Vintage 2020 postcensal estimates", "2010-2020", "co-est2020-alldata.csv"),
              source=CENSUS + "datasets/2010-2020/counties/totals/co-est2020-alldata.csv", period="2010-2020", note="includes components")
         c = _csv(CENSUS + "datasets/2020-2025/counties/totals/co-est2025-alldata.csv")
         save("pop_2020_2025_vintage2025.csv", melt_pep(c, "Vintage 2025 postcensal estimates", "2020-2025", "co-est2025-alldata.csv"),
