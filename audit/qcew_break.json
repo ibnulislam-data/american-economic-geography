@@ -1,5 +1,5 @@
 {
- "built_utc": "2026-12-07T05:06:45.547764Z",
+ "built_utc": "2026-12-07T05:23:30.495892Z",
  "method": "gap_t = growth_QCEW(t) - growth_CES(t); break-year gap vs other years",
  "caveats": [
   "QCEW and CES are different programs (census of UI-covered jobs vs establishment survey); gaps contain real differences",
