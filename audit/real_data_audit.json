@@ -1,5 +1,5 @@
 {
-  "run_utc": "2026-12-07T02:12:23.719907Z",
+  "run_utc": "2026-12-07T02:14:19.799954Z",
   "sources": {
     "census_pep_2025": {
       "ok": true,
@@ -45,13 +45,53 @@
         "Western Connecticut Planning Region"
       ]
     },
-    "acs5_2024": {
+    "acs5_2024_full": {
       "ok": false,
-      "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+      "status": 200,
+      "ctype": "text/html",
+      "bytes": 8764,
+      "head": "<html style=\"font-size: 14px;\">  <head>     <title>Missing Key</title>     <link rel=\"icon\" type=\"image/x-icon\" href=\"favicon.ico\">     <link rel=\"stylesheet\" t",
+      "json_error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
     },
-    "acs5_2019": {
+    "acs5_2024_state_only": {
       "ok": false,
-      "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+      "status": 200,
+      "ctype": "text/html",
+      "bytes": 8764,
+      "head": "<html style=\"font-size: 14px;\">  <head>     <title>Missing Key</title>     <link rel=\"icon\" type=\"image/x-icon\" href=\"favicon.ico\">     <link rel=\"stylesheet\" t",
+      "json_error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+    },
+    "acs5_2024_ct_counties": {
+      "ok": false,
+      "status": 200,
+      "ctype": "text/html",
+      "bytes": 8764,
+      "head": "<html style=\"font-size: 14px;\">  <head>     <title>Missing Key</title>     <link rel=\"icon\" type=\"image/x-icon\" href=\"favicon.ico\">     <link rel=\"stylesheet\" t",
+      "json_error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+    },
+    "acs5_2019_full": {
+      "ok": false,
+      "status": 200,
+      "ctype": "text/html",
+      "bytes": 8764,
+      "head": "<html style=\"font-size: 14px;\">  <head>     <title>Missing Key</title>     <link rel=\"icon\" type=\"image/x-icon\" href=\"favicon.ico\">     <link rel=\"stylesheet\" t",
+      "json_error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+    },
+    "acs5_2019_state_only": {
+      "ok": false,
+      "status": 200,
+      "ctype": "text/html",
+      "bytes": 8764,
+      "head": "<html style=\"font-size: 14px;\">  <head>     <title>Missing Key</title>     <link rel=\"icon\" type=\"image/x-icon\" href=\"favicon.ico\">     <link rel=\"stylesheet\" t",
+      "json_error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+    },
+    "acs5_2019_ct_counties": {
+      "ok": false,
+      "status": 200,
+      "ctype": "text/html",
+      "bytes": 8764,
+      "head": "<html style=\"font-size: 14px;\">  <head>     <title>Missing Key</title>     <link rel=\"icon\" type=\"image/x-icon\" href=\"favicon.ico\">     <link rel=\"stylesheet\" t",
+      "json_error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
     },
     "qcew_api_2019": {
       "ok": true,
