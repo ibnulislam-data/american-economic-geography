@@ -1,6 +1,6 @@
 # Historical source audit
 
-Run (UTC): 2026-12-07T04:14:39.980820Z
+Run (UTC): 2026-12-07T04:17:17.062366Z
 
 | Probe | OK | Key facts |
 |---|---|---|
@@ -8,7 +8,7 @@ Run (UTC): 2026-12-07T04:14:39.980820Z
 | pep_2000_2010_evaluation_alldata | True | url=https://www2.census.gov/programs-surveys/popest/datasets/2010/2010-eval-estimates/co-est20; status=200; bytes=4045144; n_columns=180; component_columns=['NPOPCHG_2000', 'NPOPCHG_2001', 'NPOPCHG_2002', 'NPOPCHG_2003', 'NPOPCHG_2004', 'NPOPCHG_; n_counties=3143; columns_head=['SUMLEV', 'REGION', 'DIVISION', 'STATE', 'COUNTY', 'STNAME', 'CTYNAME', 'CENSUS2000POP',  |
 | pep_2010_2020 | True | url=https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/counties/totals/co-est2; status=200; bytes=4012355; n_counties=3143; component_columns=['INTERNATIONALMIG2010', 'INTERNATIONALMIG2011', 'INTERNATIONALMIG2012', 'INTERNATIONALMIG; has_estimatesbase2020=True; census2010_pop_mismatch_counties=0; census2010_pop_max_abs_diff=0.0; n_merged=3139 |
 | pep_1990s_page_links | True | status=200; data_links=['//www2.census.gov/programs-surveys/popest/tables/1990-2000/counties/asrh/caak90.txt', '/ |
-| county_change_reference_page | True | status=200; bytes=334888; links=['https://www2.census.gov/geo/docs/reference/ct_change/ct_cou_to_cousub_crosswalk.txt', 'h; title=Substantial Changes to Counties and County Equivalent Entities: 1970-Present |
+| county_change_reference_page | True | status=200; bytes=335041; links=['https://www2.census.gov/geo/docs/reference/ct_change/ct_cou_to_cousub_crosswalk.txt', 'h; title=Substantial Changes to Counties and County Equivalent Entities: 1970-Present |
 | acs5_2009_county | True | status=200; ctype=application/json;charset=utf-8; bytes=315412; n_counties=3221; income_missing_or_sentinel=0; ct=['09001', '09003', '09005', '09007', '09009', '09011', '09013', '09015'] |
 | acs5_2014_county | True | status=200; ctype=application/json;charset=utf-8; bytes=315830; n_counties=3220; income_missing_or_sentinel=0; ct=['09001', '09003', '09005', '09007', '09009', '09011', '09013', '09015'] |
 | acs5_2019_county | True | status=200; ctype=application/json;charset=utf-8; bytes=317015; n_counties=3220; income_missing_or_sentinel=0; ct=['09001', '09003', '09005', '09007', '09009', '09011', '09013', '09015'] |
@@ -24,3 +24,12 @@ Run (UTC): 2026-12-07T04:14:39.980820Z
 | qcew_open_api_old_year | True | 2000={'status': 404, 'bytes': 182}; 2010={'status': 404, 'bytes': 182} |
 | cpi_u_annual_1990_2025 | True | years_with_annual_average=[1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999, 2010, 2011, 2012, 2013, 2014,; missing_1990_2025=[2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2020, 2021, 2022, 2023, 2024,; messages=[['Year range has been reduced to the system-allowed limit of 10 years.'], ['Year range ha |
 | geographic_comparability_vs_2025 | True | reference=acs2024 county list (planning regions in Connecticut) |
+| pep_2010_2020_intercensal_page | True | intercensal_2010_2020_counties={'status': 200, 'n_links': 53, 'non_asrh_links': ['//www2.census.gov/programs-surveys/pope; intercensal_2000_2010_counties={'status': 200, 'n_links': 59, 'non_asrh_links': ['//www2.census.gov/programs-surveys/pope; pep_1990s_counties={'status': 200, 'n_links': 1656, 'non_asrh_links': ['//www2.census.gov/programs-surveys/po; pep_1990s_state={'status': 200, 'n_links': 49, 'non_asrh_links' |
+| pep_2000_2010_identities_and_vintage_gap | False | error=KeyError('NATURALINC_2001') |
+| decennial_2000_vs_pep_census2000 | True | n_merged=3137; counties_differing=0; max_abs_diff=0.0; sf3_sum=281401351.0; note=SF3 is a sample-based long-form tabulation of total population; small differences from the |
+| qcew_2000_consistency_detail | True | agglvls_present=[10, 30, 40, 50, 70, 80, 91, 92, 93]; county_rows=3220; county_rows_excluding_999=3220; n_999_rows=0; emp_999_rows=0.0; emp_counties_excl_999=128270638.0; emp_state_sum=130941398.0; emp_us=129879584.0; ratio_counties_excl_999_to_us=0.9876; ratio_state_sum_to_us=1.0082; agglvl_70_codes_nonstandard=[] |
+| qcew_2001_consistency_detail | True | agglvls_present=[10, 30, 40, 50, 70, 80, 91, 92, 93]; county_rows=3273; county_rows_excluding_999=3221; n_999_rows=52; emp_999_rows=2554072.0; emp_counties_excl_999=128122900.0; emp_state_sum=130688050.0; emp_us=129635800.0; ratio_counties_excl_999_to_us=0.9883; ratio_state_sum_to_us=1.0081; agglvl_70_codes_nonstandard=[] |
+| qcew_2010_consistency_detail | True | agglvls_present=[10, 30, 40, 50, 70, 80, 91, 92, 93]; county_rows=3272; county_rows_excluding_999=3223; n_999_rows=49; emp_999_rows=2176717.0; emp_counties_excl_999=126508269.0; emp_state_sum=128795029.0; emp_us=127820442.0; ratio_counties_excl_999_to_us=0.9897; ratio_state_sum_to_us=1.0076; agglvl_70_codes_nonstandard=[] |
+| qcew_2024_consistency_detail | True | agglvls_present=[10, 30, 40, 50, 70, 80, 91, 92, 93]; county_rows=3275; county_rows_excluding_999=3224; n_999_rows=51; emp_999_rows=5501435.0; emp_counties_excl_999=150472551.0; emp_state_sum=155973990.0; emp_us=154990441.0; ratio_counties_excl_999_to_us=0.9709; ratio_state_sum_to_us=1.0063; agglvl_70_codes_nonstandard=[] |
+| cpi_u_annual_1990_2025_chunked | True | missing_1990_2025=[]; messages=[[], [], [], []] |
+| county_change_page_text | True | excerpt_2010s_2020s=Substantial Changes to Counties and County Equivalent Entities: 1970-Present United States; mentions={'Broomfield': False, 'Bedford': False, 'Wade Hampton': False, 'Shannon': False, 'Valdez': |
