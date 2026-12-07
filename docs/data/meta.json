@@ -1,0 +1,39 @@
+{
+ "retrieved_utc": "2026-12-07",
+ "sources": {
+  "popest": {
+   "status": "ok",
+   "url": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-alldata.csv",
+   "label": "Census Population Estimates Program, Vintage 2025, county totals and components"
+  },
+  "acs_new": {
+   "status": "failed",
+   "url": "https://api.census.gov/data/2022/acs/acs5",
+   "label": "ACS 5-year estimates 2018-2022 (B01003, B19013, B25077, B25064, B25071, B25001)",
+   "error": "Expecting value: line 1 column 1 (char 0)"
+  },
+  "acs_base": {},
+  "qcew_new": {
+   "status": "ok",
+   "url": "https://data.bls.gov/cew/data/api/2025/a/industry/10.csv",
+   "label": "BLS QCEW annual averages 2025, all industries, total covered"
+  },
+  "qcew_base": {
+   "status": "ok",
+   "url": "https://data.bls.gov/cew/data/api/2019/a/industry/10.csv",
+   "label": "BLS QCEW annual averages 2019, all industries, total covered"
+  }
+ },
+ "typology_thresholds": null,
+ "windows": {
+  "pop_years": [
+   2020,
+   2025
+  ],
+  "acs": null,
+  "qcew": [
+   2019,
+   2025
+  ]
+ }
+}

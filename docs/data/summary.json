@@ -1,0 +1,572 @@
+{
+ "n_counties": 3144,
+ "windows": {
+  "pop_years": [
+   2020,
+   2025
+  ],
+  "acs": null,
+  "qcew": [
+   2019,
+   2025
+  ]
+ },
+ "national": {
+  "pop_base": 331516113.0,
+  "pop_latest": 341784857.0,
+  "dom_mig_counties_positive": 1936,
+  "intl_mig_total": 8328837.0,
+  "natural_total": 1939907.0,
+  "residual_total": 0.0,
+  "counties_gaining": 1845,
+  "top50_share_of_gross_gain": 0.39927459753325345,
+  "emp_base": 143198362.0,
+  "emp_latest": 148450874.0,
+  "estabs_base": 9416903.0,
+  "estabs_latest": 10749545.0,
+  "n_emp": 3132
+ },
+ "regions": [
+  {
+   "region": "Midwest",
+   "n": 1055,
+   "pop_base": 68999462.0,
+   "pop_latest": 69762666.0,
+   "dom_mig": -512765.0,
+   "intl_mig": 1154999.0,
+   "natural": 110704.0,
+   "residual": 10266.0,
+   "emp_base": 31547585.0,
+   "emp_latest": 31752949.0
+  },
+  {
+   "region": "Northeast",
+   "n": 218,
+   "pop_base": 57617560.0,
+   "pop_latest": 58042054.0,
+   "dom_mig": -1504304.0,
+   "intl_mig": 1792061.0,
+   "natural": 158161.0,
+   "residual": -21424.0,
+   "emp_base": 24715083.0,
+   "emp_latest": 24929656.0
+  },
+  {
+   "region": "South",
+   "n": 1422,
+   "pop_base": 126281605.0,
+   "pop_latest": 133833983.0,
+   "dom_mig": 3157525.0,
+   "intl_mig": 3584350.0,
+   "natural": 783438.0,
+   "residual": 27065.0,
+   "emp_base": 52554463.0,
+   "emp_latest": 55940000.0
+  },
+  {
+   "region": "West",
+   "n": 449,
+   "pop_base": 78617486.0,
+   "pop_latest": 80146154.0,
+   "dom_mig": -1140456.0,
+   "intl_mig": 1797427.0,
+   "natural": 887604.0,
+   "residual": -15907.0,
+   "emp_base": 34381231.0,
+   "emp_latest": 35828269.0
+  }
+ ],
+ "scenario": {
+  "note": "Mechanical extrapolation of each region's compound annual growth over the observed window. NOT a forecast: it ignores changes in births, deaths, migration and the economy.",
+  "horizon_year": 2035,
+  "base_date": "April 1, 2020",
+  "latest_date": "July 1, 2025",
+  "target_date": "July 1, 2035",
+  "elapsed_years": 5.25,
+  "years_ahead": 10,
+  "exponent": 1.9047619047619047,
+  "rows": [
+   {
+    "region": "Midwest",
+    "pop_2035": 71239819.54918152,
+    "annual_growth_pct": 0.20974896408925137
+   },
+   {
+    "region": "Northeast",
+    "pop_2035": 58859285.08057991,
+    "annual_growth_pct": 0.1399155892106485
+   },
+   {
+    "region": "South",
+    "pop_2035": 149491506.1592469,
+    "annual_growth_pct": 1.1125379542552327
+   },
+   {
+    "region": "West",
+    "pop_2035": 83140614.20767121,
+    "annual_growth_pct": 0.3674878724768016
+   }
+  ]
+ },
+ "reconciliation": {
+  "definition": "(latest estimate - April 2020 base) - (natural change + net international + net domestic + residual)",
+  "n_checked": 3144,
+  "n_exact": 3144,
+  "n_within_1": 3144,
+  "max_abs_gap": 0.0,
+  "sum_gap": 0.0
+ },
+ "rankings": {
+  "pop_gain_abs": [
+   {
+    "fips": "48201",
+    "name": "Harris County, Texas",
+    "value": 314618.0
+   },
+   {
+    "fips": "04013",
+    "name": "Maricopa County, Arizona",
+    "value": 264256.0
+   },
+   {
+    "fips": "48085",
+    "name": "Collin County, Texas",
+    "value": 230978.0
+   },
+   {
+    "fips": "48121",
+    "name": "Denton County, Texas",
+    "value": 162816.0
+   },
+   {
+    "fips": "48339",
+    "name": "Montgomery County, Texas",
+    "value": 160643.0
+   },
+   {
+    "fips": "48157",
+    "name": "Fort Bend County, Texas",
+    "value": 151194.0
+   },
+   {
+    "fips": "48029",
+    "name": "Bexar County, Texas",
+    "value": 150765.0
+   },
+   {
+    "fips": "12105",
+    "name": "Polk County, Florida",
+    "value": 149748.0
+   },
+   {
+    "fips": "48491",
+    "name": "Williamson County, Texas",
+    "value": 143768.0
+   },
+   {
+    "fips": "32003",
+    "name": "Clark County, Nevada",
+    "value": 140780.0
+   }
+  ],
+  "pop_loss_abs": [
+   {
+    "fips": "06037",
+    "name": "Los Angeles County, California",
+    "value": -322480.0
+   },
+   {
+    "fips": "17031",
+    "name": "Cook County, Illinois",
+    "value": -84385.0
+   },
+   {
+    "fips": "36047",
+    "name": "Kings County, New York",
+    "value": -82328.0
+   },
+   {
+    "fips": "36005",
+    "name": "Bronx County, New York",
+    "value": -66308.0
+   },
+   {
+    "fips": "06075",
+    "name": "San Francisco County, California",
+    "value": -52471.0
+   },
+   {
+    "fips": "36081",
+    "name": "Queens County, New York",
+    "value": -47245.0
+   },
+   {
+    "fips": "06001",
+    "name": "Alameda County, California",
+    "value": -45616.0
+   },
+   {
+    "fips": "06059",
+    "name": "Orange County, California",
+    "value": -37772.0
+   },
+   {
+    "fips": "39035",
+    "name": "Cuyahoga County, Ohio",
+    "value": -31847.0
+   },
+   {
+    "fips": "36061",
+    "name": "New York County, New York",
+    "value": -30122.0
+   }
+  ],
+  "pop_gain_pct": [
+   {
+    "fips": "48257",
+    "name": "Kaufman County, Texas",
+    "value": 43.97
+   },
+   {
+    "fips": "45053",
+    "name": "Jasper County, South Carolina",
+    "value": 33.74
+   },
+   {
+    "fips": "13183",
+    "name": "Long County, Georgia",
+    "value": 33.48
+   },
+   {
+    "fips": "48291",
+    "name": "Liberty County, Texas",
+    "value": 32.41
+   },
+   {
+    "fips": "13085",
+    "name": "Dawson County, Georgia",
+    "value": 31.97
+   },
+   {
+    "fips": "13157",
+    "name": "Jackson County, Georgia",
+    "value": 30.71
+   },
+   {
+    "fips": "48397",
+    "name": "Rockwall County, Texas",
+    "value": 30.45
+   },
+   {
+    "fips": "48091",
+    "name": "Comal County, Texas",
+    "value": 29.56
+   },
+   {
+    "fips": "37019",
+    "name": "Brunswick County, North Carolina",
+    "value": 27.8
+   },
+   {
+    "fips": "12109",
+    "name": "St. Johns County, Florida",
+    "value": 26.66
+   }
+  ],
+  "pop_loss_pct": [
+   {
+    "fips": "48389",
+    "name": "Reeves County, Texas",
+    "value": -17.67
+   },
+   {
+    "fips": "28135",
+    "name": "Tallahatchie County, Mississippi",
+    "value": -14.46
+   },
+   {
+    "fips": "28163",
+    "name": "Yazoo County, Mississippi",
+    "value": -14.21
+   },
+   {
+    "fips": "06035",
+    "name": "Lassen County, California",
+    "value": -14.09
+   },
+   {
+    "fips": "05107",
+    "name": "Phillips County, Arkansas",
+    "value": -13.68
+   },
+   {
+    "fips": "48227",
+    "name": "Howard County, Texas",
+    "value": -12.5
+   },
+   {
+    "fips": "05041",
+    "name": "Desha County, Arkansas",
+    "value": -12.37
+   },
+   {
+    "fips": "37091",
+    "name": "Hertford County, North Carolina",
+    "value": -11.76
+   },
+   {
+    "fips": "54047",
+    "name": "McDowell County, West Virginia",
+    "value": -11.74
+   },
+   {
+    "fips": "22065",
+    "name": "Madison Parish, Louisiana",
+    "value": -11.72
+   }
+  ],
+  "emp_change_abs_top": [
+   {
+    "fips": "04013",
+    "name": "Maricopa County, Arizona",
+    "value": 226940.0
+   },
+   {
+    "fips": "48453",
+    "name": "Travis County, Texas",
+    "value": 154884.0
+   },
+   {
+    "fips": "48085",
+    "name": "Collin County, Texas",
+    "value": 131623.0
+   },
+   {
+    "fips": "36047",
+    "name": "Kings County, New York",
+    "value": 129015.0
+   },
+   {
+    "fips": "32003",
+    "name": "Clark County, Nevada",
+    "value": 116965.0
+   },
+   {
+    "fips": "12086",
+    "name": "Miami-Dade County, Florida",
+    "value": 112264.0
+   },
+   {
+    "fips": "48201",
+    "name": "Harris County, Texas",
+    "value": 107797.0
+   },
+   {
+    "fips": "48439",
+    "name": "Tarrant County, Texas",
+    "value": 96074.0
+   },
+   {
+    "fips": "37183",
+    "name": "Wake County, North Carolina",
+    "value": 90365.0
+   },
+   {
+    "fips": "12057",
+    "name": "Hillsborough County, Florida",
+    "value": 88118.0
+   }
+  ],
+  "emp_change_abs_bottom": [
+   {
+    "fips": "06075",
+    "name": "San Francisco County, California",
+    "value": -63884.0
+   },
+   {
+    "fips": "39035",
+    "name": "Cuyahoga County, Ohio",
+    "value": -39856.0
+   },
+   {
+    "fips": "36061",
+    "name": "New York County, New York",
+    "value": -39693.0
+   },
+   {
+    "fips": "25017",
+    "name": "Middlesex County, Massachusetts",
+    "value": -36370.0
+   },
+   {
+    "fips": "11001",
+    "name": "District of Columbia, District of Columbia",
+    "value": -34411.0
+   },
+   {
+    "fips": "42003",
+    "name": "Allegheny County, Pennsylvania",
+    "value": -32940.0
+   },
+   {
+    "fips": "47157",
+    "name": "Shelby County, Tennessee",
+    "value": -31838.0
+   },
+   {
+    "fips": "26125",
+    "name": "Oakland County, Michigan",
+    "value": -26075.0
+   },
+   {
+    "fips": "41051",
+    "name": "Multnomah County, Oregon",
+    "value": -25695.0
+   },
+   {
+    "fips": "29189",
+    "name": "St. Louis County, Missouri",
+    "value": -20635.0
+   }
+  ],
+  "estab_change_abs_top": [
+   {
+    "fips": "06037",
+    "name": "Los Angeles County, California",
+    "value": 69944.0
+   },
+   {
+    "fips": "04013",
+    "name": "Maricopa County, Arizona",
+    "value": 37190.0
+   },
+   {
+    "fips": "13121",
+    "name": "Fulton County, Georgia",
+    "value": 36740.0
+   },
+   {
+    "fips": "06059",
+    "name": "Orange County, California",
+    "value": 26567.0
+   },
+   {
+    "fips": "06065",
+    "name": "Riverside County, California",
+    "value": 21179.0
+   },
+   {
+    "fips": "12086",
+    "name": "Miami-Dade County, Florida",
+    "value": 20581.0
+   },
+   {
+    "fips": "06073",
+    "name": "San Diego County, California",
+    "value": 20423.0
+   },
+   {
+    "fips": "49035",
+    "name": "Salt Lake County, Utah",
+    "value": 19435.0
+   },
+   {
+    "fips": "06071",
+    "name": "San Bernardino County, California",
+    "value": 17159.0
+   },
+   {
+    "fips": "32003",
+    "name": "Clark County, Nevada",
+    "value": 15474.0
+   }
+  ],
+  "estab_change_abs_bottom": [
+   {
+    "fips": "53033",
+    "name": "King County, Washington",
+    "value": -7886.0
+   },
+   {
+    "fips": "26149",
+    "name": "St. Joseph County, Michigan",
+    "value": -2959.0
+   },
+   {
+    "fips": "53053",
+    "name": "Pierce County, Washington",
+    "value": -2225.0
+   },
+   {
+    "fips": "53077",
+    "name": "Yakima County, Washington",
+    "value": -1706.0
+   },
+   {
+    "fips": "17031",
+    "name": "Cook County, Illinois",
+    "value": -1664.0
+   },
+   {
+    "fips": "42101",
+    "name": "Philadelphia County, Pennsylvania",
+    "value": -1270.0
+   },
+   {
+    "fips": "53061",
+    "name": "Snohomish County, Washington",
+    "value": -949.0
+   },
+   {
+    "fips": "17043",
+    "name": "DuPage County, Illinois",
+    "value": -890.0
+   },
+   {
+    "fips": "53063",
+    "name": "Spokane County, Washington",
+    "value": -849.0
+   },
+   {
+    "fips": "36061",
+    "name": "New York County, New York",
+    "value": -633.0
+   }
+  ]
+ },
+ "correlations": {
+  "method": "Spearman rank, pairwise complete observations",
+  "keys": [
+   "pop_change_pct",
+   "dom_mig_rate",
+   "emp_change_pct",
+   "estab_change_pct"
+  ],
+  "matrix": [
+   [
+    1.0,
+    0.781,
+    0.501,
+    0.515
+   ],
+   [
+    0.781,
+    1.0,
+    0.407,
+    0.437
+   ],
+   [
+    0.501,
+    0.407,
+    1.0,
+    0.482
+   ],
+   [
+    0.515,
+    0.437,
+    0.482,
+    1.0
+   ]
+  ]
+ }
+}
