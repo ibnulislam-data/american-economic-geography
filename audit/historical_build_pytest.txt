@@ -1,9 +1,9 @@
-........................................................................ [ 66%]
-....................................                                     [100%]
+........................................................................ [ 65%]
+......................................                                   [100%]
 =============================== warnings summary ===============================
 tests/test_historical.py::test_acs_window_change_refuses_the_2000_long_form
   /home/runner/work/american-economic-geography/american-economic-geography/pipeline/historical.py:144: Pandas4Warning: The 'lsuffix' and 'rsuffix' keywords in DataFrame.join are deprecated and will be removed in a future version. Use the 'suffixes' keyword instead.
     j = old.set_index("fips")[[col]].join(new.set_index("fips")[[col]], lsuffix="_old", rsuffix="_new", how="inner")
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-108 passed, 1 warning in 3.58s
+110 passed, 1 warning in 4.49s

@@ -1,4 +1,4 @@
-/home/runner/work/american-economic-geography/american-economic-geography/pipeline/historical.py:161: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+/home/runner/work/american-economic-geography/american-economic-geography/pipeline/historical.py:166: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
   HIST.mkdir(parents=True, exist_ok=True); rec = {"built_utc": datetime.datetime.utcnow().isoformat() + "Z", "tables": {}, "checks": {}, "errors": {}}
 {
  "vintage2025_base_vs_2020_census": {

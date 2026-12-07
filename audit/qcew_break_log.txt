@@ -1,4 +1,4 @@
-/home/runner/work/american-economic-geography/american-economic-geography/pipeline/historical.py:272: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+/home/runner/work/american-economic-geography/american-economic-geography/pipeline/historical.py:283: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
   out = {"built_utc": datetime.datetime.utcnow().isoformat() + "Z", "method": "gap_t = growth_QCEW(t) - growth_CES(t); break-year gap vs other years", "caveats": [
 {
  "national_employment": {
