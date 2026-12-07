@@ -10,7 +10,7 @@
    "status": "failed",
    "url": "https://api.census.gov/data/2022/acs/acs5",
    "label": "ACS 5-year estimates 2018-2022 (B01003, B19013, B25077, B25064, B25071, B25001)",
-   "error": "Expecting value: line 1 column 1 (char 0)"
+   "error": "Census API returned non-JSON (HTTP 200, title='Invalid Key', key_sent=True)"
   },
   "acs_base": {},
   "qcew_new": {
