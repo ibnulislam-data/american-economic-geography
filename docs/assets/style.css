@@ -85,3 +85,20 @@ nav a{display:inline-block;padding:.35rem 0}.brand{display:inline-block;padding:
 .map-card-body{padding:.6rem .8rem;border:1px solid var(--rule,#ddd);border-left:4px solid #e8590c;border-radius:6px;margin-bottom:.4rem;background:var(--card,#f6f6f6)}
 @media(max-width:600px){.map-tools{flex-direction:column;align-items:stretch}.map-find{max-width:none;flex:0 0 auto}.map-zoom{justify-content:flex-end}}
 @media(prefers-reduced-motion:reduce){.map-stage *{transition:none!important}}
+
+/* ---------- Map Explorer ---------- */
+.atlas-ctl{display:flex;flex-wrap:wrap;gap:.7rem 1.2rem;align-items:center}
+.atlas-ctl select{min-height:44px;max-width:100%}
+.atlas-time-row{display:flex;flex-wrap:wrap;gap:.7rem 1.2rem;align-items:center;margin-bottom:.4rem}
+.atlas-time-label{font-weight:600}.atlas-step{font-weight:700;color:var(--accent)}
+.atlas-slider{width:100%;min-height:44px;accent-color:var(--accent)}
+.atlas-ends{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);margin-top:-.2rem}
+.atlas-chips{list-style:none;margin:.4rem 0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem}
+.atlas-chip{display:flex;align-items:center;gap:.5rem;padding:.2rem .3rem .2rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--card)}
+.atlas-chip .sw{width:.9rem;height:.9rem;border-radius:50%;display:inline-block}
+.atlas-chip .mapbtn{min-width:44px;min-height:44px;border-radius:999px}
+#atlas-county details,#atlas-compare details{margin:.6rem 0}
+@media(max-width:600px){.atlas-ctl label{display:block;width:100%}.atlas-ctl select{width:100%}.atlas-time-row label{white-space:normal}}
+.atlas-ctl [hidden],.atlas-time [hidden]{display:none!important}
+
+.viz>h2{border-top:0;padding-top:0}

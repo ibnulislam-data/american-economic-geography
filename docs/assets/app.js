@@ -42,7 +42,7 @@
   const fill = (s, S) => { const w = S ? W(S) : {}; return s.replace(/\{(pop|acs|qcew)\}/g, (_, k) => w[k] || "n/a"); };
 
   /* ---------- shell ---------- */
-  /* Phone navigation: the same 13 links, collapsed behind a Menu button below 760 px (without JavaScript the full list simply shows). */
+  /* Phone navigation: the same 14 links, collapsed behind a Menu button below 760 px (without JavaScript the full list simply shows). */
   function navToggle(nav, links) {
     const cur = links.find(([href]) => href.replace(/^chapters\//, "").replace(".html", "") === PAGE);
     const btn = h("button", { type: "button", class: "navtoggle", "aria-expanded": "false", "aria-controls": "site-nav" }, "Menu" + (cur ? " \u00b7 " + cur[1] : ""));
@@ -54,7 +54,7 @@
   }
   function shell(ctx) {
     const links = [["index.html", "Overview"], ...C.map((c, i) => ["chapters/" + c.slug + ".html", LABELS[i]]),
-      ["history.html", "History"], ["explorer.html", "Regions & Counties"], ["methodology.html", "Methodology"], ["sources.html", "Sources"], ["limitations.html", "Limitations"], ["conclusion.html", "Conclusion"]];
+      ["history.html", "History"], ["map-explorer.html", "Map Explorer"], ["explorer.html", "Regions & Counties"], ["methodology.html", "Methodology"], ["sources.html", "Sources"], ["limitations.html", "Limitations"], ["conclusion.html", "Conclusion"]];
     const nav = h("nav", { "aria-label": "Primary", id: "site-nav" }, links.map(([href, t]) => {
       const a = h("a", { href: BASE + href }, t);
       if (href.replace(/^chapters\//, "").replace(".html", "") === PAGE) a.setAttribute("aria-current", "page");
@@ -309,6 +309,7 @@
       if (C.some(c => c.slug === PAGE)) chapterPage(ctx);
       else if (PAGE === "index") homePage(ctx);
       else if (PAGE === "explorer") explorerPage(ctx);
+      else if (PAGE === "map-explorer") { if (!ctx) $("#main").append(noData()); else await window.renderAtlas(ctx, AEG); }
       else if (PAGE === "history") { if (!ctx) $("#main").append(noData()); else await window.renderHistory(ctx, AEG); }
       else if (PAGE === "methodology") { methodPage(ctx); if (ctx) methodExtras(ctx); }
       else if (PAGE === "conclusion") conclusionPage(ctx);

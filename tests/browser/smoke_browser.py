@@ -6,7 +6,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
-PAGES = ["index.html", "history.html", "explorer.html", "methodology.html", "sources.html", "limitations.html", "conclusion.html"] + \
+PAGES = ["index.html", "history.html", "map-explorer.html", "explorer.html", "methodology.html", "sources.html", "limitations.html", "conclusion.html"] + \
         [f"chapters/{p.name}" for p in sorted((ROOT / "docs/chapters").glob("*.html"))]
 report = {"pages": {}, "interactions": {}, "failures": []}
 
@@ -38,7 +38,7 @@ with sync_playwright() as p:
         if errs: fail(f"{page_name}: console errors {errs[:3]}")
         if bad: fail(f"{page_name}: bad text {bad}")
         pg.close()
-    # ---- mobile navigation: 13 links collapse behind a Menu button at phone width
+    # ---- mobile navigation: 14 links collapse behind a Menu button at phone width
     nctx = b.new_context(viewport={"width": 375, "height": 740}); route_cdn(nctx); npg = nctx.new_page(); npg.goto(URL + "index.html"); npg.wait_for_selector("button.navtoggle")
     btn = npg.locator("button.navtoggle")
     if not btn.is_visible(): fail("mobile: Menu button not visible at 375px")
@@ -46,14 +46,14 @@ with sync_playwright() as p:
     btn.click()
     if btn.get_attribute("aria-expanded") != "true" or not npg.locator("#site-nav").is_visible(): fail("mobile: Menu did not open")
     nlinks = npg.locator("#site-nav a").count()
-    if nlinks != 13: fail(f"mobile: expected 13 nav links, found {nlinks}")
+    if nlinks != 14: fail(f"mobile: expected 14 nav links, found {nlinks}")
     if npg.evaluate("document.documentElement.scrollWidth") > 377: fail("mobile: open menu causes sideways scroll")
     npg.keyboard.press("Escape")
     if btn.get_attribute("aria-expanded") != "false" or npg.locator("#site-nav").is_visible(): fail("mobile: Escape did not close the menu")
     report["interactions"]["mobile_nav"] = {"links": nlinks}
     nctx.close()
     dctx = b.new_context(viewport={"width": 1280, "height": 800}); route_cdn(dctx); dpg = dctx.new_page(); dpg.goto(URL + "index.html"); dpg.wait_for_selector("#site-nav")
-    if dpg.locator("button.navtoggle").is_visible() or dpg.locator("#site-nav a:visible").count() != 13: fail("desktop: nav should show all 13 links without a Menu button")
+    if dpg.locator("button.navtoggle").is_visible() or dpg.locator("#site-nav a:visible").count() != 14: fail("desktop: nav should show all 14 links without a Menu button")
     dctx.close()
     # ---- mobile: no page may scroll sideways at phone width (regression for wide control labels)
     mctx = b.new_context(viewport={"width": 375, "height": 740}); route_cdn(mctx); report["interactions"]["mobile_overflow"] = {}
@@ -198,6 +198,71 @@ with sync_playwright() as p:
         bb = tp.locator(sel_).bounding_box()
         if bb["height"] < 43.5 or bb["width"] < 43.5: fail(f"touch target too small on phone: {sel_} {bb}")
     tctx.close()
+    # ---- Map Explorer: dataset separation, time steps over published values only, animation, indicators, compare
+    ap = ctx.new_page(); aerrs = []; ap.on("pageerror", lambda x: aerrs.append(str(x))); ap.on("console", lambda m: aerrs.append(m.text) if m.type == "error" else None)
+    ap.goto(URL + "map-explorer.html", wait_until="networkidle"); ap.wait_for_selector(".map-stage .counties path"); ap.wait_for_timeout(1200)
+    fam = ap.locator('select[aria-label="Dataset"]'); opts_ = fam.locator("option").all_inner_texts(); report["interactions"]["atlas_datasets"] = opts_
+    if len(opts_) != 6: fail(f"expected 6 separate datasets, got {opts_}")
+    for need in ("2000\u20132010", "2010\u20132020", "2020\u20132025", "ACS", "1990\u20132000", "2001\u20132025"):
+        if not any(need in o for o in opts_): fail(f"dataset list missing {need}")
+    slider = ap.locator("input.atlas-slider"); stepn = lambda: ap.evaluate("window.__atlas.state.step")
+    if slider.get_attribute("max") != "24" or slider.get_attribute("min") != "0": fail("QCEW slider should offer exactly the 25 published years")
+    labels = lambda: ap.evaluate("window.__atlas.state.fam.steps.map(s => s.label)")
+    if labels()[0] != "2001" or labels()[-1] != "2025": fail("QCEW steps are not 2001-2025")
+    # the map recolours when the slider moves
+    fills = lambda: ap.evaluate("[...document.querySelectorAll('.map-stage .counties path')].slice(400, 460).map(p => p.getAttribute('fill')).join()")
+    f_end = fills(); slider.fill("0"); ap.wait_for_timeout(500)
+    if fills() == f_end and ap.locator(".atlas-step").inner_text() != "2001": fail("moving the slider did not change the map")
+    if ap.locator(".atlas-step").inner_text() != "2001": fail("slider label did not follow the step")
+    # animation: plays forward one published step at a time, then stops at the end (never loops or skips)
+    ap.select_option('select[aria-label="Animation speed"]', "350"); ap.locator('button[aria-pressed]').first.click(); ap.wait_for_timeout(1200)
+    mid = stepn()
+    if not (1 <= mid < 24): fail(f"animation did not advance (step {mid})")
+    ap.locator('button[aria-pressed]').first.click(); ap.wait_for_timeout(500); held = stepn(); ap.wait_for_timeout(900)
+    if stepn() != held: fail("Pause did not stop the animation")
+    ap.locator('button[aria-pressed]').first.click(); ap.wait_for_function("window.__atlas.state.step === 24", timeout=20000); ap.wait_for_timeout(1200)
+    if stepn() != 24 or ap.locator('button[aria-pressed]').first.get_attribute("aria-pressed") != "false": fail("animation did not stop at the last published period")
+    # population: each vintage is its own dataset with its own steps; no 2000-2025 chaining
+    steps_by = {}
+    for label_ in [o for o in opts_ if "Population" in o]:
+        fam.select_option(label=label_); ap.wait_for_timeout(500); steps_by[label_] = labels()
+    report["interactions"]["atlas_population_steps"] = {k[:30]: len(v) for k, v in steps_by.items()}
+    if sorted(len(v) for v in steps_by.values()) != [7, 11, 12]: fail(f"population segments have unexpected step counts {steps_by}")
+    if any(("2000" in v[0]) and ("2025" in v[-1]) for v in steps_by.values()): fail("a population dataset spans 2000-2025")
+    # change indicators: base year selector, the slider starts after the base, and a missing value is never filled
+    fam.select_option(index=0); ap.wait_for_timeout(400); ap.select_option('select[aria-label="Indicator"]', "emp_chg"); ap.wait_for_timeout(500)
+    if not ap.locator('select[aria-label="Base year for change"]').is_visible(): fail("base-year selector missing for a change indicator")
+    ap.select_option('select[aria-label="Base year for change"]', "10"); ap.wait_for_timeout(500)
+    if int(slider.get_attribute("min")) != 11 or stepn() < 11: fail("slider offers periods at or before the base year for a change indicator")
+    # real dollars only where meaningful
+    ap.select_option('select[aria-label="Indicator"]', "wpj"); ap.wait_for_timeout(400)
+    if not ap.locator("label:has-text('Real dollars')").is_visible(): fail("real-dollar option missing for wages")
+    ap.select_option('select[aria-label="Indicator"]', "emp"); ap.wait_for_timeout(300)
+    if ap.locator("label:has-text('Real dollars')").is_visible(): fail("real-dollar option must not appear for job counts")
+    # selection panel and comparison (limit of four)
+    q2 = ap.locator("input.map-search")
+    for name in ("harris cou", "cook cou", "los angeles", "maricopa", "king cou"):
+        q2.fill(name); ap.wait_for_selector(".map-suggest li"); q2.press("Enter"); ap.wait_for_timeout(900)
+        btn_ = ap.locator("#atlas-county button:has-text('Add to comparison'), #atlas-county button:has-text('Comparison full')").first
+        if "full" in btn_.inner_text() or btn_.is_disabled():
+            report["interactions"]["atlas_compare_limit"] = btn_.inner_text(); break
+        btn_.click(); ap.wait_for_timeout(300)
+    if ap.locator("#atlas-compare .atlas-chip").count() != 4: fail(f"comparison should hold exactly four counties, holds {ap.locator('#atlas-compare .atlas-chip').count()}")
+    if ap.locator("#atlas-compare svg path[stroke-dasharray]").count() < 1: fail("median reference line missing from the comparison chart")
+    if "cmp=" not in ap.url: fail("comparison not recorded in the URL")
+    ap.locator("#atlas-compare .atlas-chip button").first.click(); ap.wait_for_timeout(300)
+    if ap.locator("#atlas-compare .atlas-chip").count() != 3: fail("could not remove a county from the comparison")
+    ptxt = ap.inner_text("#atlas-county") + ap.inner_text("#atlas-compare")
+    if any(w in ptxt.split() for w in ("null", "undefined", "NaN")): fail("Map Explorer panels contain a stray null/undefined/NaN")
+    if aerrs: fail(f"Map Explorer errors {aerrs[:3]}")
+    # a shared link restores the view
+    ap.goto("about:blank"); ap.goto(URL + "map-explorer.html#set=pop-v2025&ind=pop_chg&t=4&base=1&county=48201", wait_until="networkidle"); ap.wait_for_selector(".map-stage .counties path"); ap.wait_for_timeout(1500)
+    s_ = ap.evaluate("({f: window.__atlas.state.fam.id, i: window.__atlas.state.ind.key, t: window.__atlas.state.step, b: window.__atlas.state.base, c: window.__atlas.state.sel})")
+    if s_ != {"f": "pop-v2025", "i": "pop_chg", "t": 4, "b": 1, "c": "48201"}: fail(f"shared link did not restore the view: {s_}")
+    body_ = ap.inner_text("main")
+    for need in ("Counties only", "never bridged", "Nothing is filled in"):
+        if need not in body_ and need.replace("never bridged", "never bridged") not in body_: fail(f"Map Explorer missing statement: {need}")
+    ap.close()
     # chapter 4: toggles, map redraw, sig filter, tooltip
     pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda x: errs.append(str(x))); pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
     pg.goto(URL + "chapters/housing-affordability.html", wait_until="networkidle"); pg.wait_for_selector("svg path")
