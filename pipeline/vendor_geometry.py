@@ -16,6 +16,13 @@ with tarfile.open(tmp / tgz) as t: t.extractall(tmp)
 pk = tmp / "package"
 shutil.copy(pk / "counties-10m.json", out / "counties-10m.json")
 shutil.copy(pk / "LICENSE", out / "LICENSE-us-atlas.txt")
+# topojson-client (ISC): the small library that decodes the TopoJSON; vendored so maps and their tests need no CDN for it
+vend = ROOT / "docs" / "assets" / "vendor"; vend.mkdir(parents=True, exist_ok=True)
+tj = subprocess.run(["npm", "pack", "topojson-client@3.1.0", "--silent"], cwd=tmp, capture_output=True, text=True, check=True).stdout.strip().splitlines()[-1]
+(tmp / "tj").mkdir(); tarfile.open(tmp / tj).extractall(tmp / "tj")
+shutil.copy(tmp / "tj" / "package" / "dist" / "topojson-client.min.js", vend / "topojson-client.min.js")
+shutil.copy(tmp / "tj" / "package" / "LICENSE", vend / "LICENSE-topojson-client.txt")
+tj_bytes = (vend / "topojson-client.min.js").read_bytes()
 meta = json.loads((pk / "package.json").read_text())
 readme = (pk / "README.md").read_text()
 src_lines = [l.strip() for l in readme.splitlines() if any(k in l.lower() for k in ("census", "cartographic", "shapefile", "vintage", "2017", "2018", "2019", "2020", "2021", "2022", "sources", "10m", "projection"))][:40]
@@ -35,6 +42,7 @@ audit = {
   "history_status_flagged_in_geometry": {k: (k in geo) for k in sorted(hist["status"])},
   "has_connecticut_planning_regions": sorted(f for f in geo | data if f.startswith("09") and int(f[2:]) >= 110),
   "connecticut_counties_in_geometry": sorted(f for f in geo if f.startswith("09")),
+  "topojson_client": {"package": "topojson-client@3.1.0", "license": "ISC", "sha256": hashlib.sha256(tj_bytes).hexdigest(), "bytes": len(tj_bytes)},
   "name_property_present": any("properties" in g and g["properties"].get("name") for g in cs),
 }
 (ROOT / "audit").mkdir(exist_ok=True)
