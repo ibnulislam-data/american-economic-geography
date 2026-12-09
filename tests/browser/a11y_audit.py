@@ -49,7 +49,7 @@ with sync_playwright() as pw:
             u=route.request.url
             if u.startswith("http://127"): route.continue_()
             elif "d3" in u: route.fulfill(body=d3,content_type="application/javascript")
-            else: route.fulfill(body="window.topojson={feature:()=>({features:[]}),mesh:()=>null};",content_type="application/javascript")
+            else: route.abort()
         if d3: ctx.route("**/*",r)
         for p in pages:
             pg=ctx.new_page(); pg.goto(f"http://127.0.0.1:{port}/{p}"); pg.wait_for_timeout(1300)

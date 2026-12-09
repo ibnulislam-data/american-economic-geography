@@ -18,7 +18,8 @@
   const onView = f => subs.push(f);
   function setView(patch) {
     Object.assign(VIEW, patch); if (VIEW.basis !== "real") VIEW.sig = false;
-    const p = new URLSearchParams(); if (VIEW.basis === "real") p.set("basis", "real"); if (VIEW.weight === "resident") p.set("weight", "resident"); if (VIEW.sig) p.set("sig", "1");
+    const p = new URLSearchParams(location.hash.slice(1)); ["basis", "weight", "sig"].forEach(k => p.delete(k));   /* keep map keys such as county= */
+    if (VIEW.basis === "real") p.set("basis", "real"); if (VIEW.weight === "resident") p.set("weight", "resident"); if (VIEW.sig) p.set("sig", "1");
     try { history.replaceState(null, "", location.pathname + location.search + (p.toString() ? "#" + p : "")); } catch (e) { /* non-critical */ }
     subs.forEach(f => f());
   }
@@ -87,44 +88,45 @@
   const tipHide = () => { $("#tip").style.display = "none"; };
 
   /* ---------- map ---------- */
-  let topoP; const loadTopo = () => topoP || (topoP = fetch("https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/counties-10m.json").then(r => { if (!r.ok) throw new Error("geometry"); return r.json(); }));
   function scaleFor(spec, vals) {
     const s = vals.filter(v => v != null && isFinite(v)).sort((a, b) => a - b), q = p => d3.quantile(s, p);
     if (spec.mode === "div") { const m = Math.max(Math.abs(q(.05)), Math.abs(q(.95))) || 1; return { color: d3.scaleDiverging(d3.interpolateRdBu).domain([-m, 0, m]).clamp(true), domain: [-m, m] }; }
     return { color: d3.scaleSequential(d3.interpolateYlGnBu).domain([q(.05), q(.95)]).clamp(true), domain: [q(.05), q(.95)] };
   }
   const NS = "#ece6d4";   /* change measured but not statistically significant at 90% */
+  const mapHash = { get: k => window.MapCore.hashGet(location.hash, k), set: (k, v) => { try { history.replaceState(null, "", location.pathname + location.search + window.MapCore.hashSet(location.hash, k, v)); } catch (e) { /* non-critical */ } } };
   function mapViz(rows, specs, S, opts) {
     opts = opts || {};
     const avail = specs.filter(s => has(rows, s.key) || (s.real && has(rows, s.real)));
     if (!avail.length) return h("div", { class: "note" }, "The data needed for this map were not available in the latest pipeline run (see Methodology, data status).");
-    const host = h("div", {}), sel = h("select", { "aria-label": "Map variable" });
+    const note = h("div", {}), stage = h("div", { class: "map-wrap" }), host = h("div", {}, note, stage), sel = h("select", { "aria-label": "Map variable" });
     const fillOpts = () => { const cur = sel.value || "0"; sel.replaceChildren(...avail.map((s, i) => h("option", { value: i }, fill(window.resolveSpec(s, VIEW).label, S)))); sel.value = cur; }; fillOpts();
     const box = h("div", { class: "viz" }, h("h3", {}, "County map"), h("div", { class: "ctl" }, h("label", {}, "Show: "), sel), host,
-      h("p", { class: "src" }, "Grey = no matching data (including counties whose boundaries or codes changed between sources, e.g. Connecticut). Colour scales are clipped at the 5th and 95th percentiles. Hover for values" + (opts.onSelect ? "; click a county for its full profile." : ".") + " Cream = change not statistically significant at 90% (only when the significance filter is on). The map is a picture: keyboard and screen-reader users can reach every county through the search box and the ranking tables in Regions & Counties."));
+      h("p", { class: "src" }, "Grey = no matching data (including counties whose boundaries or codes changed between sources, e.g. Connecticut; boundaries are the Census Bureau's 2017 cartographic files, see data/geo/ATTRIBUTION.md). Colour scales are clipped at the 5th and 95th percentiles. Hover or tap a county for its value" + (opts.onSelect ? "; selecting one also opens its full profile." : ".") + " Cream = change not statistically significant at 90% (real dollars)."));
+    let ctrl = null, starting = null, curSpec = null;
     async function draw() {
       const spec = window.resolveSpec(avail[+sel.value], VIEW);
-      if (!has(rows, spec.key)) { host.replaceChildren(h("div", { class: "note" }, "This measure is not available in the current view (the data it needs were not produced in the latest run).")); return; }
-      host.textContent = "Loading map\u2026";
-      let topo; try { topo = await loadTopo(); } catch (e) { host.textContent = "County geometry could not be loaded (requires access to cdn.jsdelivr.net)."; return; }
-      const feats = topojson.feature(topo, topo.objects.counties).features, by = new Map(rows.map(r => [r.fips, r]));
+      if (!has(rows, spec.key)) { stage.hidden = true; note.replaceChildren(h("div", { class: "note" }, "This measure is not available in the current view (the data it needs were not produced in the latest run).")); return; }
+      note.replaceChildren(); stage.hidden = false; curSpec = spec;
+      if (!ctrl) {
+        if (!starting) { stage.textContent = "Loading map\u2026"; starting = window.AEGMap.create(stage, { base: BASE, rows, share: !!opts.share, hash: mapHash, onSelect: opts.onSelect,
+          onTip: (ev, r) => tip(ev, tipHtml(curSpec, r)), onTipHide: tipHide, cardHtml: r => tipHtml(curSpec, r) }); }
+        try { ctrl = await starting; } catch (e) { stage.textContent = "County boundaries could not be loaded (data/geo/counties-10m.json)."; starting = null; return; }
+        if (spec !== curSpec) return;     /* a newer choice arrived while loading */
+      }
       const sc = spec.mode === "cat" ? null : scaleFor(spec, rows.map(r => r[spec.key]));
       const col = r => { const v = r && r[spec.key]; if (v == null) return NOFILL; if (spec.sigKey && r[spec.sigKey] === 0) return NS; return spec.mode === "cat" ? (TYP[v] || NOFILL) : sc.color(v); };
-      const path = d3.geoPath(d3.geoAlbersUsa().scale(1280).translate([480, 300]));
-      const svg = d3.create("svg").attr("viewBox", "0 0 960 650").attr("role", "img").attr("aria-label", fill(spec.label, S));
-      svg.append("g").selectAll("path").data(feats).join("path").attr("d", path).attr("fill", d => col(by.get(d.id)))
-        .attr("style", opts.onSelect ? "cursor:pointer" : null).on("mousemove", (ev, d) => tip(ev, tipHtml(spec, by.get(d.id)))).on("mouseleave", tipHide)
-        .on("click", (ev, d) => { const r = by.get(d.id); if (r && opts.onSelect) opts.onSelect(r); });
-      svg.append("path").attr("d", path(topojson.mesh(topo, topo.objects.states, (a, b) => a !== b))).attr("fill", "none").attr("stroke", "#fff").attr("stroke-width", .7).attr("pointer-events", "none");
-      const lg = svg.append("g").attr("transform", "translate(250,615)").style("font", "12px sans-serif").style("fill", "currentColor");
-      if (spec.mode === "cat") Object.entries(TYP).forEach(([k, c], i) => { lg.append("rect").attr("x", (i % 2) * 230 - 40).attr("y", Math.floor(i / 2) * 16 - 12).attr("width", 11).attr("height", 11).attr("fill", c); lg.append("text").attr("x", (i % 2) * 230 - 24).attr("y", Math.floor(i / 2) * 16 - 2).text(k); });
-      else {
-        const id = "g" + Math.random().toString(36).slice(2), [lo, hi] = sc.domain, grad = svg.append("defs").append("linearGradient").attr("id", id);
-        for (let i = 0; i <= 10; i++) grad.append("stop").attr("offset", i * 10 + "%").attr("stop-color", sc.color(lo + (hi - lo) * i / 10));
-        lg.append("rect").attr("x", 0).attr("y", -12).attr("width", 360).attr("height", 10).attr("fill", `url(#${id})`);
-        lg.append("text").attr("x", 0).attr("y", 14).text(fmtv(spec.fmt, lo)); lg.append("text").attr("x", 360).attr("y", 14).attr("text-anchor", "end").text(fmtv(spec.fmt, hi));
-      }
-      host.replaceChildren(svg.node());
+      ctrl.update({ colorOf: col, label: fill(spec.label, S), legend: lg => {
+        /* the legend scales up on phones so its labels stay readable when the 960-unit map is shown about 370 px wide */
+        const up = Math.max(1, 960 / (stage.clientWidth || 960)), s = spec.mode === "cat" ? Math.min(1.5, up) : Math.min(2.2, up), x0 = spec.mode === "cat" ? 250 - 40 * (s - 1) - 20 * (s - 1) : (960 - 360 * s) / 2;
+        const g = lg.attr("transform", `translate(${x0},${650 - 36 * s}) scale(${s})`).style("font", "12px sans-serif").style("fill", "currentColor");
+        if (spec.mode === "cat") Object.entries(TYP).forEach(([k, c], i) => { g.append("rect").attr("x", (i % 2) * 230 - 40).attr("y", Math.floor(i / 2) * 16 - 12).attr("width", 11).attr("height", 11).attr("fill", c); g.append("text").attr("x", (i % 2) * 230 - 24).attr("y", Math.floor(i / 2) * 16 - 2).text(k); });
+        else {
+          const id = "g" + Math.random().toString(36).slice(2), [lo, hi] = sc.domain, grad = g.append("defs").append("linearGradient").attr("id", id);
+          for (let i = 0; i <= 10; i++) grad.append("stop").attr("offset", i * 10 + "%").attr("stop-color", sc.color(lo + (hi - lo) * i / 10));
+          g.append("rect").attr("x", 0).attr("y", -12).attr("width", 360).attr("height", 10).attr("fill", `url(#${id})`);
+          g.append("text").attr("x", 0).attr("y", 14).text(fmtv(spec.fmt, lo)); g.append("text").attr("x", 360).attr("y", 14).attr("text-anchor", "end").text(fmtv(spec.fmt, hi));
+        } } });
     }
     sel.addEventListener("change", draw); onView(() => { fillOpts(); draw(); }); draw(); return box;
   }
@@ -221,7 +223,7 @@
       const hn = window.historyChapterNote && window.historyChapterNote(ctx, PAGE, AEG); if (hn) m.append(hn);
       if (c.maps.length || c.stats) m.append(h("h2", {}, "Interactive views"), viewBar(ctx));
       if (c.stats) m.append(statsPanel(S, c.stats));
-      if (c.maps.length) m.append(h("h2", {}, "Map"), mapViz(ctx.rows, c.maps, S));
+      if (c.maps.length) m.append(h("h2", {}, "Map"), mapViz(ctx.rows, c.maps, S, { share: true }));
       if (c.rankings.length) { m.append(h("h2", {}, "Rankings")); c.rankings.forEach(([k, t, f2]) => { if (S.rankings[k]) m.append(barList(t, S.rankings[k], f2)); }); }
       c.scatters.forEach(sp => { if (!m.querySelector("h2.sc")) m.append(h("h2", { class: "sc" }, "Relationships")); m.append(scatter(ctx.rows, sp, S)); });
       if (c.special === "typology" && S.typology) {
@@ -257,7 +259,7 @@
     const detailHost = h("div", { class: "viz", id: "detail", "aria-live": "polite" }, h("p", { class: "src" }, "Click a county on the map, or choose one from the lookup below, to see its full profile with margins of error.")), showDetail = detailCard(detailHost, ctx);
     $("#views-host").append(viewBar(ctx)); $("#compare-host").append(regionCompare(S));
     const allMaps = []; window.CHAPTERS.forEach(c => c.maps.forEach(mp => { if (!allMaps.some(x => x.key === mp.key)) allMaps.push(mp); }));
-    $("#map-host").append(mapViz(ctx.rows, allMaps, S, { onSelect: showDetail })); $("#detail-host").append(detailHost);
+    $("#map-host").append(mapViz(ctx.rows, allMaps, S, { onSelect: showDetail, share: true })); $("#detail-host").append(detailHost);
     const cases = $("#cases");
     [["pop_gain_abs", "Largest absolute gains", "int"], ["pop_loss_abs", "Largest absolute losses", "int"], ["pop_gain_pct", "Fastest growth (10k+ base)", "pct"], ["pop_loss_pct", "Fastest decline (10k+ base)", "pct"]].forEach(([k, t, f]) => cases.append(h("div", { class: "card" }, h("h3", {}, t), h("ol", { class: "tight" }, S.rankings[k].slice(0, 5).map(d => h("li", {}, `${d.name}: ${fmtv(f, d.value)}`))))));
     const baseCols = [["pop_latest", "Population", "int"], ["pop_change_pct", "Pop. change", "pct"], ["dom_mig_rate", "Net domestic migration", "pct"], ["emp_change_pct", "Employment change", "pct"], ["income_change_pct", "Income change", "pct", "income_change_real_pct"], ["price_to_income", "Price/income", "ratio"]];

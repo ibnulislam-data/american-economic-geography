@@ -16,14 +16,12 @@ h = functools.partial(QuietHandler, directory=str(ROOT / "docs"))
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), h); port = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = f"http://127.0.0.1:{port}/"
-OFFLINE = os.environ.get("AEG_OFFLINE") == "1"      # local dry run without CDNs: D3 from AEG_D3_PATH, topojson/us-atlas stubbed (maps then show their documented fallback)
+OFFLINE = os.environ.get("AEG_OFFLINE") == "1"      # local run without the D3 CDN: D3 from AEG_D3_PATH. Map boundaries and topojson-client are vendored in docs/, so maps now render offline too (was: back)
 
 def route_cdn(ctx):
     if not OFFLINE: return
     d3 = Path(os.environ["AEG_D3_PATH"]).read_text()
     ctx.route("**/d3.min.js", lambda r: r.fulfill(body=d3, content_type="application/javascript"))
-    ctx.route("**/topojson-client.min.js", lambda r: r.fulfill(body="window.topojson=window.topojson||{};", content_type="application/javascript"))
-    ctx.route("**/counties-10m.json", lambda r: r.abort())
 
 def fail(msg): report["failures"].append(msg); print("FAIL", msg)
 
@@ -37,7 +35,6 @@ with sync_playwright() as p:
         body = pg.inner_text("body")
         bad = [w for w in ("undefined", "NaN", "[object", "display error occurred") if w in body]
         report["pages"][page_name] = {"console_errors": errs, "bad_text": bad, "svg_count": pg.locator("svg").count(), "chars": len(body)}
-        errs = [e for e in errs if not (OFFLINE and "Failed to load resource" in e)]
         if errs: fail(f"{page_name}: console errors {errs[:3]}")
         if bad: fail(f"{page_name}: bad text {bad}")
         pg.close()
@@ -103,20 +100,104 @@ with sync_playwright() as p:
     if bad: fail(f"history page bad text {bad}")
     for need in ("2001\u20132025", "1990\u20132000", "not comparable with ACS", "Connecticut", "never chained"):
         if need not in body and need.replace("\u2013", "–") not in body: fail(f"history page missing required statement: {need}")
-    if not OFFLINE:
+    if True:
         pg.wait_for_timeout(1500); report["interactions"]["history_map_paths"] = pg.locator("svg path[fill]").count()
         if report["interactions"]["history_map_paths"] < 1000: fail("history maps did not draw")
     if errs: fail(f"history page errors {errs[:3]}")
     # chapter notes and explorer historical record
     pg.goto(URL + "chapters/employment.html", wait_until="networkidle"); pg.wait_for_timeout(1200)
     if "Historical context" not in pg.inner_text("main"): fail("employment chapter has no historical note")
-    if not OFFLINE:
+    if True:
         pg.goto(URL + "explorer.html", wait_until="networkidle"); pg.wait_for_selector("svg path"); pg.fill('input[type="search"]', "Harris"); pg.wait_for_timeout(300)
         pg.locator("button.lnk").first.click(); pg.wait_for_timeout(1500)
         if "Historical record" not in pg.inner_text("#detail"): fail("explorer detail has no historical record")
-    if OFFLINE:
-        report["interactions"]["offline_dry_run"] = "map-dependent checks skipped"
-        b.close(); (ROOT / "audit").mkdir(exist_ok=True); print("offline dry run:", report["failures"] or "passed"); print(report["interactions"]); sys.exit(1 if report["failures"] else 0)
+    # ---- interactive map: zoom, pan, search, selection, keyboard, hash state, touch (explorer page)
+    import re as _re
+    def kx(pg_):
+        t = pg_.locator(".map-stage g.zl").first.get_attribute("transform") or ""
+        m = _re.search(r"translate\(([-\d.e]+),([-\d.e]+)\) scale\(([-\d.e]+)\)", t); return (float(m.group(3)), float(m.group(1)), float(m.group(2))) if m else (1.0, 0.0, 0.0)
+    geo = json.loads((ROOT / "docs/data/geo/counties-10m.json").read_text())
+    terr = {"60", "66", "69", "72", "78"}; expect = sum(1 for g in geo["objects"]["counties"]["geometries"] if int(str(g["id"]).zfill(5)[:2]) <= 56 and str(g["id"]).zfill(5)[:2] not in terr)
+    mp = ctx.new_page(); merrs = []; mp.on("pageerror", lambda x: merrs.append(str(x))); mp.on("console", lambda m: merrs.append(m.text) if m.type == "error" else None)
+    mp.goto(URL + "explorer.html", wait_until="networkidle"); mp.wait_for_selector(".map-stage .counties path")
+    n_paths = mp.locator(".map-stage .counties path").count(); report["interactions"]["map_county_shapes"] = n_paths
+    if n_paths != expect: fail(f"map draws {n_paths} county shapes, expected {expect} (50 states and DC from the vendored file)")
+    if kx(mp)[0] != 1: fail("map should start unzoomed")
+    mp.locator('button[aria-label="Zoom in"]').click(); mp.wait_for_timeout(500)
+    k1 = kx(mp)[0]
+    if k1 <= 1.2: fail(f"zoom-in button did not zoom (k={k1})")
+    mp.locator('button[aria-label="Zoom out"]').click(); mp.wait_for_timeout(500)
+    mp.locator('button[aria-label="Zoom in"]').click(); mp.wait_for_timeout(500); mp.locator('button[aria-label="Zoom in"]').click(); mp.wait_for_timeout(500)
+    box = mp.locator(".map-stage svg").bounding_box(); before = kx(mp)
+    mp.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2); mp.mouse.down(); mp.mouse.move(box["x"] + box["width"] / 2 + 80, box["y"] + box["height"] / 2 + 40, steps=6); mp.mouse.up(); mp.wait_for_timeout(300)
+    after = kx(mp)
+    if abs(after[1] - before[1]) < 5 or after[0] != before[0]: fail(f"dragging did not pan without changing zoom: {before} -> {after}")
+    kk = kx(mp)[0]; mp.mouse.move(box["x"] + 200, box["y"] + 200); mp.mouse.wheel(0, -400); mp.wait_for_timeout(300)
+    if kx(mp)[0] != kk: fail("plain scroll must not zoom the map (it scrolls the page)")
+    mp.evaluate("""() => { const s = document.querySelector('.map-stage svg'), r = s.getBoundingClientRect(); s.dispatchEvent(new WheelEvent('wheel', {deltaY: -120, ctrlKey: true, bubbles: true, cancelable: true, clientX: r.left + 200, clientY: r.top + 200})); }"""); mp.wait_for_timeout(400)
+    if kx(mp)[0] <= kk: fail("Ctrl+scroll did not zoom the map")
+    mp.locator('button[aria-label="Reset view"]').click(); mp.wait_for_timeout(700)
+    if abs(kx(mp)[0] - 1) > 1e-6: fail("Reset did not restore the full view")
+    # keyboard
+    mp.locator(".map-stage").focus(); mp.keyboard.press("+"); mp.wait_for_timeout(500)
+    if kx(mp)[0] <= 1.2: fail("'+' key did not zoom the focused map")
+    x0 = kx(mp)[1]; mp.keyboard.press("ArrowLeft"); mp.wait_for_timeout(200)
+    if kx(mp)[1] == x0: fail("arrow key did not pan the focused map")
+    mp.keyboard.press("0"); mp.wait_for_timeout(500)
+    if abs(kx(mp)[0] - 1) > 1e-6: fail("'0' did not reset the focused map")
+    # search: county
+    q = mp.locator("input.map-search"); q.fill("harris cou"); mp.wait_for_selector(".map-suggest li")
+    first = mp.locator(".map-suggest li").first.inner_text(); report["interactions"]["map_search_first_hit"] = first
+    if "Harris County, Texas" not in first: fail(f"county search top hit was {first!r}")
+    q.press("ArrowDown"); q.press("Enter"); mp.wait_for_timeout(1000)
+    if not mp.locator(".map-stage path.selected").first.get_attribute("d"): fail("search did not outline the selected county")
+    if kx(mp)[0] < 2: fail("county search did not zoom to the county")
+    if "Harris" not in mp.inner_text("#detail"): fail("search selection did not open the county profile")
+    if "county=48201" not in mp.url: fail("selected county not recorded in the URL hash")
+    if "Harris" not in mp.inner_text(".map-card"): fail("selected-county card missing")
+    mp.locator(".map-card button").click(); mp.wait_for_timeout(200)
+    if mp.locator(".map-stage path.selected").first.get_attribute("d"): fail("Clear selection left an outline")
+    if "county=" in mp.url: fail("clearing the selection left county= in the URL")
+    # search: state zooms, selects nothing
+    mp.locator('button[aria-label="Reset view"]').click(); mp.wait_for_timeout(700)
+    q.fill("Texas"); mp.wait_for_selector(".map-suggest li"); first = mp.locator(".map-suggest li").first.inner_text()
+    if "Texas (state)" not in first: fail(f"state search top hit was {first!r}")
+    q.press("Enter"); mp.wait_for_timeout(1000)
+    if kx(mp)[0] < 1.8: fail("state search did not zoom to the state")
+    # search: county with data but no shape in the 2017 file (Chugach, 02063): reported plainly, never drawn
+    mp.locator('button[aria-label="Reset view"]').click(); mp.wait_for_timeout(700)
+    q.fill("Chugach"); mp.wait_for_selector(".map-suggest li")
+    if "no map shape" not in mp.locator(".map-suggest li").first.inner_text(): fail("unmapped county not labelled in search")
+    q.press("Enter"); mp.wait_for_timeout(500)
+    if "no shape" not in mp.inner_text(".map-card"): fail("unmapped county message missing")
+    if mp.locator(".map-stage path.selected").first.get_attribute("d"): fail("an unmapped county must not be outlined")
+    # a view toggle must keep other hash keys and the map
+    mp.locator('.map-find input').fill("")
+    mp.check('input[name="basis"][value="real"]'); mp.wait_for_timeout(500); mp.check('input[name="basis"][value="nominal"]'); mp.wait_for_timeout(300)
+    # direct link with a selected county
+    mp.goto("about:blank"); mp.goto(URL + "explorer.html#county=17031", wait_until="networkidle"); mp.wait_for_selector(".map-stage .counties path"); mp.wait_for_timeout(1200)
+    if not mp.locator(".map-stage path.selected").first.get_attribute("d") or "Cook" not in mp.inner_text(".map-card"): fail("#county= link did not restore the selection")
+    mp.goto("about:blank"); mp.goto(URL + "explorer.html#basis=real&county=17031", wait_until="networkidle"); mp.wait_for_selector(".map-stage .counties path"); mp.wait_for_timeout(800)
+    mp.check('input[name="weight"][value="resident"]'); mp.wait_for_timeout(300)
+    if "county=17031" not in mp.url or "basis=real" not in mp.url or "weight=resident" not in mp.url: fail(f"view toggles dropped map state from the hash: {mp.url}")
+    # every page with a map gets the same controls; history has several independent maps
+    for pn, want in (("chapters/population-migration.html", 1), ("chapters/geography-of-prosperity.html", 1), ("history.html", 4)):
+        mp.goto(URL + pn, wait_until="networkidle"); mp.wait_for_selector(".map-stage .counties path", timeout=20000); mp.wait_for_timeout(800)
+        got = mp.locator(".map-stage").count(); report["interactions"].setdefault("map_stages", {})[pn] = got
+        if got != want: fail(f"{pn}: expected {want} interactive map(s), found {got}")
+    if merrs: fail(f"map page errors {merrs[:3]}")
+    mp.close()
+    # touch: tap selects and shows the value card (no hover on phones); one finger must not be captured by the map
+    tctx = b.new_context(viewport={"width": 375, "height": 740}, has_touch=True, is_mobile=True); route_cdn(tctx); tp = tctx.new_page()
+    tp.goto(URL + "explorer.html", wait_until="networkidle"); tp.wait_for_selector(".map-stage .counties path")
+    tp.locator(".map-stage .counties path").nth(1200).tap(force=True); tp.wait_for_timeout(500)
+    if not tp.locator(".map-card .map-card-body").count(): fail("tapping a county did not select it")
+    if tp.evaluate("getComputedStyle(document.querySelector('.map-stage')).touchAction") != "pan-x pan-y": fail("map must leave one-finger scrolling to the page")
+    if tp.evaluate("document.documentElement.scrollWidth") > 377: fail("mobile map page scrolls sideways")
+    for sel_ in ('button[aria-label="Zoom in"]', 'button[aria-label="Zoom out"]', 'button[aria-label="Reset view"]', "input.map-search"):
+        bb = tp.locator(sel_).bounding_box()
+        if bb["height"] < 43.5 or bb["width"] < 43.5: fail(f"touch target too small on phone: {sel_} {bb}")
+    tctx.close()
     # chapter 4: toggles, map redraw, sig filter, tooltip
     pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda x: errs.append(str(x))); pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
     pg.goto(URL + "chapters/housing-affordability.html", wait_until="networkidle"); pg.wait_for_selector("svg path")

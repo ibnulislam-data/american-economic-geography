@@ -61,3 +61,27 @@ nav a{display:inline-block;padding:.35rem 0}.brand{display:inline-block;padding:
  nav.collapsible.open{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem;border-top:1px solid var(--rule);margin-top:.3rem}
  nav.collapsible a{display:block;min-height:44px;padding:.7rem 0;border-bottom:1px solid var(--rule);font-size:.95rem}
 }
+
+/* ---------- interactive maps (zoom, pan, search, selection) ---------- */
+.map-tools{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-start;justify-content:space-between;margin:.4rem 0}
+.map-find{position:relative;flex:1 1 15rem;min-width:0;max-width:26rem}
+.map-search{width:100%;min-height:44px;padding:.4rem .7rem;font:inherit;border:1px solid var(--rule,#bbb);border-radius:6px;background:var(--bg,#fff);color:inherit}
+.map-suggest{position:absolute;z-index:20;left:0;right:0;top:100%;margin:2px 0 0;padding:0;list-style:none;background:var(--bg,#fff);color:inherit;border:1px solid var(--rule,#bbb);border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.18);max-height:15rem;overflow:auto}
+.map-suggest li{padding:.65rem .8rem;cursor:pointer;min-height:44px;box-sizing:border-box;display:flex;align-items:center}
+.map-suggest li:hover,.map-suggest li[aria-selected=true]{background:var(--card,#eef)}
+.map-zoom{display:flex;gap:.35rem}
+.mapbtn{min-width:44px;min-height:44px;padding:.2rem .7rem;font:inherit;font-weight:600;border:1px solid var(--rule,#bbb);border-radius:6px;background:var(--bg,#fff);color:inherit;cursor:pointer}
+.mapbtn:hover:not(:disabled){background:var(--card,#eef)}.mapbtn:disabled{opacity:.45;cursor:default}
+.mapbtn.wide{padding:.2rem .9rem}
+.map-stage{border:1px solid var(--rule,#ddd);border-radius:8px;overflow:hidden;background:var(--bg,#fff);touch-action:pan-x pan-y;outline-offset:2px}
+.map-stage svg{display:block;width:100%;height:auto;cursor:grab;user-select:none}.map-stage svg:active{cursor:grabbing}
+.map-stage .counties path{stroke:#fff;stroke-width:.3px;stroke-opacity:0;vector-effect:non-scaling-stroke;cursor:pointer}
+.map-stage svg.zoomed .counties path{stroke-opacity:.8}
+.map-stage .mesh{fill:none;stroke:#fff;stroke-width:.8px;vector-effect:non-scaling-stroke;pointer-events:none}
+.map-stage .hover{fill:none;stroke:#111;stroke-width:1.4px;vector-effect:non-scaling-stroke;pointer-events:none}
+.map-stage .selected{fill:none;stroke:#e8590c;stroke-width:2.6px;vector-effect:non-scaling-stroke;pointer-events:none}
+.map-hint{font-size:.85rem;opacity:.8;margin:.4rem 0}.map-hint.flash{opacity:1;font-weight:600;color:var(--accent,#0b5)}
+.map-card{margin:.4rem 0}.map-card:empty{display:none}
+.map-card-body{padding:.6rem .8rem;border:1px solid var(--rule,#ddd);border-left:4px solid #e8590c;border-radius:6px;margin-bottom:.4rem;background:var(--card,#f6f6f6)}
+@media(max-width:600px){.map-tools{flex-direction:column;align-items:stretch}.map-find{max-width:none;flex:0 0 auto}.map-zoom{justify-content:flex-end}}
+@media(prefers-reduced-motion:reduce){.map-stage *{transition:none!important}}

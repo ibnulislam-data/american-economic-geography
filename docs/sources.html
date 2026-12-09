@@ -17,7 +17,7 @@
 <li>U.S. Bureau of Labor Statistics. Consumer Price Index for All Urban Consumers (CPI-U), all items, U.S. city average, annual average (series CUUR0000SA0), retrieved through the BLS public data API at run time. <a href="https://www.bls.gov/cpi/">bls.gov/cpi</a></li>
 <li>Benchmark for the national real-income check: U.S. Census Bureau press release on the 2020&ndash;2024 ACS 5-year estimates (January 2026), reporting that median household income adjusted to 2024 dollars rose 4.4% between 2015&ndash;2019 and 2020&ndash;2024. <a href="https://www.census.gov/newsroom/press-releases/2026/acs-5-year-gains-educational-attainment.html">census.gov</a></li>
 <li>Preferred but not used: BLS R-CPI-U-RS (Census uses it for ACS dollars). The 2019 annual value (376.5) was seen in the BLS table; the 2024 value could not be verified from an official source. <a href="https://www.bls.gov/cpi/research-series/r-cpi-u-rs-home.htm">bls.gov</a></li>
-<li>Topology: us-atlas (U.S. county and state boundaries derived from Census Bureau cartographic boundary files). <a href="https://github.com/topojson/us-atlas">github.com/topojson/us-atlas</a></li>
+<li>Topology: us-atlas 3.0.1 (ISC licence), a redistribution of the Census Bureau's 2017 cartographic boundary files. <a href="https://github.com/topojson/us-atlas">github.com/topojson/us-atlas</a>. A verbatim copy is kept in this repository (<code>docs/data/geo/</code>, with its licence, a checksum and an audit in <code>audit/GEOMETRY_AUDIT.json</code>) so the maps do not depend on a CDN. Map decoding uses topojson-client 3.1.0 (ISC), also kept in the repository.</li>
 </ul>
 <h3>Planned sources (not yet used)</h3>
 <ul class="tight">
@@ -50,5 +50,7 @@
 <script src="assets/chapters.js"></script>
 <script src="assets/history_core.js"></script>
 <script src="assets/history.js"></script>
+<script src="assets/map_core.js"></script>
+<script src="assets/map.js"></script>
 <script src="assets/app.js"></script>
 </body></html>
