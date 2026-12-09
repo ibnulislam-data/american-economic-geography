@@ -102,3 +102,10 @@ nav a{display:inline-block;padding:.35rem 0}.brand{display:inline-block;padding:
 .atlas-ctl [hidden],.atlas-time [hidden]{display:none!important}
 
 .viz>h2{border-top:0;padding-top:0}
+
+/* full screen map */
+body.map-lock{overflow:hidden}
+.map-wrap.map-full{position:fixed;inset:0;z-index:200;background:var(--bg);padding:.6rem .8rem;overflow:auto;display:flex;flex-direction:column}
+.map-wrap.map-full .map-stage{flex:1 1 auto;min-height:0;display:flex}
+.map-wrap.map-full .map-stage svg{height:100%;width:100%}
+.map-zoom{flex-wrap:wrap}

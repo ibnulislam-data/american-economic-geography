@@ -64,6 +64,16 @@
 <li><b>Geography:</b> a county-year comparability table classifies every code (Connecticut not comparable; Broomfield, Bedford, Clifton Forge, Oglala Lakota, Kusilvak, Valdez-Cordova and Alaska changes flagged). Nothing is allocated or imputed.</li>
 <li><b>Validation:</b> see <code>audit/HISTORICAL_VALIDATION.md</code>, <code>audit/HISTORICAL_BUILD_REPORT.md</code> and <code>analysis/QCEW_BREAK_2000_2001.md</code>.</li>
 </ul>
+<h2>Interactive maps: boundaries, time and comparison</h2>
+<ul class="tight">
+<li><b>Boundaries.</b> County shapes are the Census Bureau's 2017 cartographic boundary files (1:10,000,000), redistributed by us-atlas 3.0.1 (ISC licence) and stored unchanged in the repository with a checksum. Where a county was created or recoded after 2017 the data table, not the shape, is authoritative: such counties are searchable but not drawn, and the maps say so.</li>
+<li><b>Time.</b> The Map Explorer steps through a dataset only at periods the source publishes. A county with no published value in a period is grey in that period; nothing is interpolated, carried forward or estimated. Employment and wages (QCEW, NAICS) are annual 2001&ndash;2025; population comes from three separate Census estimate vintages (2000&ndash;2010, 2010&ndash;2020, 2020&ndash;2025) that are never joined; ACS income, home value and rent are four non-overlapping 5-year windows, not annual data; QCEW 1990&ndash;2000 (SIC) is separate context and is never combined with the 2001+ series.</li>
+<li><b>Change since a base period.</b> Computed only between two published values of the same dataset, forward in time, with the same guards as the History view (no growth across the 2000/2001 classification break). Average wage per job is total annual wages divided by annual average employment for the same county and year.</li>
+<li><b>Colour scales.</b> One scale per view, fixed across all periods so frames are comparable: the 5th&ndash;95th percentile of all published values shown (logarithmic for counts and totals, symmetric around zero for changes).</li>
+<li><b>Real dollars.</b> Optional; CPI-U annual averages, expressed in the dollars of the dataset's last period. Not offered for counts or percentages.</li>
+<li><b>Comparison.</b> Up to four counties; lines break where a value is missing and are never bridged; the dashed line is the median county of each period. Optional index (first period with a value = 100) compares growth, not size.</li>
+<li><b>Not available.</b> Tract or neighbourhood data; annual income, home value or rent; house-price indices; business births and deaths; tax-return migration; components of population change before 2020 (not yet independently validated for mapping).</li>
+</ul>
 <h2>Reproducing the results</h2>
 <pre><code>pip install -r requirements.txt
 pytest tests

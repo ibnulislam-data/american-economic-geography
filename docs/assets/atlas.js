@@ -42,8 +42,9 @@
     const timeBar = h("div", { class: "viz atlas-time" }, h("div", { class: "atlas-time-row" }, playBtn, h("label", { class: "atlas-time-label" }, "Time: ", stepLabel), h("label", {}, "Speed: ", spd)), slider, ends,
       h("p", { class: "src" }, "The slider offers only periods with a published value. Nothing is filled in between them. Colours use one fixed scale for all periods, so frames can be compared."));
     const mapHost = h("div", { class: "map-wrap" }); const mapBox = h("div", { class: "viz" }, h("h2", { style: "margin-top:0" }, h("span", { id: "atlas-title" }, "")), mapHost);
+    const csvBtn = h("button", { type: "button", class: "mapbtn wide" }, "Download this view (CSV)");
     const panel = h("div", { class: "viz", id: "atlas-county", "aria-live": "polite" }), cmpBox = h("div", { class: "viz", id: "atlas-compare" });
-    m.append(controls, note, timeBar, mapBox, cover, panel, cmpBox,
+    m.append(controls, note, timeBar, mapBox, cover, h("p", {}, csvBtn), panel, cmpBox,
       h("h2", {}, "Data and limits"), h("ul", { class: "tight" }, [
         "Counties only: no neighbourhood or tract data are used. Boundaries are the Census Bureau's 2017 cartographic files, so a few counties created or regrouped since (Alaska's Chugach and Copper River areas, Connecticut's planning regions) have data but no shape; searching for one says so.",
         "Employment and wages are BLS QCEW annual averages (2001–2025 NAICS; 1990–2000 SIC is a separate, non-comparable context). Population uses three separate Census estimate vintages. ACS income, home value and rent come as four non-overlapping 5-year windows with margins of error.",
@@ -72,7 +73,7 @@
     async function ensureMap() {
       if (ctrl) return ctrl;
       if (!starting) { mapHost.textContent = "Loading map…";
-        starting = window.AEGMap.create(mapHost, { base: A.BASE, rows, share: false, hash: { get: k => MC.hashGet(location.hash, k), set: setHash }, cardHtml: rowDesc,
+        starting = window.AEGMap.create(mapHost, { base: A.BASE, rows, credit: () => `Source: ${st.fam.source}. Descriptive; not causal. Boundaries: U.S. Census Bureau 2017 cartographic files.`, share: false, hash: { get: k => MC.hashGet(location.hash, k), set: setHash }, cardHtml: rowDesc,
           onTip: (ev, r) => A.tip(ev, r ? rowDesc(r) : "No data"), onTipHide: A.tipHide, onSelectChange: fp => { st.sel = fp; setHash("county", fp); renderPanel(); } }); }
       try { ctrl = await starting; } catch (e) { mapHost.textContent = "County boundaries could not be loaded (data/geo/counties-10m.json)."; starting = null; throw e; }
       return ctrl;
@@ -148,6 +149,17 @@
       }
       cmpBox.replaceChildren(...out);
     }
+
+    /* ---------- CSV of exactly what the map shows (blank = no published value; nothing is filled) ---------- */
+    csvBtn.addEventListener("click", () => {
+      const q = v => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+      const per = st.fam.steps[st.step].label, base = st.ind.type === "change" ? st.fam.steps[st.base].label : "", dollars = st.ind.real ? (st.real ? "real (CPI-U, " + st.fam.steps[st.fam.steps.length - 1].year + " dollars)" : "nominal") : "";
+      const head = ["fips", "county", "state", "dataset", "indicator", "period", "change_base_period", "dollars", "value", "margin_of_error_90", "source"];
+      const lines = [head.join(",")].concat(rows.map(r => { const v = valueOf(r.fips), mo = AC.moeAt(st.fam, st.ind, r.fips, st.step, opts());
+        return [r.fips, r.county, r.state, st.fam.label, st.ind.label, per, base, dollars, v == null ? "" : v, mo == null ? "" : mo, st.fam.source].map(q).join(","); }));
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" }));
+      a.download = ("map-explorer-" + st.fam.id + "-" + st.ind.key + "-" + per).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, "") + ".csv"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    });
 
     /* ---------- wiring ---------- */
     function fillIndicators() { indSel.replaceChildren(...st.fam.indicators.map(i => h("option", { value: i.key }, i.label))); indSel.value = st.ind.key; }

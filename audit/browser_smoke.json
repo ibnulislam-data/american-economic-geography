@@ -4,88 +4,95 @@
    "console_errors": [],
    "bad_text": [],
    "svg_count": 0,
-   "chars": 3544
+   "chars": 3697
   },
   "history.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 12,
-   "chars": 17220
+   "chars": 17629
+  },
+  "map-explorer.html": {
+   "console_errors": [],
+   "bad_text": [],
+   "svg_count": 1,
+   "chars": 3118
   },
   "explorer.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 1,
-   "chars": 7363
+   "chars": 7481
   },
   "methodology.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 0,
-   "chars": 11899
+   "chars": 14018
   },
   "sources.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 0,
-   "chars": 3763
+   "chars": 4025
   },
   "limitations.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 0,
-   "chars": 4619
+   "chars": 5155
   },
   "conclusion.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 0,
-   "chars": 9264
+   "chars": 9277
   },
   "chapters/business-dynamics.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 4701
+   "chars": 4813
   },
   "chapters/employment.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 5228
+   "chars": 5340
   },
   "chapters/future.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 0,
-   "chars": 3891
+   "chars": 3904
   },
   "chapters/geography-of-prosperity.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 5783
+   "chars": 5895
   },
   "chapters/housing-affordability.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 5887
+   "chars": 5999
   },
   "chapters/population-migration.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 8368
+   "chars": 8480
   }
  },
  "interactions": {
   "mobile_nav": {
-   "links": 13
+   "links": 14
   },
   "mobile_overflow": {
    "index.html": 375,
    "history.html": 375,
+   "map-explorer.html": 375,
    "explorer.html": 375,
    "methodology.html": 375,
    "sources.html": 375,
@@ -119,16 +126,43 @@
    "v2025"
   ],
   "series_after_pick": 2,
-  "history_map_paths": 12944,
+  "history_map_paths": 12584,
+  "map_county_shapes": 3142,
+  "map_search_first_hit": "Harris County, Texas",
+  "map_stages": {
+   "chapters/population-migration.html": 1,
+   "chapters/geography-of-prosperity.html": 1,
+   "history.html": 4
+  },
+  "atlas_datasets": [
+   "Employment and wages, 2001\u20132025 (QCEW, NAICS)",
+   "Population, 2000\u20132010 (intercensal estimates)",
+   "Population, 2010\u20132020 (intercensal estimates)",
+   "Population, 2020\u20132025 (Vintage 2025 estimates)",
+   "ACS 5-year estimates (four separate windows)",
+   "Employment and wages, 1990\u20132000 (QCEW, SIC) \u2014 separate context"
+  ],
+  "atlas_population_steps": {
+   "Population, 2000\u20132010 (interce": 11,
+   "Population, 2010\u20132020 (interce": 12,
+   "Population, 2020\u20132025 (Vintage": 7
+  },
+  "atlas_compare_limit": "Comparison full (4)",
+  "atlas_png_bytes": 1077702,
+  "atlas_csv": {
+   "rows": 3144,
+   "with_value": 3118,
+   "blank": 26
+  },
   "ch4_map_options": 7,
   "labels": [
    "Change in median home value, ACS 5-yr 2015\u201319 to 2020\u201324 (%, not inflation-adjusted)",
    "Change in median home value, ACS 5-yr 2015\u201319 to 2020\u201324 (%, real, CPI-U adjusted)"
   ],
   "not_significant_counties_on_map": 855,
-  "tooltip": "Schuyler County, New York\n+5.2%\nStatistically significant change (90%): no",
+  "tooltip": "Richland County, Ohio\n+21.4%\nStatistically significant change (90%): yes",
   "region_bars": 4,
-  "detail_chars": 3013
+  "detail_chars": 3030
  },
  "failures": []
 }

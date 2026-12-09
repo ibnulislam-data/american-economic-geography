@@ -2,7 +2,7 @@
 
 An interactive, county-level research website on where Americans, businesses, jobs and prosperity are moving, built from public Census Bureau and Bureau of Labor Statistics data. Six chapters: population migration, business dynamics, employment, housing affordability, the geography of prosperity, and a clearly labelled mechanical extrapolation.
 
-**Status: Version 1.0 release candidate on `main`. Not published: GitHub Pages is not enabled and nothing is deployed.**
+**Status: Version 1.0 release candidate on `main`. Not published: GitHub Pages is not enabled and nothing is deployed. The interactive-map upgrade below lives on the branch `feature/interactive-maps` and is not merged.**
 
 ## What the data cover (actual, not planned)
 | Source | Coverage used |
@@ -17,6 +17,9 @@ An interactive, county-level research website on where Americans, businesses, jo
 Exact counts of datasets, maps, charts and controls are in `analysis/PROJECT_INVENTORY.md` (generated from the data files and from what the browser actually renders). Accessibility, performance and integrity checks: `audit/FINAL_AUDIT.md`.
 
 **Not included in this version:** Census Business Dynamics Statistics, FHFA House Price Index, IRS Statistics of Income migration data and BEA regional data. They are listed as possible future work on the Sources page; no figure on the site comes from them. The business chapter uses QCEW establishment counts (net change only), and migration is measured with Census estimates, not tax returns.
+
+## Interactive maps (branch `feature/interactive-maps`)
+Every county map can be zoomed and panned (buttons, drag, pinch or Ctrl/Cmd+scroll, keyboard), searched by county or state name, selected by click or tap, shown full screen and saved as an image. The new **Map Explorer** page (`docs/map-explorer.html`) steps county maps through time and compares up to four counties. It offers only periods the sources publish; each dataset (QCEW 2001-2025, three Census population vintages, ACS windows, QCEW 1990-2000 as context) is separate, missing values stay missing and nothing is interpolated. County boundaries are the Census Bureau's 2017 cartographic files (via us-atlas, ISC licence), kept in `docs/data/geo/` with an audit. Counties-only: no tract data. Components of population change before 2020 are not mapped until their exports are independently validated. See `analysis/PROJECT_INVENTORY.md` (section D) and `audit/GEOMETRY_AUDIT.json`.
 
 ## How to read it
 - Nominal dollars are the default. An optional **real** view adjusts for inflation with CPI-U (the preferred R-CPI-U-RS could not be verified for 2024). The national check gives +4.7% real median household income growth versus Census's published +4.4%.

@@ -1,5 +1,14 @@
 # Changelog
 
+## Interactive map upgrade (branch `feature/interactive-maps`; NOT merged, NOT deployed)
+- **Maps:** every chapter map upgraded in place: zoom/pan (buttons, drag, pinch, Ctrl/Cmd+scroll, keyboard), county and state search, click/tap selection with a readout, shareable `#county=` links, full screen, PNG export. Touch targets are at least 44 px; plain scrolling still scrolls the page.
+- **Map Explorer** (`docs/map-explorer.html`, new): six datasets (QCEW 2001-2025, three separate Census population vintages, ACS 5-year windows, QCEW SIC 1990-2000 as context), indicator and base-year switching, optional real dollars, time slider with play/pause, selected-county panel with margins of error, comparison of up to four counties, CSV download.
+- **Geometry:** us-atlas 3.0.1 `counties-10m.json` (ISC licence; Census 2017 cartographic boundaries, 1:10m) vendored in `docs/data/geo/` with licence, attribution and sha256 (`audit/GEOMETRY_AUDIT.json`); topojson-client 3.1.0 vendored. Counties with data but no 2017 shape (Alaska 02063, 02066; Connecticut planning regions) are searchable, shown as "no map shape", never drawn.
+- **Integrity:** only published periods are offered; missing values stay missing (grey/blank); no interpolation; segments never chained; no growth across the 2000/2001 break; nominal default.
+- **Deferred:** browser location; components-of-change maps for 2000-2020 (pending independent validation of exports); address search; tract data (unavailable).
+- **Tests:** 134 pytest (was 117) plus extended browser smoke and accessibility audit.
+- No research findings, datasets or existing methodology changed.
+
 ## v1.0 repository-readiness cleanup (on `main`; `phase1-corrections` fast-forwarded to match)
 - **`real-data-audit.yml`:** the earlier failure was a shallow checkout (`git pull --rebase` on one commit gives add/add conflicts when a run starts from `main`). Now: full-history checkout; evidence is committed to the branch the run started from (`main` or `phase1-corrections`; any other branch skips the commit); only the evidence commit is replayed on top of newer commits with this run's files winning on conflict; push is never forced and retries up to five times. The other three bot workflows also got a full-history checkout.
 - **Run verified:** three dispatches from `main`; the last two committed evidence with no conflict (117 tests, browser smoke and accessibility audit passed on the runner).

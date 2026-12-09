@@ -26,9 +26,10 @@
     const list = el("ul", { class: "map-suggest", id: uid + "-list", role: "listbox", hidden: "" });
     const btn = (label, text, cls) => el("button", { type: "button", class: "mapbtn " + (cls || ""), "aria-label": label, title: label }, text);
     const zin = btn("Zoom in", "+"), zout = btn("Zoom out", "−"), reset = btn("Reset view", "Reset", "wide");
+    const fsBtn = btn("Show the map full screen", "Full screen", "wide"), pngBtn = btn("Save the current map view as an image", "Save image", "wide"); fsBtn.setAttribute("aria-pressed", "false");
     const hint = el("p", { class: "map-hint", "aria-live": "polite" }, "Drag to pan. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. Or use the buttons, or the arrow keys, + and − when the map is focused.");
     const readout = el("div", { class: "map-card", role: "status", "aria-live": "polite" });
-    const tools = el("div", { class: "map-tools" }, el("div", { class: "map-find" }, input, list), el("div", { class: "map-zoom", role: "group", "aria-label": "Map zoom" }, zin, zout, reset));
+    const tools = el("div", { class: "map-tools" }, el("div", { class: "map-find" }, input, list), el("div", { class: "map-zoom", role: "group", "aria-label": "Map controls" }, zin, zout, reset, fsBtn, pngBtn));
     const svgN = el("div", { class: "map-stage", tabindex: "0", role: "group", "aria-label": "Interactive county map. Arrow keys pan, plus and minus zoom, 0 resets. Use the search box above to select a county by name." });
     host.replaceChildren(tools, svgN, hint, readout);
 
@@ -100,6 +101,32 @@
     });
     input.addEventListener("blur", () => setTimeout(closeList, 120));
 
+    /* ---- full screen (a large working area on phones) ---- */
+    const setFull = on => { host.classList.toggle("map-full", on); document.body.classList.toggle("map-lock", on); fsBtn.textContent = on ? "Exit full screen" : "Full screen"; fsBtn.setAttribute("aria-pressed", String(on)); fsBtn.setAttribute("aria-label", on ? "Leave full screen" : "Show the map full screen"); if (on) svgN.focus(); else fsBtn.focus(); };
+    fsBtn.addEventListener("click", () => setFull(!host.classList.contains("map-full")));
+    document.addEventListener("keydown", ev => { if (ev.key === "Escape" && host.classList.contains("map-full") && list.hidden) setFull(false); });
+
+    /* ---- save the current view as a PNG: title, map as zoomed, legend, source line (drawn from what is on screen, nothing re-computed) ---- */
+    async function exportPNG() {
+      const NS = "http://www.w3.org/2000/svg", clone = svg.node().cloneNode(true); clone.setAttribute("xmlns", NS); clone.querySelectorAll(".hover").forEach(e => e.remove());
+      const css = document.createElementNS(NS, "style"); css.textContent = `.counties path{stroke:#fff;stroke-width:.3px;stroke-opacity:${cur.k >= 2.2 ? 0.8 : 0}}.mesh{fill:none;stroke:#fff;stroke-width:.8px}.selected{fill:none;stroke:#e8590c;stroke-width:2.6px}.legend text{fill:#1c2733;font-family:sans-serif}`;
+      clone.insertBefore(css, clone.firstChild); const bg = document.createElementNS(NS, "rect"); bg.setAttribute("width", W); bg.setAttribute("height", H); bg.setAttribute("fill", "#fbfaf7"); clone.insertBefore(bg, css.nextSibling);
+      clone.setAttribute("width", W); clone.setAttribute("height", H);
+      const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: "image/svg+xml;charset=utf-8" }));
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("render")); i.src = url; });
+      const sc = 2, top = 64, bot = 40, cv = document.createElement("canvas"); cv.width = W * sc; cv.height = (H + top + bot) * sc; const g = cv.getContext("2d"); g.scale(sc, sc);
+      g.fillStyle = "#fbfaf7"; g.fillRect(0, 0, W, H + top + bot); g.fillStyle = "#1c2733"; g.font = "600 22px sans-serif";
+      const words = String(describe || "County map").split(" "); let line = "", y = 30; words.forEach(w => { if (g.measureText(line + w).width > W - 40) { g.fillText(line, 20, y); line = ""; y += 26; } line += w + " "; }); g.fillText(line, 20, y);
+      g.drawImage(img, 0, top); g.font = "13px sans-serif"; g.fillStyle = "#5b6672";
+      g.fillText(((typeof o.credit === "function" ? o.credit() : o.credit) || "American Economic Geography (descriptive research; not causal). Boundaries: U.S. Census Bureau 2017 cartographic files.") + (cur.k > 1 ? "  View zoomed." : ""), 20, H + top + 24);
+      URL.revokeObjectURL(url);
+      return new Promise(res => cv.toBlob(res, "image/png"));
+    }
+    pngBtn.addEventListener("click", async () => {
+      try { const b = await exportPNG(), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = (String(describe || "map").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70) || "map") + ".png"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+      catch (e) { hint.textContent = "The image could not be created in this browser."; }
+    });
+
     /* ---- public controller ---- */
     function update(u) {
       colorOf = u.colorOf; describe = u.label || "";
@@ -110,7 +137,7 @@
     }
     const initial = o.share && o.hash ? MC.validFips(o.hash.get("county")) : null;
     if (initial) setTimeout(() => select(initial, { zoom: true, silent: true }), 0);
-    return { update, select, zoomTo: (fips) => select(fips, { zoom: true }), svg: svg.node(), reset: () => go(d3.zoomIdentity, 0), mappedCount: feats.length };
+    return { update, exportPNG, select, zoomTo: (fips) => select(fips, { zoom: true }), svg: svg.node(), reset: () => go(d3.zoomIdentity, 0), mappedCount: feats.length };
   }
   window.AEGMap = { create };
 })();

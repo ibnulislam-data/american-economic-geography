@@ -262,6 +262,29 @@ with sync_playwright() as p:
     body_ = ap.inner_text("main")
     for need in ("Counties only", "never bridged", "Nothing is filled in"):
         if need not in body_ and need.replace("never bridged", "never bridged") not in body_: fail(f"Map Explorer missing statement: {need}")
+    # ---- full screen, image export and CSV export
+    ap.goto("about:blank"); ap.goto(URL + "map-explorer.html", wait_until="networkidle"); ap.wait_for_selector(".map-stage .counties path"); ap.wait_for_timeout(1000)
+    ap.locator('button:has-text("Full screen")').click(); ap.wait_for_timeout(400)
+    if not ap.locator(".map-wrap.map-full").count(): fail("Full screen did not open")
+    if ap.locator(".map-wrap.map-full .map-stage").bounding_box()["height"] < 300: fail("full-screen map area is too small")
+    ap.keyboard.press("Escape"); ap.wait_for_timeout(300)
+    if ap.locator(".map-wrap.map-full").count() or ap.evaluate("document.body.classList.contains('map-lock')"): fail("Escape did not leave full screen")
+    with ap.expect_download(timeout=20000) as dl:
+        ap.locator('button:has-text("Save image")').click()
+    png = Path(dl.value.path()).read_bytes(); report["interactions"]["atlas_png_bytes"] = len(png)
+    if png[:8] != b"\x89PNG\r\n\x1a\n" or len(png) < 20000: fail("Save image did not produce a PNG")
+    with ap.expect_download(timeout=20000) as dl2:
+        ap.locator('button:has-text("Download this view")').click()
+    import csv as _csv, io as _io
+    txt = Path(dl2.value.path()).read_text(encoding="utf-8-sig"); rows_ = list(_csv.DictReader(_io.StringIO(txt)))
+    hist = json.loads((ROOT / "docs/data/history.json").read_text())
+    harris = next(r for r in rows_ if r["fips"] == "48201")
+    if float(harris["value"]) != hist["emp_headline"]["values"]["48201"][-1] or harris["period"] != "2025": fail(f"CSV value for Harris does not equal the published 2025 value: {harris}")
+    n_blank = sum(1 for r in rows_ if r["value"] == ""); n_have = sum(1 for r in rows_ if r["value"] != "")
+    want_have = sum(1 for r in rows_ if hist["emp_headline"]["values"].get(r["fips"]) and hist["emp_headline"]["values"][r["fips"]][-1] is not None)
+    if len(rows_) != 3144 or n_have != want_have: fail(f"CSV rows/values do not match the published data ({len(rows_)} rows, {n_have} values, expected {want_have})")
+    if any(r["value"] != "" and r["fips"] not in hist["emp_headline"]["values"] for r in rows_): fail("CSV contains a value for a county with no published series")
+    report["interactions"]["atlas_csv"] = {"rows": len(rows_), "with_value": n_have, "blank": n_blank}
     ap.close()
     # chapter 4: toggles, map redraw, sig filter, tooltip
     pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda x: errs.append(str(x))); pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)

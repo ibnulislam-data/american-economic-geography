@@ -243,6 +243,7 @@
   function homePage(ctx) {
     const st = $("#stats"), cards = $("#chapter-cards"), status = $("#status");
     cards.append(...C.map(c => h("a", { class: "card", href: "chapters/" + c.slug + ".html" }, h("small", {}, "Chapter " + c.num), h("h3", {}, c.title), h("p", {}, c.short))),
+      h("a", { class: "card", href: "map-explorer.html" }, h("small", {}, "Interactive"), h("h3", {}, "Map Explorer"), h("p", {}, "Zoom, search and step county maps through time; compare up to four counties. Only published periods are offered.")),
       h("a", { class: "card", href: "history.html" }, h("small", {}, "Long-run view"), h("h3", {}, "History: 2000\u20132025"), h("p", {}, "Employment, population, income and housing over time, with every source break shown; 1990s as separate context.")));
     if (!ctx) { status.append(noData()); return; }
     const n = ctx.S.national, w = ctx.S.windows, s = (b, t) => h("div", { class: "stat" }, h("b", {}, b), h("span", {}, t));
