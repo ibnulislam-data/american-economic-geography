@@ -64,7 +64,7 @@ def main():
                 site = hist["values"]
                 for fips, (e, m) in counties.items():
                     if fips not in site: v["county_only_in_api"] += 1; continue
-                    se, sm = site[fips][col][yi], site[fips][col + "_moe"][yi]
+                    rec_ = site[fips]; se = (rec_.get(col) or [None] * 4)[yi]; sm = (rec_.get(col + "_moe") or [None] * 4)[yi]
                     v["county_compared"] += 1
                     if (None if se is None else float(se), None if sm is None else float(sm)) != (e, m): rec["mismatches"].append(f"{w} {col} {fips}: site {se, sm} vs API {e, m}")
                 v["county_only_in_site"] = len(set(site) - set(counties))

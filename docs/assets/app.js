@@ -95,6 +95,16 @@
   }
   const NS = "#ece6d4";   /* change measured but not statistically significant at 90% */
   const mapHash = { get: k => window.MapCore.hashGet(location.hash, k), set: (k, v) => { try { history.replaceState(null, "", location.pathname + location.search + window.MapCore.hashSet(location.hash, k, v)); } catch (e) { /* non-critical */ } } };
+  /* County card extras: where this county sits among the counties on THIS map, the median county, and a link to the full profile. Ranks use only counties that have a value on this map (Connecticut and boundary-changed counties have none, so they are not ranked). */
+  function cardExtra(rows, spec, r) {
+    if (!r || spec.mode === "cat") return h("div", {}); const v = r[spec.key], CC = window.ContextCore, f = x => fmtv(spec.fmt, x);
+    const link = h("a", { href: BASE + "map-explorer.html#county=" + r.fips }, "Open this county in the Map Explorer (history, comparison, background)");
+    if (v == null || !isFinite(v)) return h("div", { class: "card-extra" }, h("p", { class: "src" }, "No published value for this county on this map, so it is not ranked."), h("p", { class: "src" }, link));
+    const vals = rows.map(x => x[spec.key]).filter(x => x != null && isFinite(x)), rk = CC.rank(vals, v), sorted = vals.slice().sort((a, b) => a - b), med = d3.quantile(sorted, .5);
+    const rel = v > med ? "higher than" : v < med ? "lower than" : "equal to";
+    return h("div", { class: "card-extra" }, h("ul", { class: "tight" }, rk ? h("li", {}, `Rank: ${CC.ord(rk.rank)} highest of ${rk.n.toLocaleString("en-US")} counties with a value on this map (1st = highest).`) : null,
+      h("li", {}, `The median county on this map has ${f(med)}; this county is ${rel} it. This compares values only and does not explain the difference.`)), h("p", { class: "src" }, link));
+  }
   function mapViz(rows, specs, S, opts) {
     opts = opts || {};
     const avail = specs.filter(s => has(rows, s.key) || (s.real && has(rows, s.real)));
@@ -110,7 +120,7 @@
       note.replaceChildren(); stage.hidden = false; curSpec = spec;
       if (!ctrl) {
         if (!starting) { stage.textContent = "Loading map\u2026"; starting = window.AEGMap.create(stage, { base: BASE, rows, share: !!opts.share, hash: mapHash, onSelect: opts.onSelect,
-          onTip: (ev, r) => tip(ev, tipHtml(curSpec, r, { label: fill(curSpec.label, S) })), onTipHide: tipHide, cardHtml: r => tipHtml(curSpec, r, { label: fill(curSpec.label, S) }) }); }
+          onTip: (ev, r) => tip(ev, tipHtml(curSpec, r, { label: fill(curSpec.label, S) })), onTipHide: tipHide, cardHtml: r => tipHtml(curSpec, r, { label: fill(curSpec.label, S) }), cardNode: r => cardExtra(rows, curSpec, r) }); }
         try { ctrl = await starting; } catch (e) { stage.textContent = "County boundaries could not be loaded (data/geo/counties-10m.json)."; starting = null; return; }
         if (spec !== curSpec) return;     /* a newer choice arrived while loading */
       }
