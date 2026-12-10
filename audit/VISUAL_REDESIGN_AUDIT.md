@@ -1,15 +1,21 @@
 # Visual redesign audit
 
-Branch `feature/visual-redesign`. Approved design: nine boards (direction, home, chapter, explorer, components, mobile, dark pages, dark parts, mobile 2).
+Branch `feature/visual-redesign` (not merged, not deployed). Approved design: nine boards (direction, home, chapter, explorer, components, mobile, dark pages, dark parts, mobile 2).
 
-## Checks run
-- pytest (164 passed), browser smoke (desktop 1280, phone 375, touch, console errors, interactions) and accessibility audit (contrast, names, focus, landmarks, targets) in both light and dark.
-- Screenshots reviewed: home, History, Regions, Methodology, Map Explorer and a chapter, desktop and 375 px, light and dark.
+## Results of the review items
+1. **Stacked cards on phones (Methodology).** The datasets table and the variable-definitions table (and any 2-3 column reference table on Methodology, Sources and Limitations) become stacked cards at <= 600 px, each cell labelled with its column name. No sideways scroll at 375 px in light or dark. Numeric tables elsewhere (regions, county tables) keep the horizontal-scroll table.
+2. **PNG export, light and dark.** The exported image uses the active scheme (background #F7F3EA light, #16130F dark), the scheme's map ramp, striped missing-value counties in dark, labels and legend readable. A defect found: the source/credit line ran off the right edge of the image; it now wraps and the canvas grows to fit. Automated in `smoke_browser.py` (background colour per scheme).
+3. **Chart and map tooltips, light and dark.** Map and History-chart tooltips appear and use a dark panel in both schemes (#16130F on #EFE9DC, 15.3:1). Automated in the smoke test (shown, contrast >= 7:1).
+4. **Final visual review.** All 14 pages at 1280 px and 375 px in light and dark (56 renders) were checked for sideways overflow and console errors (none) and reviewed as contact sheets. Fixes from the review: empty gap above the "In plain English" box on Methodology/Limitations/Sources; folded-section summaries were cramped beside the heading on phones (now a two-line header with chevron) and some ran words together (fixed).
+5. **Existing features.** Browser smoke test passes in full: navigation (desktop dropdowns, phone Menu, Escape), search and county lookup, real/nominal toggle with URL hash, significance filter, resident/county weighting, time slider and play, zoom and state names, full screen, touch tap selection, typology map tooltips, History controls, county detail panels. 164 pytest, smoke and accessibility audit pass.
 
-## Fixed during review
-- Clay text was 4.46:1 on tinted nav backgrounds; clay darkened to #A83F14.
-- Smoke test now opens the folded map section before a phone tap; the significance test uses the new not-significant colour; the audit reads textContent for links inside closed menus.
+## Earlier fixes
+- Clay text was 4.46:1 on tinted nav backgrounds; clay darkened to #A83F14. Smoke test opens the folded map section before a phone tap; audit reads textContent for links in closed menus.
 
-## Known limits
-- Colour scheme is read at load (no live switch). Dark and light were reviewed visually on the pages listed above, not every chapter at every width.
-- Fonts are OFL-licensed subsets (see `docs/assets/fonts/OFL-*.txt`).
+## Remaining limitations
+- The colour scheme is read at page load; changing the system setting needs a reload (no manual toggle by design).
+- Tooltips use the same dark panel in both schemes (a design choice, high contrast).
+- Offline test runs use a local d3 copy; maps and charts were verified with real data in the repo but not against live CDN delivery or live Census/BLS endpoints from the sandbox.
+- Not tested on real iOS/Android devices or Safari/Firefox; Chromium only, at 375 and 1280 px (other widths were not reviewed one by one).
+- Fonts are OFL subsets (`docs/assets/fonts/OFL-*.txt`); characters outside the subset fall back to system fonts.
+- Folded sections on phones are closed by default; the intro, plain-English notes and view options stay open, and links/hash targets open their section.

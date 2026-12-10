@@ -214,6 +214,8 @@
       plainBox(window.ExplainCore.explainScatter(sp.x, sp.y, fill(sp.xl, S), fill(sp.yl, S), rho, d.length, d.length - shown.length)),
       h("p", { class: "src" }, `n = ${F.int(d.length)} counties; Spearman \u03c1 = ${F.num(rho)} (descriptive association, not causation). Axes show the 1st\u201399th percentile range; ${F.int(d.length - shown.length)} outlying counties are not plotted but are included in \u03c1.`));
   }
+  /* Phone layout: reference tables (datasets, definitions, source status) become stacked cards; every cell carries its column name. */
+  const Stack = { run(root) { (root || document).querySelectorAll("main table").forEach(t => { if (t.classList.contains("stack") || t.closest("[data-nostack]")) return; const hs = [...t.querySelectorAll("thead th")].map(x => x.textContent.trim()); if (hs.length < 2 || hs.length > 3) return; t.classList.add("stack", "prose"); t.querySelectorAll("tbody tr").forEach(tr => [...tr.children].forEach((td, i) => td.setAttribute("data-label", hs[i] || ""))); }); } };
   function table(head, body, cls) {
     return h("div", { class: "scroll" }, h("table", { class: cls || "" }, h("thead", {}, h("tr", {}, head.map((t, i) => h("th", { class: i ? "n" : "" }, t)))), h("tbody", {}, body.map(r => h("tr", {}, r.map((c, i) => h("td", { class: i ? "n" : "" }, c)))))));
   }
@@ -390,7 +392,7 @@
   const KEEP_OPEN = /plain english|view options|region comparison/i;
   const Fold = (function () {
     const mq = window.matchMedia("(max-width: 760px)");
-    const summaryOf = nodes => { const p = nodes.find(n => n.nodeType === 1 && /^(P|DIV)$/.test(n.tagName) && !n.querySelector("svg,table,button,select,input,label") && n.textContent.trim().length > 30); if (!p) return ""; const t = (p.tagName === "P" ? p.textContent : Array.from(p.children).map(c => c.textContent).join(" ")).trim().replace(/\s+/g, " "); return t.length > 110 ? t.slice(0, 107).replace(/\s+\S*$/, "") + "\u2026" : t; };
+    const summaryOf = nodes => { const p = nodes.find(n => n.nodeType === 1 && /^(P|DIV)$/.test(n.tagName) && !n.querySelector("svg,table,button,select,input,label") && n.textContent.trim().length > 30); if (!p) return ""; const t = (p.tagName === "P" ? p.textContent : (w => { const o = []; while (w.nextNode()) o.push(w.currentNode.nodeValue.trim()); return o.filter(Boolean).join(" "); })(document.createTreeWalker(p, NodeFilter.SHOW_TEXT))).trim().replace(/\s+/g, " "); return t.length > 110 ? t.slice(0, 107).replace(/\s+\S*$/, "") + "\u2026" : t; };
     function wrap(h2, first) {
       if (h2.closest("details.fold") || h2.parentElement !== document.getElementById("main")) return;
       const kids = []; let n = h2.nextSibling;
@@ -423,5 +425,6 @@
       else if (PAGE === "conclusion") conclusionPage(ctx);
     } catch (e) { console.error(e); $("#main").append(h("div", { class: "note" }, "A display error occurred: " + e.message)); }
     if (["history", "explorer", "methodology", "sources", "limitations"].includes(PAGE)) Fold.start();
+    if (["methodology", "sources", "limitations"].includes(PAGE)) { Stack.run(); const mn = document.getElementById("main"); if (mn) { let tm; new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(() => Stack.run(), 50); }).observe(mn, { childList: true, subtree: true }); } }
   })();
 })();

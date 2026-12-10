@@ -127,11 +127,13 @@
       clone.setAttribute("width", W); clone.setAttribute("height", H);
       const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: "image/svg+xml;charset=utf-8" }));
       const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("render")); i.src = url; });
-      const sc = 2, top = 64, bot = 40, cv = document.createElement("canvas"); cv.width = W * sc; cv.height = (H + top + bot) * sc; const g = cv.getContext("2d"); g.scale(sc, sc);
+      const credit = ((typeof o.credit === "function" ? o.credit() : o.credit) || "American Economic Geography (descriptive research; not causal). Boundaries: U.S. Census Bureau 2017 cartographic files.") + (cur.k > 1 ? "  View zoomed." : "");
+      const mg = document.createElement("canvas").getContext("2d"); mg.font = "13px sans-serif"; const cl = []; { let ln = ""; credit.split(" ").forEach(w => { if (ln && mg.measureText(ln + " " + w).width > W - 40) { cl.push(ln); ln = w; } else ln = ln ? ln + " " + w : w; }); if (ln) cl.push(ln); }
+      const sc = 2, top = 64, bot = 16 + 20 * cl.length, cv = document.createElement("canvas"); cv.width = W * sc; cv.height = (H + top + bot) * sc; const g = cv.getContext("2d"); g.scale(sc, sc);
       g.fillStyle = TH.bg; g.fillRect(0, 0, W, H + top + bot); g.fillStyle = TH.fg; g.font = "600 22px sans-serif";
       const words = String(describe || "County map").split(" "); let line = "", y = 30; words.forEach(w => { if (g.measureText(line + w).width > W - 40) { g.fillText(line, 20, y); line = ""; y += 26; } line += w + " "; }); g.fillText(line, 20, y);
       g.drawImage(img, 0, top); g.font = "13px sans-serif"; g.fillStyle = TH.name === "dark" ? "#B3AB9A" : "#5F5A4E";
-      g.fillText(((typeof o.credit === "function" ? o.credit() : o.credit) || "American Economic Geography (descriptive research; not causal). Boundaries: U.S. Census Bureau 2017 cartographic files.") + (cur.k > 1 ? "  View zoomed." : ""), 20, H + top + 24);
+      cl.forEach((t, i) => g.fillText(t, 20, H + top + 22 + 20 * i));
       URL.revokeObjectURL(url);
       return new Promise(res => cv.toBlob(res, "image/png"));
     }

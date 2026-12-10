@@ -391,6 +391,36 @@ with sync_playwright() as p:
     pg.locator("svg path[fill]").nth(900).hover(force=True); pg.wait_for_timeout(300)
     if errs5: fail(f"typology hover error {errs5}")
 
+    # ---- redesign checks, both colour schemes: PNG export background, tooltips, stacked reference tables on phones
+    import re as _re
+    def _lum(c): f = lambda v: v / 12.92 if v <= .03928 else ((v + .055) / 1.055) ** 2.4; r, g_, b_ = [f(x / 255) for x in c]; return .2126 * r + .7152 * g_ + .0722 * b_
+    def _cr(a, b2): x, y = _lum(a), _lum(b2); return (max(x, y) + .05) / (min(x, y) + .05)
+    for scheme, want_bg in (("light", (247, 243, 234)), ("dark", (22, 19, 15))):
+        sc = b.new_context(viewport={"width": 1280, "height": 900}, color_scheme=scheme, accept_downloads=True); route_cdn(sc); sp = sc.new_page()
+        sp.goto(URL + "map-explorer.html", wait_until="networkidle"); sp.wait_for_selector(".map-stage .counties path"); sp.wait_for_timeout(800)
+        with sp.expect_download() as dl: sp.get_by_role("button", name="Save the current map view as an image").click()
+        png = ROOT / f"audit/_tmp_export_{scheme}.png"; dl.value.save_as(str(png))
+        try:
+            from PIL import Image
+            px = Image.open(png).convert("RGB").getpixel((3, 3))
+            if px != want_bg: fail(f"{scheme}: PNG export background {px} != {want_bg}")
+        except ImportError: report["interactions"]["png_check"] = "PIL missing; background not checked"
+        png.unlink(missing_ok=True)
+        sp.locator(".map-stage .counties path").nth(1500).hover(force=True); sp.wait_for_timeout(300)
+        t = sp.evaluate("(() => { const e = document.getElementById('tip'), s = getComputedStyle(e); return [s.display, s.backgroundColor, s.color, e.innerText]; })()")
+        if t[0] == "none" or not t[3].strip(): fail(f"{scheme}: map tooltip not shown")
+        elif _cr([int(v) for v in _re.findall(r"\d+", t[1])[:3]], [int(v) for v in _re.findall(r"\d+", t[2])[:3]]) < 7: fail(f"{scheme}: map tooltip contrast below 7:1")
+        sp.goto(URL + "history.html", wait_until="networkidle"); sp.wait_for_timeout(1500)
+        sp.locator("svg circle").first.hover(force=True); sp.wait_for_timeout(300)
+        if sp.evaluate("getComputedStyle(document.getElementById('tip')).display") == "none": fail(f"{scheme}: chart tooltip not shown")
+        sc.close()
+        pc = b.new_context(viewport={"width": 375, "height": 800}, color_scheme=scheme); route_cdn(pc); pp = pc.new_page()
+        pp.goto(URL + "methodology.html", wait_until="networkidle"); pp.wait_for_timeout(1200)
+        if pp.locator("table.stack[data-nostack], table.stack").count() < 2: fail(f"{scheme}: methodology tables not stacked on phone")
+        if pp.locator("table.stack td[data-label]").count() < 6: fail(f"{scheme}: stacked cells lack column labels")
+        if pp.evaluate("document.documentElement.scrollWidth") > 377: fail(f"{scheme}: methodology page scrolls sideways on phone")
+        pc.close()
+
     b.close()
 (ROOT / "audit").mkdir(exist_ok=True)
 (ROOT / "audit/browser_smoke.json").write_text(json.dumps(report, indent=1))

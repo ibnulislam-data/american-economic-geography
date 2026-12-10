@@ -8,6 +8,7 @@
 - **Maps and charts:** one shared theme (`docs/assets/theme_core.js`): clay/teal diverging ramp, sand-to-plum sequential ramp (reversed in dark), missing values grey in light and diagonal-striped in dark; legends, tooltips, PNG export and chart colours follow the scheme. Maps still never fill missing values.
 - **Phones:** long sections on History, Explorer, Methodology, Sources and Limitations are collapsible with a one-line summary; the introduction, "In plain English" notes and view options stay open; links and county selection open the fold they point to. Desktop is unchanged (always open).
 - **Accessibility:** contrast measured for both schemes (text >= 7:1, accent text >= 4.5:1, control borders and focus ring >= 3:1); `tests/test_theme_core.py` guards them.
+- **Review follow-ups:** stacked cards for reference tables on phones; PNG export credit line wraps; tests for export background, tooltips and stacked tables in both schemes.
 - **Tests:** 164 pytest, browser smoke and accessibility audit pass in light and dark. No data, sources, findings or methodology changed.
 
 ## Plain-language visualization pass (branch `feature/plain-language`, from `feature/interactive-maps`; NOT merged, NOT deployed)

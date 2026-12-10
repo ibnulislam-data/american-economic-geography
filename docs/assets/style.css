@@ -99,6 +99,7 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>summary h
 details.fold>summary .fold-sum{display:block;font:.82rem/1.4 var(--sans);color:var(--muted);margin-top:.15rem;font-weight:400}
 details.fold>summary::after{content:"";flex:0 0 auto;width:.6rem;height:.6rem;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 .9rem 0 .5rem;transition:transform .15s ease}
 details.fold[open]>summary::after{transform:rotate(225deg)}details.fold>.fold-body{padding-bottom:1rem}
+@media(max-width:760px){details.fold>summary{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:.5rem}details.fold>summary>h2{grid-column:1;margin:.3rem 0 0}details.fold>summary .fold-sum{grid-column:1;margin:0 0 .4rem}details.fold>summary::after{grid-column:2;grid-row:1/span 2}}
 @media(min-width:761px){details.fold>summary{cursor:default;pointer-events:none;min-height:0}details.fold>summary::after{display:none}details.fold{border-top:1px solid var(--rule)}details.fold>summary h2{font-size:1.75rem}details.fold>summary .fold-sum{display:none}}
 
 /* phone navigation */
@@ -113,7 +114,7 @@ details.fold[open]>summary::after{transform:rotate(225deg)}details.fold>.fold-bo
  nav.collapsible .navgroup .menu a{border-radius:0;padding:.5rem 0}.navcta{border-radius:0!important;background:none!important;color:var(--accent)!important}
 }
 @media(max-width:600px){div.ctl label{white-space:normal;flex-wrap:wrap;max-width:100%;min-width:0}div.ctl select,div.ctl input{min-width:0;max-width:100%}body{font-size:17px}h1{font-size:2rem}h2{font-size:1.5rem}.bars{grid-template-columns:1fr 1fr auto}.stat b{font-size:1.8rem}
- .scroll table.stack,table.stack{display:block}table.stack thead{display:none}table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}table.stack tr{border:1px solid var(--rule);border-radius:12px;padding:.5rem .8rem;margin:.5rem 0;background:var(--card)}table.stack td{border:0;padding:.2rem 0;display:flex;justify-content:space-between;gap:1rem;text-align:right}table.stack td::before{content:attr(data-label);font-weight:600;color:var(--muted);text-align:left}}
+ .scroll table.stack,table.stack{display:block}table.stack thead{display:none}table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}table.stack tr{border:1px solid var(--rule);border-radius:12px;padding:.5rem .8rem;margin:.5rem 0;background:var(--card)}table.stack td{border:0;padding:.2rem 0;display:flex;justify-content:space-between;gap:1rem;text-align:right}table.stack td::before{content:attr(data-label);font-weight:600;color:var(--muted);text-align:left}table.stack.prose td{display:block;text-align:left;padding:.25rem 0}table.stack.prose td::before{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}table.stack.prose td:first-child{font-weight:600}table.stack.prose td:first-child::before{display:none}}
 
 /* ---------- interactive maps (zoom, pan, search, selection) ---------- */
 .map-tools{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-start;justify-content:space-between;margin:.4rem 0}
@@ -172,7 +173,7 @@ body.map-lock{overflow:hidden}
 .map-key .sw{display:inline-block;width:.9em;height:.9em;border:1px solid currentColor;vertical-align:-.1em}
 .tip-what{font-weight:400}
 .atlas-says{margin:.6rem 0;padding:.5rem .8rem;border-left:4px solid var(--accent,#2a6f97);background:var(--ok)}.atlas-says h3{margin:.1rem 0 .3rem;font-size:1rem}
-.plain{margin:.8rem 0;padding:.8rem 1rem;border:1px solid var(--okb);border-radius:14px;background:var(--ok)}.plain h3{margin:.1rem 0 .4rem;font-size:1.05rem}.plain dt{font-weight:700;margin-top:.5rem}.plain dd{margin:.1rem 0 0}
+.plain{margin:.8rem 0;padding:.8rem 1rem;border:1px solid var(--okb);border-radius:14px;background:var(--ok)}.plain h3{margin:.1rem 0 .4rem;font-size:1.05rem}.plain h2{margin:.1rem 0 .5rem;padding-top:0;border-top:0;font-size:1.3rem}.plain dt{font-weight:700;margin-top:.5rem}.plain dd{margin:.1rem 0 0}
 
 .ctx-note{border-left:3px solid var(--accent,#1d4e89);padding:.2em .8em;margin:.8em 0}
 .ctx-tag{display:inline-block;font-size:.78em;font-weight:600;padding:.05em .5em;border:1px solid currentColor;border-radius:.8em}
