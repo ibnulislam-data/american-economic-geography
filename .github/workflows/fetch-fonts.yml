@@ -2,6 +2,9 @@ name: fetch-fonts
 # One-off, feature-branch-only: downloads Newsreader and Inter (SIL OFL) from google/fonts, subsets them to Latin
 # and commits the WOFF2 files under docs/assets/fonts/ so the site can self-host them. Never touches main.
 on:
+  push:
+    branches: [feature/visual-redesign]
+    paths: [".github/workflows/fetch-fonts.yml", "pipeline/fetch_fonts.py"]
   workflow_dispatch:
 permissions:
   contents: write
