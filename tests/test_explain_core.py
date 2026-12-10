@@ -42,3 +42,19 @@ def test_no_causal_claims_in_the_fixed_text():
     src = (ROOT / "docs/assets/explain_core.js").read_text().lower()
     for bad in ("because", "caused", "leads to", "results in", "due to", "above average", "below average", "proves"):
         assert bad not in src, bad
+
+
+def test_rank_list_and_scatter_explanations_are_computed_and_explain_the_correlation():
+    r = run("console.log(JSON.stringify(E.explainRank('pop_gain_abs',[{name:'A, X',value:900},{name:'B, Y',value:100}],v=>String(v))))")
+    assert "A, X is first (900) and B, Y is tenth (100)" in r["finding"] and "people" in r["measures"]
+    words = run("console.log(JSON.stringify([0.05,0.2,0.4,0.7,-0.6].map(E.rhoWords)))")
+    assert words == ["almost no consistent relationship", "a weak positive relationship", "a moderate positive relationship", "a strong positive relationship", "a strong negative relationship"]
+    s = run("console.log(JSON.stringify(E.explainScatter('price_to_income','pop_change_pct','Price-to-income ratio','Population change (%)',0.31,3100,42)))")
+    assert "Each dot is one county" in s["what"] and "a moderate positive relationship" in s["finding"] and "ρ = 0.31" in s["finding"]
+    assert "42 extreme counties" in s["finding"] and "does not show that one thing causes the other" in s["why"]
+
+
+def test_every_ranking_key_in_the_summary_has_an_explanation():
+    keys = list(json.loads((ROOT / "docs/data/summary.json").read_text())["rankings"])
+    out = run(f"console.log(JSON.stringify({json.dumps(keys)}.filter(k=>!E.explainRank(k,[{{name:'a',value:1}}],String))))")
+    assert out == []

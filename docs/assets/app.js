@@ -152,10 +152,11 @@
   }
 
   /* ---------- bars, scatter, tables ---------- */
-  function barList(title, list, fmt) {
+  const plainBox = e => e ? h("div", { class: "plain" }, h("h3", {}, "In plain English"), h("dl", {}, [["What am I looking at?", e.what], ["What is measured?", e.measures], ["Main finding", e.finding], ["Why it matters", e.why]].filter(x => x[1]).map(([k, v]) => [h("dt", {}, k), h("dd", {}, v)]).flat())) : null;
+  function barList(title, list, fmt, key) {
     const max = Math.max(...list.map(d => Math.abs(d.value))) || 1, g = h("div", { class: "bars" });
     list.forEach(d => g.append(h("span", {}, d.name), h("span", {}, h("div", { class: "bar" + (d.value < 0 ? " neg" : ""), style: `width:${Math.abs(d.value) / max * 100}%` })), h("span", { class: "n" }, fmtv(fmt, d.value))));
-    return h("div", { class: "viz" }, h("h3", {}, title), g);
+    return h("div", { class: "viz" }, h("h3", {}, title), g, plainBox(window.ExplainCore.explainRank(key, list, v => fmtv(fmt, v))));
   }
   function spearman(a, b) {
     const rk = v => { const ix = v.map((x, i) => [x, i]).sort((p, q) => p[0] - q[0]), r = new Array(v.length); let i = 0; while (i < ix.length) { let j = i; while (j + 1 < ix.length && ix[j + 1][0] === ix[i][0]) j++; const avg = (i + j) / 2 + 1; for (let k = i; k <= j; k++) r[ix[k][1]] = avg; i = j + 1; } return r; };
@@ -176,7 +177,8 @@
     svg.append("g").selectAll("circle").data(shown).join("circle").attr("cx", r => x(r[sp.x])).attr("cy", r => y(r[sp.y])).attr("r", 2.4).attr("fill", "var(--accent)").attr("fill-opacity", .35)
       .on("mousemove", (ev, r) => tip(ev, `<b>${r.county}, ${r.state}</b><br>${sp.xl.split("(")[0].trim()}: ${r[sp.x].toFixed(2)}<br>${sp.yl.split("(")[0].trim()}: ${r[sp.y].toFixed(2)}`)).on("mouseleave", tipHide);
     const rho = spearman(d.map(r => r[sp.x]), d.map(r => r[sp.y]));
-    return h("div", { class: "viz" }, h("h3", {}, fill(sp.yl, S) + " vs. " + fill(sp.xl, S)), svg.node(),
+    return h("div", { class: "viz" }, h("h3", {}, "Is " + fill(sp.xl, S).replace(/\s*\(.*$/, "").toLowerCase() + " related to " + fill(sp.yl, S).replace(/\s*\(.*$/, "").toLowerCase() + "?"), h("p", { class: "src" }, "Technical title: " + fill(sp.yl, S) + " vs. " + fill(sp.xl, S)), svg.node(),
+      plainBox(window.ExplainCore.explainScatter(sp.x, sp.y, fill(sp.xl, S), fill(sp.yl, S), rho, d.length, d.length - shown.length)),
       h("p", { class: "src" }, `n = ${F.int(d.length)} counties; Spearman \u03c1 = ${F.num(rho)} (descriptive association, not causation). Axes show the 1st\u201399th percentile range; ${F.int(d.length - shown.length)} outlying counties are not plotted but are included in \u03c1.`));
   }
   function table(head, body, cls) {
@@ -244,7 +246,7 @@
       if (c.maps.length || c.stats) m.append(h("h2", {}, "Interactive views"), viewBar(ctx));
       if (c.stats) m.append(statsPanel(S, c.stats));
       if (c.maps.length) m.append(h("h2", {}, "Map"), mapViz(ctx.rows, c.maps, S, { share: true }));
-      if (c.rankings.length) { m.append(h("h2", {}, "Rankings")); c.rankings.forEach(([k, t, f2]) => { if (S.rankings[k]) m.append(barList(t, S.rankings[k], f2)); }); }
+      if (c.rankings.length) { m.append(h("h2", {}, "Rankings")); c.rankings.forEach(([k, t, f2]) => { if (S.rankings[k]) m.append(barList(t, S.rankings[k], f2, k)); }); }
       c.scatters.forEach(sp => { if (!m.querySelector("h2.sc")) m.append(h("h2", { class: "sc" }, "Relationships")); m.append(scatter(ctx.rows, sp, S)); });
       if (c.special === "typology" && S.typology) {
         m.append(h("h2", {}, "Typology summary"), table(["Group", "Counties", "Share of population"], S.typology.groups.map(g => [h("span", {}, h("span", { style: `display:inline-block;width:.8em;height:.8em;background:${TYP[g.group]};margin-right:.4em` }), g.group), F.int(g.n), F.share(g.pop_share)])), corrMatrix(S));

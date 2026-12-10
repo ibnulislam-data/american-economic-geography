@@ -106,6 +106,8 @@ with sync_playwright() as p:
     if errs: fail(f"history page errors {errs[:3]}")
     # chapter notes and explorer historical record
     pg.goto(URL + "chapters/employment.html", wait_until="networkidle"); pg.wait_for_timeout(1200)
+    if pg.locator(".viz h3:has-text('related to')").count() < 1: fail("scatter plot lacks a question-style title")
+    if pg.locator(".viz .plain:has-text('Each dot is one county')").count() < 1: fail("scatter plot lacks its plain-English block")
     if "Historical context" not in pg.inner_text("main"): fail("employment chapter has no historical note")
     if True:
         pg.goto(URL + "explorer.html", wait_until="networkidle"); pg.wait_for_selector("svg path"); pg.fill('input[type="search"]', "Harris"); pg.wait_for_timeout(300)
