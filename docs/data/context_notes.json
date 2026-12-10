@@ -1,0 +1,249 @@
+{
+ "about": "Background notes shown with the maps. Each note is tagged as a documented fact, a research finding or a pointer to data this site does not include. Every source was opened and read when the note was written; the notes describe what the source says and do not claim any source explains a particular county. URLs are link-checked by pipeline/check_links.py.",
+ "retrieved": "2026-12-10",
+ "notes": [
+  {
+   "id": "pop-components",
+   "kind": "Documented fact",
+   "title": "How Census population estimates are built",
+   "text": "The Census Bureau estimates population change from three components: births, deaths and net migration. Net migration is the number of people moving into an area minus the number moving out, and it is split into domestic moves (within the United States) and international moves. Domestic migration adds up to zero for the country as a whole, so it moves people between places without changing the national total.",
+   "limits": "These are definitions of the estimates. They do not say why people moved.",
+   "sources": [
+    {
+     "title": "U.S. Census Bureau: glossary for state and county estimates",
+     "url": "https://census.gov/programs-surveys/popest/about/glossary/state-and-county.html"
+    },
+    {
+     "title": "U.S. Census Bureau: Net Migration and Population Estimates, a high-level overview",
+     "url": "https://www.census.gov/newsroom/blogs/random-samplings/2017/10/net_migration_andpo.html"
+    },
+    {
+     "title": "U.S. Census Bureau: Methods Statement, Vintage 2022 (copy hosted by CDC WONDER)",
+     "url": "https://wonder.cdc.gov/controller/pdf/Census-Bureau-Population-Estimates-Methods-Statement-v2022.pdf"
+    }
+   ]
+  },
+  {
+   "id": "vintages",
+   "kind": "Documented fact",
+   "title": "Why estimate vintages are kept separate",
+   "text": "The Census Bureau says that when it changes its methods it typically applies the new methods to the whole time series, so estimates for earlier years can change. Each release (vintage) therefore replaces the one before it. This site keeps the three population vintages in separate segments and does not join them into one line.",
+   "limits": "This explains the site's design choice. It does not say how large any revision was.",
+   "sources": [
+    {
+     "title": "U.S. Census Bureau: Annual Updates to the Data and Methodology Used to Produce Population Estimates",
+     "url": "https://www.census.gov/newsroom/blogs/random-samplings/2026/01/updates-data-methodology-population-estimates.html"
+    }
+   ]
+  },
+  {
+   "id": "qcew-coverage",
+   "kind": "Documented fact",
+   "title": "What “covered employment” includes and leaves out",
+   "text": "The BLS Quarterly Census of Employment and Wages (QCEW) counts jobs covered by state unemployment insurance and covers more than 95 percent of U.S. jobs. It leaves out the self-employed and unpaid family members, some farm and domestic workers, railroad workers covered by their own system, members of the military, elected officials and some other groups. Wages are the pay reported by employers for jobs located in the county, not the income of people who live there.",
+   "limits": "A county that has many self-employed people or many military jobs will look smaller in QCEW than its true workforce.",
+   "sources": [
+    {
+     "title": "BLS: Quarterly Census of Employment and Wages overview",
+     "url": "https://www.bls.gov/cew/overview.htm"
+    }
+   ]
+  },
+  {
+   "id": "acs-moe",
+   "kind": "Documented fact",
+   "title": "What an ACS margin of error means",
+   "text": "ACS estimates are based on a sample, so each published estimate comes with a margin of error. The Census Bureau's standard is a 90 percent confidence level: the true value is expected to fall within the estimate plus or minus the margin of error with about 90 percent confidence. To test whether two estimates really differ, the Census Bureau divides each margin of error by 1.645 to get a standard error. This site flags a change as significant only when it passes that test.",
+   "limits": "Smaller counties have larger margins. A change inside the margins of error may be noise.",
+   "sources": [
+    {
+     "title": "U.S. Census Bureau: Using ACS Estimates and Margins of Error (webinar slides)",
+     "url": "https://census.gov/content/dam/Census/programs-surveys/acs/guidance/training-presentations/20180418_MOE.pdf"
+    },
+    {
+     "title": "U.S. Census Bureau: Instructions for Applying Statistical Testing to ACS Data",
+     "url": "https://www2.census.gov/programs-surveys/acs/tech_docs/statistical_testing/2025_Instructions_for_Stat_Testing_ACS.pdf"
+    }
+   ]
+  },
+  {
+   "id": "industry-mix",
+   "kind": "Where to look next",
+   "title": "Industry mix and regional specialization",
+   "text": "BLS publishes QCEW employment by industry for every county and a statistic called the location quotient, which compares an industry's share of local jobs with its share nationwide. A value above 1 means the industry is more concentrated locally than in the country as a whole. These data are the place to look for a county's industry mix.",
+   "limits": "This site does not include industry detail, so it cannot say what drives any county's pattern. Having a concentrated industry does not by itself explain growth or decline.",
+   "sources": [
+    {
+     "title": "BLS: Location quotients explained",
+     "url": "https://www.bls.gov/cew/about-data/location-quotients-explained.htm"
+    },
+    {
+     "title": "BLS: QCEW researcher's guide",
+     "url": "https://www.bls.gov/cew/publications/researchers-guide/home.htm"
+    }
+   ]
+  },
+  {
+   "id": "urban-rural",
+   "kind": "Documented fact",
+   "title": "Urban, rural and density are defined by Census criteria that changed",
+   "text": "For the 2020 Census, an urban area must have at least 5,000 people or at least 2,000 housing units. The 2010 criteria required at least 2,500 people. Since the definition changed, urban and rural counts from different censuses are not directly comparable.",
+   "limits": "This site does not include a county density or urban-share measure.",
+   "sources": [
+    {
+     "title": "U.S. Census Bureau: Urban and Rural",
+     "url": "https://www.census.gov/programs-surveys/geography/guidance/geo-areas/urban-rural.html"
+    },
+    {
+     "title": "U.S. Census Bureau: Redefining Urban Areas Following the 2020 Census",
+     "url": "https://census.gov/newsroom/blogs/random-samplings/2022/12/redefining-urban-areas-following-2020-census.html"
+    }
+   ]
+  },
+  {
+   "id": "housing-supply",
+   "kind": "Research finding (authors state limits)",
+   "title": "Housing prices and the cost of building",
+   "text": "Glaeser and Gyourko compare housing prices with the cost of producing a home. Where prices are far above production cost, they describe the gap as a kind of regulatory tax on building. They write that the evidence suggests, but does not definitively prove, that this implicit tax is higher in many areas than the harms from new construction that it is meant to address.",
+   "limits": "This is one research team's reading of the evidence for some metropolitan areas, not a finding about any particular county on this site.",
+   "sources": [
+    {
+     "title": "Glaeser and Gyourko, The Economic Implications of Housing Supply (NBER Working Paper 23833; published in the Journal of Economic Perspectives, 2018)",
+     "url": "https://nber.org/papers/w23833"
+    }
+   ]
+  },
+  {
+   "id": "housing-migration",
+   "kind": "Research finding (possible explanation)",
+   "title": "High housing prices and who moves to high-income places",
+   "text": "Ganong and Shoag develop a model in which rising housing prices in high-income areas deter lower-skill workers from moving there, which slows the narrowing of income gaps between states. They report that a new measure of housing-supply regulation supports this channel in the data.",
+   "limits": "The results concern states and a specific mechanism. They do not show that housing prices explain any particular county's migration.",
+   "sources": [
+    {
+     "title": "Ganong and Shoag, Why Has Regional Income Convergence in the U.S. Declined? (NBER Working Paper 23609; Journal of Urban Economics, 2017)",
+     "url": "https://nber.org/papers/w23609"
+    }
+   ]
+  },
+  {
+   "id": "migration-trend",
+   "kind": "Research finding (cause unresolved)",
+   "title": "Americans move less than they used to",
+   "text": "Molloy, Smith and Wozniak find that migration within the United States has fallen since the 1980s, and that the decline is widespread across groups and distances. They report that a convincing explanation for the long decline remains elusive.",
+   "limits": "This describes the national trend over decades. It does not describe any county.",
+   "sources": [
+    {
+     "title": "Molloy, Smith and Wozniak, Internal Migration in the United States (Federal Reserve Board FEDS 2011-30; Journal of Economic Perspectives, 2011)",
+     "url": "https://www.federalreserve.gov/pubs/feds/2011/201130/201130abs.html"
+    }
+   ]
+  },
+  {
+   "id": "fhfa-hpi",
+   "kind": "Where to look next",
+   "title": "House price indexes versus median home values",
+   "text": "The FHFA House Price Index measures average price changes in sales or refinancings of the same properties over time. That is different from the ACS median home value used on this site, which is the middle value of owner-occupied homes as estimated by owners. The two can move differently.",
+   "limits": "This site does not include the FHFA index.",
+   "sources": [
+    {
+     "title": "FHFA: House Price Index frequently asked questions",
+     "url": "https://www.fhfa.gov/faqs/hpi"
+    }
+   ]
+  },
+  {
+   "id": "irs-migration",
+   "kind": "Where to look next",
+   "title": "Tax-return migration data",
+   "text": "IRS Statistics of Income publishes county-to-county migration flows based on year-to-year address changes reported on individual income tax returns. They do not cover the full population: people who do not file a return are not included.",
+   "limits": "This site does not include IRS migration data, so it cannot compare them with Census estimates.",
+   "sources": [
+    {
+     "title": "IRS Statistics of Income: U.S. population migration data",
+     "url": "https://www.irs.gov/statistics/soi-tax-stats-migration-data"
+    },
+    {
+     "title": "IRS: Migration Data Users Guide (2022-2023)",
+     "url": "https://www.irs.gov/pub/irs-soi/2223inpublicmigdoc.pdf"
+    }
+   ]
+  },
+  {
+   "id": "bea-county",
+   "kind": "Where to look next",
+   "title": "County GDP and personal income",
+   "text": "The Bureau of Economic Analysis publishes GDP by county, with industry detail, and personal income by county. Personal income is income received by a county's residents from all sources before taxes, excluding capital gains.",
+   "limits": "This site does not include BEA data. Personal income counts where people live; QCEW wages count where jobs are located.",
+   "sources": [
+    {
+     "title": "BEA: GDP by County",
+     "url": "https://bea.gov/data/gdp/gdp-by-county"
+    },
+    {
+     "title": "BEA: GDP by County and Personal Income by County, 2025 (news release)",
+     "url": "https://www.bea.gov/sites/default/files/2026-12/lagdppi1226.pdf"
+    }
+   ]
+  }
+ ],
+ "by_family": {
+  "pop": [
+   "pop-components",
+   "vintages",
+   "migration-trend",
+   "irs-migration",
+   "urban-rural"
+  ],
+  "qcew": [
+   "qcew-coverage",
+   "industry-mix",
+   "bea-county",
+   "urban-rural"
+  ],
+  "sic": [
+   "qcew-coverage",
+   "industry-mix"
+  ],
+  "acs": [
+   "acs-moe",
+   "housing-supply",
+   "housing-migration",
+   "fhfa-hpi",
+   "bea-county"
+  ]
+ },
+ "by_chapter": {
+  "population-migration": [
+   "pop-components",
+   "vintages",
+   "migration-trend",
+   "irs-migration"
+  ],
+  "business-dynamics": [
+   "qcew-coverage",
+   "industry-mix"
+  ],
+  "employment": [
+   "qcew-coverage",
+   "industry-mix",
+   "bea-county"
+  ],
+  "housing-affordability": [
+   "acs-moe",
+   "housing-supply",
+   "housing-migration",
+   "fhfa-hpi"
+  ],
+  "geography-of-prosperity": [
+   "acs-moe",
+   "housing-migration",
+   "bea-county",
+   "urban-rural"
+  ],
+  "future": [
+   "vintages",
+   "migration-trend"
+  ]
+ }
+}

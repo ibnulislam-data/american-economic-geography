@@ -152,6 +152,18 @@
   }
 
   /* ---------- bars, scatter, tables ---------- */
+  /* Background notes (docs/data/context_notes.json): cited general background, tagged by evidence type. Never specific to one county. */
+  let notesP; const loadNotes = () => notesP || (notesP = fetch(BASE + "data/context_notes.json").then(r => r.ok ? r.json() : null).catch(() => null));
+  function noteEl(n) {
+    return h("div", { class: "ctx-note" }, h("p", {}, h("span", { class: "ctx-tag" }, n.kind), " ", h("b", {}, n.title)), h("p", {}, n.text), n.limits ? h("p", { class: "src" }, h("b", {}, "Limits: "), n.limits) : null,
+      h("p", { class: "src" }, h("b", {}, "Sources: "), n.sources.map((s, i) => [i ? "; " : "", h("a", { href: s.url, rel: "noopener" }, s.title)]).flat()));
+  }
+  async function notesBox(kind, key, opts) {
+    const d = await loadNotes(); if (!d) return null;
+    const ids = (d[kind] && d[kind][key]) || []; const list = ids.map(id => d.notes.find(n => n.id === id)).filter(Boolean); if (!list.length) return null;
+    const body = [h("p", { class: "src" }, "General background from the cited sources. It is not specific to the selected place and does not explain it. Each note says what kind of evidence it is."), ...list.map(noteEl)];
+    return opts && opts.open === false ? h("details", { class: "ctx-notes" }, h("summary", {}, "Background and evidence (general, not specific to this county)"), ...body) : h("div", { class: "ctx-notes" }, h("h2", {}, "Background reading"), ...body);
+  }
   const plainBox = e => e ? h("div", { class: "plain" }, h("h3", {}, "In plain English"), h("dl", {}, [["What am I looking at?", e.what], ["What is measured?", e.measures], ["Main finding", e.finding], ["Why it matters", e.why]].filter(x => x[1]).map(([k, v]) => [h("dt", {}, k), h("dd", {}, v)]).flat())) : null;
   function barList(title, list, fmt, key) {
     const max = Math.max(...list.map(d => Math.abs(d.value))) || 1, g = h("div", { class: "bars" });
@@ -259,6 +271,7 @@
       }
     }
     m.append(h("h2", {}, "Caveats"), h("ul", { class: "tight" }, c.caveats.map(t => h("li", {}, t))));
+    const nb = h("div", {}); m.append(nb); notesBox("by_chapter", c.slug).then(e => { if (e) nb.replaceWith(e); });
     const p = C[i - 1], n = C[i + 1];
     m.append(h("div", { class: "pager" }, p ? h("a", { href: p.slug + ".html" }, "\u2190 " + p.title) : h("a", { href: "../index.html" }, "\u2190 Overview"), n ? h("a", { href: n.slug + ".html" }, n.title + " \u2192") : h("a", { href: "../conclusion.html" }, "Conclusion \u2192")));
   }
@@ -325,7 +338,7 @@
     C.forEach(c => { if (!has(ctx.rows, c.needs[0]) || c.special === "scenario") return; r.append(h("h3", {}, `${c.num}. ${c.title}`), h("ul", { class: "tight" }, c.findings(ctx).map(t => h("li", { html: t })))); });
   }
 
-  const AEG = { plainBox, h, table, tip, tipHide, mapViz, barList, VIEW, setView, onView, BASE, loadHistory };
+  const AEG = { notesBox, loadNotes, noteEl, plainBox, h, table, tip, tipHide, mapViz, barList, VIEW, setView, onView, BASE, loadHistory };
   (async function () {
     const ctx = await loadData(); shell(ctx); const ld = document.getElementById("loading"); if (ld) ld.remove();
     try {
@@ -334,6 +347,7 @@
       else if (PAGE === "explorer") explorerPage(ctx);
       else if (PAGE === "map-explorer") { if (!ctx) $("#main").append(noData()); else await window.renderAtlas(ctx, AEG); }
       else if (PAGE === "history") { if (!ctx) $("#main").append(noData()); else await window.renderHistory(ctx, AEG); }
+      else if (PAGE === "sources") { const host = $("#background-notes"); if (host) loadNotes().then(d => { if (!d) return; host.append(h("p", { class: "src" }, d.about), ...d.notes.map(noteEl)); }); }
       else if (PAGE === "methodology") { methodPage(ctx); if (ctx) methodExtras(ctx); }
       else if (PAGE === "conclusion") conclusionPage(ctx);
     } catch (e) { console.error(e); $("#main").append(h("div", { class: "note" }, "A display error occurred: " + e.message)); }

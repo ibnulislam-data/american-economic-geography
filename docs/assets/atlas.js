@@ -130,7 +130,7 @@
     }
     const tbl = (head, body) => A.table(head, body);
     function renderPanel() {
-      const fp = st.sel, r = fp && byFips.get(fp);
+      const fp = st.sel, r = fp && byFips.get(fp), notesHost = h("span", {});
       if (!r) { panel.replaceChildren(h("h2", { style: "margin-top:0" }, "Selected county"), h("p", { class: "src" }, "Click or tap a county, or search for one above the map, to see its values for every period and to add it to a comparison.")); return; }
       const v = valueOf(fp), mo = AC.moeAt(st.fam, st.ind, fp, st.step, opts()), stt = D.status && D.status[fp];
       const cf = window.ContextCore.panelFacts({ AC, fam: st.fam, ind: st.ind, fips, fp, step: st.step, opts: opts(), fmt, status: D.status, stateFips: fp.slice(0, 2), stateName: r.state });
@@ -147,7 +147,8 @@
           cf.state && cf.state.value != null ? `${r.state}, counties combined: ${fmt(cf.state.value)} (${cf.state.n} of ${cf.state.total} counties with the needed values).` : (cf.state && cf.state.unavailable && cf.country && cf.country.value != null ? `${r.state}: ${cf.state.unavailable}` : null)].filter(Boolean).map(x => h("li", {}, x))),
           cf.trendNote ? h("p", { class: "src" }, cf.trendNote) : null),
         spark(fp, 360, 90), stt && HC.STATUS_TEXT[stt] && stt !== "stable_fips_no_documented_change" ? h("div", { class: "note" }, HC.STATUS_TEXT[stt]) : null,
-        h("details", {}, h("summary", {}, "Values for every period (text alternative to the chart)"), tbl(["Period", "Value"], rowsT)), add].filter(Boolean));
+        h("details", {}, h("summary", {}, "Values for every period (text alternative to the chart)"), tbl(["Period", "Value"], rowsT)), notesHost, add].filter(Boolean));
+      A.notesBox("by_family", st.fam.kind === "pop" ? "pop" : st.fam.kind === "acs" ? "acs" : "qcew", { open: false }).then(e => { if (e && panel.contains(notesHost)) notesHost.replaceWith(e); });
     }
     function renderCompare() {
       const picks = st.cmp.filter(f => byFips.has(f)); syncHash();

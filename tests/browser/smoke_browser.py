@@ -299,6 +299,13 @@ with sync_playwright() as p:
     body_ = ap.inner_text("main")
     for need in ("Counties only", "never bridged", "Nothing is filled in"):
         if need not in body_ and need.replace("never bridged", "never bridged") not in body_: fail(f"Map Explorer missing statement: {need}")
+    ap.wait_for_selector(".ctx-notes", state="attached", timeout=5000)
+    if ap.locator(".ctx-notes .ctx-note").count() < 2: fail("county panel is missing the background notes")
+    if "not specific to the selected place" not in ap.locator(".ctx-notes").first.text_content(): fail("panel notes lack the general-background statement")
+    ap.goto("about:blank"); ap.goto(URL + "sources.html", wait_until="networkidle"); ap.wait_for_selector("#background-notes .ctx-note", timeout=5000)
+    if ap.locator("#background-notes .ctx-note a").count() < 12: fail("Sources page is missing note links")
+    ap.goto("about:blank"); ap.goto(URL + "chapters/housing-affordability.html", wait_until="networkidle"); ap.wait_for_selector(".ctx-notes .ctx-note", timeout=5000)
+    ap.goto("about:blank"); ap.goto(URL + "map-explorer.html#set=pop-v2025&ind=pop_chg&t=4&base=1&county=48201", wait_until="networkidle"); ap.wait_for_selector(".map-stage .counties path"); ap.wait_for_timeout(1000)
     # ---- full screen, image export and CSV export
     ap.goto("about:blank"); ap.goto(URL + "map-explorer.html", wait_until="networkidle"); ap.wait_for_selector(".map-stage .counties path"); ap.wait_for_timeout(1000)
     ap.locator('button:has-text("Full screen")').click(); ap.wait_for_timeout(400)

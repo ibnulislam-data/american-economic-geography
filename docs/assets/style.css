@@ -120,3 +120,7 @@ body.map-lock{overflow:hidden}
 .tip-what{font-weight:400}
 .atlas-says{margin:.6rem 0;padding:.5rem .8rem;border-left:4px solid var(--accent,#2a6f97);background:rgba(42,111,151,.07)}.atlas-says h3{margin:.1rem 0 .3rem;font-size:1rem}
 .plain{margin:.8rem 0;padding:.6rem .9rem;border:1px solid var(--rule,#ddd);border-radius:8px;background:rgba(0,0,0,.025)}.plain h3{margin:.1rem 0 .4rem;font-size:1.05rem}.plain dt{font-weight:700;margin-top:.5rem}.plain dd{margin:.1rem 0 0}
+
+.ctx-note{border-left:3px solid var(--accent,#1d4e89);padding:.2em .8em;margin:.8em 0}
+.ctx-tag{display:inline-block;font-size:.78em;font-weight:600;padding:.05em .5em;border:1px solid currentColor;border-radius:.8em}
+.ctx-notes{margin:1em 0}
