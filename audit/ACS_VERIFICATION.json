@@ -22,9 +22,9 @@
           "moe_label": null
         }
       },
-      "state_compared": 106,
-      "county_compared": 3260,
-      "county_only_in_api": 78,
+      "state_compared": 159,
+      "county_compared": 9429,
+      "county_only_in_api": 234,
       "county_only_in_site": 13
     },
     "2010-2014": {
@@ -49,9 +49,9 @@
           "moe_label": null
         }
       },
-      "state_compared": 106,
-      "county_compared": 5614,
-      "county_only_in_api": 156,
+      "state_compared": 159,
+      "county_compared": 9426,
+      "county_only_in_api": 234,
       "county_only_in_site": 14
     },
     "2015-2019": {
@@ -76,9 +76,9 @@
           "moe_label": null
         }
       },
-      "state_compared": 106,
-      "county_compared": 3305,
-      "county_only_in_api": 78,
+      "state_compared": 159,
+      "county_compared": 9426,
+      "county_only_in_api": 234,
       "county_only_in_site": 14
     },
     "2020-2024": {
@@ -103,18 +103,13 @@
           "moe_label": null
         }
       },
-      "state_compared": 106,
-      "county_compared": 3694,
-      "county_only_in_api": 78,
+      "state_compared": 159,
+      "county_compared": 9432,
+      "county_only_in_api": 234,
       "county_only_in_site": 12
     }
   },
   "mismatches": [],
-  "problems": [
-    "2009 compare: KeyError('med_home_value')",
-    "2014 compare: KeyError('med_home_value')",
-    "2019 compare: KeyError('med_home_value')",
-    "2024 compare: KeyError('med_home_value')"
-  ],
+  "problems": [],
   "n_mismatches": 0
 }
