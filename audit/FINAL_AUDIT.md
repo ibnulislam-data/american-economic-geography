@@ -102,3 +102,6 @@ Stronger portfolio (no new scope proposed here, only options): add an About/How-
 
 ## Addendum: interactive map upgrade (feature branch only)
 Developed on `feature/interactive-maps`; `main` and `phase1-corrections` untouched; nothing merged or deployed. Geometry licence, vintage (2017), size (842 KB raw) and checksum verified in `audit/GEOMETRY_AUDIT.json`. 134 tests, browser smoke and accessibility audit pass locally (offline, vendored geometry) and on the runner for the earlier phases; the final runner dispatch is recorded in the release report. Limits: 2017 boundaries; Chugach and Copper River (02063, 02066) and Connecticut planning regions have data but no shape; ACS values are 5-year windows, not annual.
+
+## Addendum: plain-language pass (feature branch only)
+See `audit/PLAIN_LANGUAGE_AUDIT.md`. Nothing merged or deployed.

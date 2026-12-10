@@ -1,5 +1,15 @@
 # Changelog
 
+## Plain-language visualization pass (branch `feature/plain-language`, from `feature/interactive-maps`; NOT merged, NOT deployed)
+- **Maps and legends:** every map has a plain key (lightest, middle and darkest colour in the measure's units; linear or log; all periods or the selected one; capping stated; percentile detail in an expandable note), state abbreviations and dark state borders with a "State names" toggle, and tooltips giving county, state, measure, value, unit and period. No "above/below average" wording unless an average or median was calculated.
+- **Explanations:** "In plain English" blocks (what you are looking at, what is measured, main finding, why it matters) under maps, ranking lists, scatter plots, History charts, the Regions & Counties tables and the Methodology/Limitations pages; question-style titles; findings are computed from the data and avoid causal wording.
+- **County panels:** plain-English measure, rank among comparable counties, median county, trend, comparison box; the chapter-map card gained rank, median county and a link to the Map Explorer.
+- **State and U.S. comparison (new data):** published ACS 5-year medians and margins of error for U.S. and 50 states, DC, PR (`pipeline/state_national_acs.py`, `docs/data/acs_state_us.json`). Never averaged from counties. `pipeline/verify_acs.py` re-requests every county, state and U.S. value from the Census API: 0 differences (`audit/ACS_VERIFICATION.json`). Dollar-year wording follows the Census labels.
+- **Background notes:** 12 cited notes (`docs/data/context_notes.json`) in the county panel, chapters and Sources page, tagged documented fact / research finding / data pointer, each with stated limits.
+- **Accessibility:** colour-vision review (simulated protan/deutan/tritan); comparison lines also differ by dash pattern and marker shape.
+- **Tests:** 159 pytest plus extended browser smoke (including 375 px checks) and accessibility audit.
+- No existing data, sources, findings or methodology were changed; Connecticut and boundary-change exclusions and segment separation are unchanged.
+
 ## Interactive map upgrade (branch `feature/interactive-maps`; NOT merged, NOT deployed)
 - **Maps:** every chapter map upgraded in place: zoom/pan (buttons, drag, pinch, Ctrl/Cmd+scroll, keyboard), county and state search, click/tap selection with a readout, shareable `#county=` links, full screen, PNG export. Touch targets are at least 44 px; plain scrolling still scrolls the page.
 - **Map Explorer** (`docs/map-explorer.html`, new): six datasets (QCEW 2001-2025, three separate Census population vintages, ACS 5-year windows, QCEW SIC 1990-2000 as context), indicator and base-year switching, optional real dollars, time slider with play/pause, selected-county panel with margins of error, comparison of up to four counties, CSV download.

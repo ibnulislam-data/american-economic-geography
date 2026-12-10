@@ -21,6 +21,9 @@ Exact counts of datasets, maps, charts and controls are in `analysis/PROJECT_INV
 ## Interactive maps (branch `feature/interactive-maps`)
 Every county map can be zoomed and panned (buttons, drag, pinch or Ctrl/Cmd+scroll, keyboard), searched by county or state name, selected by click or tap, shown full screen and saved as an image. The new **Map Explorer** page (`docs/map-explorer.html`) steps county maps through time and compares up to four counties. It offers only periods the sources publish; each dataset (QCEW 2001-2025, three Census population vintages, ACS windows, QCEW 1990-2000 as context) is separate, missing values stay missing and nothing is interpolated. County boundaries are the Census Bureau's 2017 cartographic files (via us-atlas, ISC licence), kept in `docs/data/geo/` with an audit. Counties-only: no tract data. Components of population change before 2020 are not mapped until their exports are independently validated. See `analysis/PROJECT_INVENTORY.md` (section D) and `audit/GEOMETRY_AUDIT.json`.
 
+## Plain-language layer (branch `feature/plain-language`, not merged)
+Every map has a plain-English key, tooltips and county panels state measure, value, unit and period, and charts carry question titles and "In plain English" blocks. Income, home-value and rent comparisons with the state and U.S. use the Census Bureau's published medians (verified against the API; see `audit/ACS_VERIFICATION.json`). Cited background notes are in `docs/data/context_notes.json`. See `audit/PLAIN_LANGUAGE_AUDIT.md`.
+
 ## How to read it
 - Nominal dollars are the default. An optional **real** view adjusts for inflation with CPI-U (the preferred R-CPI-U-RS could not be verified for 2024). The national check gives +4.7% real median household income growth versus Census's published +4.4%.
 - Summaries show the **typical county** and the **typical resident** (population-weighted); they can differ.

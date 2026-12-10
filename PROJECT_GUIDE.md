@@ -42,6 +42,9 @@ python pipeline/build_data.py
 python -m http.server --directory docs     # open http://localhost:8000
 ```
 
+## Plain-language layer (feature/plain-language)
+`legend_core.js` (keys), `explain_core.js` (plain-English findings), `context_core.js` (ranks, state/U.S. comparison), `docs/data/context_notes.json` (cited notes), `docs/data/acs_state_us.json` (published state/U.S. ACS medians; export with `pipeline/export_acs_state_us.py`; verify with `pipeline/verify_acs.py`).
+
 ## Change history
 
 See `CHANGELOG.md` (Phase 1 corrections) and `analysis/INFLATION_ADJUSTMENT.md` (CPI adjustment method; the optional real-dollar view is implemented).
