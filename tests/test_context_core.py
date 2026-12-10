@@ -76,3 +76,30 @@ def test_no_causal_or_average_language_in_context_text():
     src = (ROOT / "docs/assets/context_core.js").read_text().lower()
     for bad in ("because of", "caused by", "above average", "below average", "due to the"):
         assert bad not in src, bad
+
+
+def test_acs_state_us_comparison_uses_published_values_and_is_hand_checkable():
+    T = json.loads((ROOT / "docs/data/acs_state_us.json").read_text())
+    import csv
+    rows = list(csv.DictReader(open(ROOT / "data/context/acs5_state_us.csv")))
+    us = [r for r in rows if r["geo_level"] == "us" and r["window"] == "2020-2024"][0]
+    assert T["us"]["med_income"][3] == int(us["med_income"]) and T["us"]["med_income_moe"][3] == int(us["med_income_moe"])
+    ga = [r for r in rows if r["geo_id"] == "13" and r["window"] == "2015-2019"][0]
+    assert T["states"]["13"]["med_rent"][2] == int(ga["med_rent"])
+    out = node("""const T=require(%s); const c=X.acsCompare({key:'med_income',step:3,v:80000,moe:1000,T,stateFips:'13',stateName:'Georgia',fmt});
+      const d=X.acsCompare({key:'med_income',step:3,v:T.us.med_income[3]+500,moe:1000,T,stateFips:'13',stateName:'Georgia',fmt});
+      const m=X.acsCompare({key:'med_income',step:3,v:80000,moe:1000,T,stateFips:'99',stateName:'Nowhere',fmt});
+      console.log(JSON.stringify({c,d,m}))""" % json.dumps(str(ROOT / "docs/data/acs_state_us.json")))
+    assert len(out["c"]["lines"]) == 2 and "Georgia median" in out["c"]["lines"][0] and "United States median" in out["c"]["lines"][1]
+    assert "not averages of counties" in out["c"]["note"] and "2020-2024" in out["c"]["note"] and "inflation-adjusted" in out["c"]["note"]
+    assert "do not show a clear difference" in out["d"]["lines"][1]            # gap of 500 is inside the 1,000 margin of error
+    assert any("no official state estimate" in u for u in out["m"]["unavailable"])
+    text = json.dumps(out).lower()
+    assert "because" not in text and "caused" not in text
+
+
+def test_exported_state_table_has_every_state_and_no_county_derived_values():
+    T = json.loads((ROOT / "docs/data/acs_state_us.json").read_text())
+    assert len(T["states"]) == 52 and T["windows"] == ["2005-2009", "2010-2014", "2015-2019", "2020-2024"]
+    src = (ROOT / "pipeline/export_acs_state_us.py").read_text()
+    assert "counties" not in src.split('"""')[2] and "mean(" not in src and ".median(" not in src      # copies published values only

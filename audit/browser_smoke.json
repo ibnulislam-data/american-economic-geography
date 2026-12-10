@@ -22,13 +22,13 @@
    "console_errors": [],
    "bad_text": [],
    "svg_count": 1,
-   "chars": 8729
+   "chars": 10609
   },
   "methodology.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 0,
-   "chars": 14018
+   "chars": 17835
   },
   "sources.html": {
    "console_errors": [],
@@ -40,7 +40,7 @@
    "console_errors": [],
    "bad_text": [],
    "svg_count": 0,
-   "chars": 5155
+   "chars": 6661
   },
   "conclusion.html": {
    "console_errors": [],
@@ -103,7 +103,8 @@
    "chapters/future.html": 375,
    "chapters/geography-of-prosperity.html": 375,
    "chapters/housing-affordability.html": 375,
-   "chapters/population-migration.html": 375
+   "chapters/population-migration.html": 375,
+   "map-explorer.html#set=acs&ind=med_income&t=3&county=13121&cmp=13121,48201,17031": 375
   },
   "naics_x_ticks": [
    2005,

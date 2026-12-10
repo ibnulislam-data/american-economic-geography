@@ -9,6 +9,7 @@
 
 <div class="kicker">Limitations</div>
 <h1>Limitations and Research Caveats</h1>
+<div class="plain"><h3>In plain English</h3><p>The site describes where things changed and by how much. It cannot say why. Survey numbers have uncertainty that is larger for small counties, different sources cover different years, and some places cannot be compared over time because their boundaries or codes changed. Where the data cannot support a statement, the site leaves it out.</p></div>
 <ul>
 <li><b>Descriptive, not causal.</b> The analysis documents patterns. It does not identify causes, and correlations here can reflect confounding, reverse causality or composition.</li>
 <li><b>Estimates, not counts.</b> Census population estimates and their migration components are model-based. ACS figures are survey estimates with sampling error, which is larger in small counties. County tooltips and profiles show 90% margins of error for income, home value and rent, and a significance filter greys out changes that cannot be distinguished from sampling noise.</li>
@@ -28,6 +29,9 @@
 <li><b>Historical employment panels are restricted.</b> They contain only counties with stable codes and boundaries and an observation every year; Connecticut and counties with documented boundary changes are excluded, and county sums do not equal national employment because QCEW has unallocated rows from 2001.</li>
 
 <li><b>Not yet included.</b> IRS migration data, BDS dynamics, FHFA price indexes, BEA income and industry composition, and the author's existing research files.</li>
+<li><b>State and U.S. comparisons.</b> The state and national income, home value and rent figures are the Census Bureau's published medians for the same 5-year window as the county value. Household income is in inflation-adjusted dollars of the window's last year and home value and rent are in dollars as labelled by the Census Bureau, so comparisons are valid within a window and not across windows without the real view. A county is part of its state, so a formal significance test between them is not valid; the panel uses a conservative margin-of-error rule of thumb. Connecticut's former counties have no 2020&ndash;2024 values to compare.</li>
+<li><b>Background notes are general.</b> The cited notes describe what published sources say about data definitions and general research. They do not explain any one county's pattern, and some point to data (such as FHFA, BEA or IRS series) that this site does not include.</li>
+<li><b>Colour and legends.</b> Colour scales are clipped at the 5th and 95th percentiles, so the darkest and lightest colours include every value beyond those points. Colour is never the only signal: tooltips, the county panel and text alternatives give the numbers.</li>
 </ul>
 </main>
 <div id="site-footer"></div>

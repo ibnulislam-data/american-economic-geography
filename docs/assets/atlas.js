@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   const AC = window.AtlasCore, MC = window.MapCore, HC = window.HC, NOFILL = "#cfcfcf", LIMIT = 4;
-  const PALETTE = ["#0b4f6c", "#b5532a", "#3b7d23", "#7b3fa0"];
+  const PALETTE = ["#0b4f6c", "#b5532a", "#3b7d23", "#7b3fa0"], DASH = ["", "8 4", "2 3", "10 3 2 3"], SYM = [d3.symbolCircle, d3.symbolSquare, d3.symbolTriangle, d3.symbolDiamond], GLYPH = ["\u25CF", "\u25A0", "\u25B2", "\u25C6"];  /* colour is never the only cue: each line also has its own dash pattern and marker shape */
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   window.renderAtlas = async function (ctx, A) {
@@ -12,6 +12,7 @@
     m.append(h("div", { class: "kicker" }, "Interactive"), h("h1", {}, "Map Explorer"),
       h("p", { class: "lede" }, "Step through county data over time, switch indicators, and compare places. Every frame shows only values the sources actually publish."));
     const status = h("p", { class: "note", role: "status" }, "Loading the historical county data…"); m.append(status);
+    let ACST = null; try { const tr = await fetch(A.BASE + "data/acs_state_us.json"); if (tr.ok) ACST = await tr.json(); } catch (e) { ACST = null; }
     let D; try { D = await A.loadHistory(); } catch (e) { status.textContent = "The historical data could not be loaded: " + e.message; return; }
     status.remove();
     const cpi = (ctx.hist && ctx.hist.cpi_u_annual_avg) || {}, fams = AC.families(D, ctx.hist || {}), rows = ctx.rows, byFips = new Map(rows.map(r => [r.fips, r])), fips = rows.map(r => r.fips);
@@ -134,6 +135,8 @@
       if (!r) { panel.replaceChildren(h("h2", { style: "margin-top:0" }, "Selected county"), h("p", { class: "src" }, "Click or tap a county, or search for one above the map, to see its values for every period and to add it to a comparison.")); return; }
       const v = valueOf(fp), mo = AC.moeAt(st.fam, st.ind, fp, st.step, opts()), stt = D.status && D.status[fp];
       const cf = window.ContextCore.panelFacts({ AC, fam: st.fam, ind: st.ind, fips, fp, step: st.step, opts: opts(), fmt, status: D.status, stateFips: fp.slice(0, 2), stateName: r.state });
+      const ac = st.fam.kind === "acs" && st.real ? { lines: [], unavailable: ["Not shown in the inflation-adjusted view: official state and U.S. medians are published only as released, so they are compared with the county only in the as-published view. Switch off \u201creal dollars\u201d to compare."], note: null } : st.fam.kind === "acs" ? window.ContextCore.acsCompare({ key: st.ind.key, step: st.step, v, moe: mo, T: ACST, stateFips: fp.slice(0, 2), stateName: r.state, fmt }) : null;
+      const acsBox = ac ? h("div", { class: "atlas-says" }, h("h3", {}, "Compared with the state and the U.S."), h("ul", { class: "tight" }, [...ac.lines, ...ac.unavailable].map(x => h("li", {}, x))), ac.note ? h("p", { class: "src" }, ac.note) : null) : null;
       const rowsT = st.fam.steps.map((s, i) => { const x = valueOf(fp, i), mm = AC.moeAt(st.fam, st.ind, fp, i, opts()); return [s.label, x == null ? "—" : fmt(x) + (mm != null ? " ± " + fmt(mm) : "")]; });
       const add = h("button", { type: "button", class: "mapbtn wide" }, st.cmp.includes(fp) ? "In the comparison" : st.cmp.length >= LIMIT ? `Comparison full (${LIMIT})` : "Add to comparison");
       add.disabled = st.cmp.includes(fp) || st.cmp.length >= LIMIT; add.addEventListener("click", () => { st.cmp.push(fp); syncHash(); renderPanel(); renderCompare(); });
@@ -142,18 +145,18 @@
         h("p", { class: "src" }, h("b", {}, "What this measures: "), cf.measure),
         h("div", { class: "atlas-says" }, h("h3", {}, "How this county compares"), h("ul", { class: "tight" }, [
           "Rank: " + cf.rankText, cf.medianText,
-          cf.country && cf.country.unavailable ? "State and U.S. comparison: not shown. " + cf.country.unavailable + (st.fam.kind === "acs" ? " Official state and national ACS medians have not been added to the site yet." : "") : null,
-          cf.country && cf.country.value != null ? `All counties in this dataset combined: ${fmt(cf.country.value)} (${cf.country.n.toLocaleString("en-US")} of ${cf.country.total.toLocaleString("en-US")} counties; Puerto Rico, Connecticut and counties with documented boundary changes are left out; not an official national figure).` : null,
-          cf.state && cf.state.value != null ? `${r.state}, counties combined: ${fmt(cf.state.value)} (${cf.state.n} of ${cf.state.total} counties with the needed values).` : (cf.state && cf.state.unavailable && cf.country && cf.country.value != null ? `${r.state}: ${cf.state.unavailable}` : null)].filter(Boolean).map(x => h("li", {}, x))),
+          st.fam.kind === "acs" ? null : (cf.country && cf.country.unavailable ? "State and U.S. comparison: not shown. " + cf.country.unavailable : null),
+          st.fam.kind === "acs" ? null : cf.country && cf.country.value != null ? `All counties in this dataset combined: ${fmt(cf.country.value)} (${cf.country.n.toLocaleString("en-US")} of ${cf.country.total.toLocaleString("en-US")} counties; Puerto Rico, Connecticut and counties with documented boundary changes are left out; not an official national figure).` : null,
+          st.fam.kind === "acs" ? null : cf.state && cf.state.value != null ? `${r.state}, counties combined: ${fmt(cf.state.value)} (${cf.state.n} of ${cf.state.total} counties with the needed values).` : (cf.state && cf.state.unavailable && cf.country && cf.country.value != null ? `${r.state}: ${cf.state.unavailable}` : null)].filter(Boolean).map(x => h("li", {}, x))),
           cf.trendNote ? h("p", { class: "src" }, cf.trendNote) : null),
-        spark(fp, 360, 90), stt && HC.STATUS_TEXT[stt] && stt !== "stable_fips_no_documented_change" ? h("div", { class: "note" }, HC.STATUS_TEXT[stt]) : null,
+        acsBox ? acsBox : null, spark(fp, 360, 90), stt && HC.STATUS_TEXT[stt] && stt !== "stable_fips_no_documented_change" ? h("div", { class: "note" }, HC.STATUS_TEXT[stt]) : null,
         h("details", {}, h("summary", {}, "Values for every period (text alternative to the chart)"), tbl(["Period", "Value"], rowsT)), notesHost, add].filter(Boolean));
       A.notesBox("by_family", st.fam.kind === "pop" ? "pop" : st.fam.kind === "acs" ? "acs" : "qcew", { open: false }).then(e => { if (e && panel.contains(notesHost)) notesHost.replaceWith(e); });
     }
     function renderCompare() {
       const picks = st.cmp.filter(f => byFips.has(f)); syncHash();
       const chips = picks.map((f, i) => { const b = h("button", { type: "button", class: "mapbtn", "aria-label": `Remove ${byFips.get(f).county}, ${byFips.get(f).state} from the comparison` }, "✕"); b.addEventListener("click", () => { st.cmp = st.cmp.filter(x => x !== f); renderCompare(); renderPanel(); });
-        return h("li", { class: "atlas-chip" }, h("span", { class: "sw", style: `background:${PALETTE[i]}` }), `${byFips.get(f).county}, ${byFips.get(f).state}`, b); });
+        return h("li", { class: "atlas-chip" }, h("span", { class: "sw", style: `background:${PALETTE[i]}` }), h("span", { "aria-hidden": "true", style: `color:${PALETTE[i]}` }, GLYPH[i] + " "), `${byFips.get(f).county}, ${byFips.get(f).state}`, b); });
       const idxCb = h("input", { type: "checkbox" }); idxCb.checked = st.index && st.ind.type !== "change"; idxCb.disabled = st.ind.type === "change"; idxCb.addEventListener("change", () => { st.index = idxCb.checked; renderCompare(); });
       const out = [h("h2", { style: "margin-top:0" }, "Compare counties"), h("p", { class: "src" }, `Add up to ${LIMIT} counties from the selected-county panel. Lines break where a value is not published; they are never bridged. The dashed line is the median county for each period.`),
         h("ul", { class: "atlas-chips" }, chips.length ? chips : [h("li", { class: "src" }, "No counties added yet.")]),
@@ -170,7 +173,7 @@
           svg.append("g").attr("transform", `translate(${mg.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(v => index ? d3.format(",.0f")(v) : fmt(v)));
           const ln = d3.line().defined(d => d != null).x((d, i) => x(i)).y(d => y(d));
           if (med) svg.append("path").attr("fill", "none").attr("stroke", "currentColor").attr("stroke-opacity", .55).attr("stroke-dasharray", "5 4").attr("stroke-width", 1.5).attr("d", ln(med));
-          ser.forEach((s, i) => { svg.append("path").attr("fill", "none").attr("stroke", PALETTE[i]).attr("stroke-width", 2.4).attr("d", ln(s)); svg.selectAll(null).data(s.map((v, j) => [v, j]).filter(d => d[0] != null)).join("circle").attr("cx", d => x(d[1])).attr("cy", d => y(d[0])).attr("r", 2.8).attr("fill", PALETTE[i]); });
+          ser.forEach((s, i) => { svg.append("path").attr("fill", "none").attr("stroke", PALETTE[i]).attr("stroke-width", 2.4).attr("stroke-dasharray", DASH[i] || null).attr("d", ln(s)); svg.selectAll(null).data(s.map((v, j) => [v, j]).filter(d => d[0] != null)).join("path").attr("transform", d => `translate(${x(d[1])},${y(d[0])})`).attr("d", d3.symbol().type(SYM[i]).size(34)).attr("fill", PALETTE[i]); });
           svg.append("line").attr("x1", x(st.step)).attr("x2", x(st.step)).attr("y1", mg.t).attr("y2", ht - mg.b).attr("stroke", "#e8590c").attr("stroke-width", 1.2).attr("stroke-dasharray", "2 3");
         }
         out.push(svg.node());

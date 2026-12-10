@@ -58,6 +58,27 @@
     out.trendNote = fam.kind === "pop" ? "Population values come from separate Census estimate vintages; this trend covers only the vintage selected above." : fam.kind === "acs" ? "ACS values are 5-year windows that do not overlap, not yearly data." : "";
     return out;
   }
+  /* ACS state and U.S. comparison. The state/U.S. numbers are the Census Bureau's own published medians (docs/data/acs_state_us.json);
+     they are never computed from county values. c = { key, step, v, moe, T (acs_state_us.json), stateFips, stateName, fmt } */
+  const DOLLAR = { med_income: "inflation-adjusted dollars of the last year of the window (Census wording)", med_home_value: "dollars (Census wording; no inflation adjustment is stated)", med_rent: "dollars per month (Census wording; no inflation adjustment is stated)" };
+  function acsCompare(c) {
+    const T = c.T, out = { lines: [], note: null, unavailable: [] };
+    if (!T || !T.us || !T.us[c.key]) { out.unavailable.push("Official state and U.S. medians are not loaded."); return out; }
+    const win = T.windows[c.step], f = c.fmt, v = c.v, moe = c.moe, name = c.stateName || "the state";
+    const one = (label, rec) => {
+      const e = rec && rec[c.key] ? rec[c.key][c.step] : null, m = rec && rec[c.key + "_moe"] ? rec[c.key + "_moe"][c.step] : null;
+      if (!num(e)) { out.unavailable.push(`${label}: the Census Bureau publishes no value for this period.`); return; }
+      if (!num(v)) { out.lines.push(`${label} median: ${f(e)}${num(m) ? " \u00b1 " + f(m) : ""} (no published county value to compare).`); return; }
+      const d = diff(v, e, false), same = Math.abs(v - e) < 0.5;
+      let t = `${label} median: ${f(e)}${num(m) ? " \u00b1 " + f(m) : ""}. This county is ${same ? "equal to it" : d.dir + " by " + f(Math.abs(d.abs)) + (d.pct != null ? " (" + Math.abs(d.pct).toFixed(0) + "%)" : "")}.`;
+      if (!same && num(moe) && Math.abs(v - e) <= moe) t += " That gap is no larger than this county's own margin of error, so the data do not show a clear difference.";
+      out.lines.push(t);
+    };
+    if (c.stateFips && T.states && T.states[c.stateFips]) one(name, T.states[c.stateFips]); else out.unavailable.push(`${name}: no official state estimate is available for this county's state.`);
+    one("United States", T.us);
+    out.note = `Same ACS release for county, state and U.S. (${win}); the state and U.S. figures are the Census Bureau's own published medians, not averages of counties. Dollars: ${DOLLAR[c.key] || "dollars"}. Margins of error are 90%. The comparison shows how values differ and does not explain why.`;
+    return out;
+  }
   /* Text for the comparison box. picks = [{ fp, name, v (value at step), s (series), st (status) }]. */
   function compareFacts(c) {
     const { AC, fam, ind, picks, step, fmt, opts, fips, status } = c, isPct = ind.fmt === "pct", lines = [], notes = [];
@@ -79,6 +100,6 @@
     if (cm) notes.push(cm);
     return { lines, notes };
   }
-  const api = { MEASURE, rank, ord, diff, aggregate, panelFacts, compareFacts, STABLE };
+  const api = { acsCompare, DOLLAR, MEASURE, rank, ord, diff, aggregate, panelFacts, compareFacts, STABLE };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.ContextCore = api;
 })(typeof window !== "undefined" ? window : globalThis);

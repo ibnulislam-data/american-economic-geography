@@ -62,6 +62,16 @@ with sync_playwright() as p:
         sw = mp.evaluate("document.documentElement.scrollWidth"); report["interactions"]["mobile_overflow"][page_name] = sw
         if sw > 377: fail(f"{page_name}: scrolls sideways at 375px (scrollWidth {sw})")
         mp.close()
+    for hp in ("map-explorer.html#set=acs&ind=med_income&t=3&county=13121&cmp=13121,48201,17031", "chapters/housing-affordability.html", "explorer.html", "sources.html", "methodology.html"):
+        mp = mctx.new_page(); mp.goto(URL + hp, wait_until="networkidle"); mp.wait_for_timeout(1800)
+        sw = mp.evaluate("document.documentElement.scrollWidth"); report["interactions"]["mobile_overflow"][hp] = sw
+        if sw > 377: fail(f"{hp}: scrolls sideways at 375px (scrollWidth {sw})")
+        wide = mp.evaluate("[...document.querySelectorAll('main *')].filter(e => e.getBoundingClientRect().right > 377 && !e.closest('table,.tablewrap,svg,.map-wrap,pre,details:not([open])')).map(e => e.tagName + '.' + e.className).slice(0, 5)")
+        if wide: fail(f"{hp}: elements wider than the phone screen: {wide}")
+        if hp.startswith("map-explorer"):
+            if "Compared with the state and the U.S." not in mp.inner_text("#atlas-county"): fail("mobile: ACS state/U.S. comparison missing")
+            mp.screenshot(path="/tmp/mobile_explorer.png", full_page=False); mp.locator("#atlas-county").screenshot(path="/tmp/mobile_panel.png")
+        mp.close()
     mctx.close()
     # ---- History view: segment boundaries, source separation, filters, county comparison, real toggle
     pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda x: errs.append(str(x))); pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
@@ -302,6 +312,11 @@ with sync_playwright() as p:
     body_ = ap.inner_text("main")
     for need in ("Counties only", "never bridged", "Nothing is filled in"):
         if need not in body_ and need.replace("never bridged", "never bridged") not in body_: fail(f"Map Explorer missing statement: {need}")
+    ap.goto("about:blank"); ap.goto(URL + "map-explorer.html#set=acs&ind=med_income&t=3&county=13121", wait_until="networkidle"); ap.wait_for_selector(".map-stage .counties path"); ap.wait_for_timeout(1200)
+    pt = ap.inner_text("#atlas-county")
+    for need in ("Compared with the state and the U.S.", "Georgia median", "United States median", "not averages of counties", "2020-2024"):
+        if need not in pt: fail(f"ACS state/U.S. comparison missing: {need}")
+    if "have not been added" in pt: fail("stale 'not added yet' text still shown")
     ap.wait_for_selector(".ctx-notes", state="attached", timeout=5000)
     if ap.locator(".ctx-notes .ctx-note").count() < 2: fail("county panel is missing the background notes")
     if "not specific to the selected place" not in ap.locator(".ctx-notes").first.text_content(): fail("panel notes lack the general-background statement")
