@@ -325,7 +325,7 @@
     C.forEach(c => { if (!has(ctx.rows, c.needs[0]) || c.special === "scenario") return; r.append(h("h3", {}, `${c.num}. ${c.title}`), h("ul", { class: "tight" }, c.findings(ctx).map(t => h("li", { html: t })))); });
   }
 
-  const AEG = { h, table, tip, tipHide, mapViz, barList, VIEW, setView, onView, BASE, loadHistory };
+  const AEG = { plainBox, h, table, tip, tipHide, mapViz, barList, VIEW, setView, onView, BASE, loadHistory };
   (async function () {
     const ctx = await loadData(); shell(ctx); const ld = document.getElementById("loading"); if (ld) ld.remove();
     try {

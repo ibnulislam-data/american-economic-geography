@@ -68,6 +68,9 @@ with sync_playwright() as p:
     pg.goto(URL + "history.html", wait_until="networkidle"); pg.wait_for_selector('svg.hist-chart[data-block="naics"]', timeout=30000)
     def ticks(sel):
         return pg.locator(sel + " g.tick text").evaluate_all("els => els.map(e => e.textContent)")
+    if pg.locator(".plain").count() < 4: fail(f"History page should explain its charts in plain English (found {pg.locator('.plain').count()} blocks)")
+    hp = pg.locator(".plain").first.text_content()
+    if "Every line starts at 100" not in hp or "Main finding" not in hp: fail("History employment explanation is missing its index explanation or finding")
     nav = ticks('svg.hist-chart[data-block="naics"]'); sic = ticks('svg.hist-chart[data-block="sic"]')
     xs = lambda L: [int(t) for t in L if t and t.strip().isdigit() and len(t.strip()) == 4]
     report["interactions"]["naics_x_ticks"] = xs(nav); report["interactions"]["sic_x_ticks"] = xs(sic)
