@@ -1,0 +1,32 @@
+name: state-national-acs
+# Pipeline-only, feature-branch-only: pulls state and U.S. ACS 5-year medians (the Census Bureau's own published values)
+# into data/context/ and writes audit/STATE_US_ACS_AUDIT.json. Not used by the website until the author reviews the output.
+on:
+  push:
+    branches: [feature/plain-language]
+    paths: [".github/workflows/state-national-acs.yml", "pipeline/state_national_acs.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  pull:
+    if: github.ref == 'refs/heads/feature/plain-language'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pandas requests
+      - run: python pipeline/state_national_acs.py 2>&1 | tee audit/state_us_acs_run_log.txt
+      - name: Commit to the feature branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/context audit/STATE_US_ACS_AUDIT.json audit/state_us_acs_run_log.txt
+          git commit -m "State and U.S. ACS medians pulled and audited (automated) [skip ci]" || exit 0
+          for i in 1 2 3; do git fetch origin feature/plain-language && git rebase -X theirs origin/feature/plain-language && git push origin HEAD:refs/heads/feature/plain-language && exit 0; sleep 5; done; exit 1
