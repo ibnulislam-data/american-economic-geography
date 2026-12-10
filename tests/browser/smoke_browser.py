@@ -317,6 +317,7 @@ with sync_playwright() as p:
     for need in ("Compared with the state and the U.S.", "Georgia median", "United States median", "not averages of counties", "2020-2024"):
         if need not in pt: fail(f"ACS state/U.S. comparison missing: {need}")
     if "have not been added" in pt: fail("stale 'not added yet' text still shown")
+    if "null" in ap.inner_text(".map-card"): fail("Map Explorer county card shows stray 'null' text")
     ap.wait_for_selector(".ctx-notes", state="attached", timeout=5000)
     if ap.locator(".ctx-notes .ctx-note").count() < 2: fail("county panel is missing the background notes")
     if "not specific to the selected place" not in ap.locator(".ctx-notes").first.text_content(): fail("panel notes lack the general-background statement")

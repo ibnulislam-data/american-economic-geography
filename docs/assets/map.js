@@ -77,8 +77,8 @@
       opt = opt || {}; sel = fips && by.has(fips) || (fips && shape.has(fips)) ? fips : null;
       const f = sel && shape.get(sel); selP.attr("d", f ? path(f) : null);
       const r = sel && by.get(sel);
-      if (!sel) readout.replaceChildren(); else readout.replaceChildren(el("div", { class: "map-card-body", html: r ? o.cardHtml(r) : `<b>${sel}</b><br>No data row for this county.` }), r && o.cardNode ? o.cardNode(r) : null,
-        el("button", { type: "button", class: "mapbtn wide", "aria-label": "Clear the selected county" }, "Clear selection"));
+      if (!sel) readout.replaceChildren(); else readout.replaceChildren(...[el("div", { class: "map-card-body", html: r ? o.cardHtml(r) : `<b>${sel}</b><br>No data row for this county.` }), r && o.cardNode ? o.cardNode(r) : null,
+        el("button", { type: "button", class: "mapbtn wide", "aria-label": "Clear the selected county" }, "Clear selection")].filter(Boolean));
       const cb = readout.querySelector("button"); if (cb) cb.addEventListener("click", () => select(null));
       if (f && opt.zoom) go(toTr(MC.fitTransform(path.bounds(f), W, H, 0.5, 1, 9)), 650);
       if (o.share && o.hash) o.hash.set("county", sel);
