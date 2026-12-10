@@ -34,20 +34,22 @@ def fetch(y, geo, key):
     u = f"https://api.census.gov/data/{y}/acs/acs5?get=NAME,{','.join(ACS_VARS)}&for={geo}&key={key}"
     for i in range(4):
         try:
-            r = requests.get(u, headers=UA, timeout=120); r.raise_for_status(); return r.json()
+            r = requests.get(u, headers=UA, timeout=120)
+            if r.status_code != 200: raise RuntimeError(f"HTTP {r.status_code}: {r.text[:120]!r}")
+            return r.json()
         except Exception:
             if i == 3: raise
             time.sleep(5 * (i + 1))
 
 def main():
-    key = os.environ.get("CENSUS_API_KEY", ""); frames, rec = [], {"windows": {}, "problems": []}
+    key = os.environ.get("CENSUS_API_KEY", "").strip(); frames, rec = [], {"windows": {}, "problems": []}
     for y in YEARS:
         for geo, level in (("us:*", "us"), ("state:*", "state")):
             try:
                 t = tidy(fetch(y, geo, key), y, level); frames.append(t)
                 rec["windows"][f"{y-4}-{y}_{level}"] = {"rows": len(t), "missing_income": int(t.med_income.isna().sum())}
             except Exception as e:
-                rec["problems"].append(f"{y} {level}: {repr(e)[:200].replace(key, '***') if key else repr(e)[:200]}")
+                rec["problems"].append(f"{y} {level}: {(repr(e)[:200].replace(key, '***') if key else repr(e)[:200])}")
     if frames:
         df = pd.concat(frames); OUT.mkdir(parents=True, exist_ok=True); df.to_csv(OUT / "acs5_state_us.csv", index=False)
         rec["rows"] = len(df); rec["us_income"] = {w: float(df[(df.geo_level == "us") & (df.window == w)].med_income.iloc[0]) for w in sorted(df.window.unique())

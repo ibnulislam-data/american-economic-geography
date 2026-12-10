@@ -27,6 +27,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/context audit/STATE_US_ACS_AUDIT.json audit/state_us_acs_run_log.txt
+          git add audit/STATE_US_ACS_AUDIT.json audit/state_us_acs_run_log.txt
+          [ -d data/context ] && git add data/context || true
           git commit -m "State and U.S. ACS medians pulled and audited (automated) [skip ci]" || exit 0
           for i in 1 2 3; do git fetch origin feature/plain-language && git rebase -X theirs origin/feature/plain-language && git push origin HEAD:refs/heads/feature/plain-language && exit 0; sleep 5; done; exit 1
