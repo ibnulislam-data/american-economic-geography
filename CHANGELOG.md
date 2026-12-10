@@ -1,5 +1,35 @@
 # Changelog
 
+## Visual redesign (branch `feature/visual-redesign`, from `feature/plain-language`; NOT merged, NOT deployed)
+- **Identity:** bright, colourful light mode is the primary look (warm paper, clay, teal, sand, plum); the automatic dark mode is a matching alternative and does not limit the light palette. No manual toggle; the scheme is read at page load, so changing the system setting needs a reload.
+- **Type:** Newsreader (headings, prose) and Inter (controls, tables, notes), self-hosted as subset WOFF2 in `docs/assets/fonts/` with their OFL licences (`pipeline/fetch_fonts.py`); no external font requests.
+- **Home page:** map-first hero with a headline, plain explanation and a live county population-change map and key; "Start the story" and "Explore every county" buttons; Map Explorer promo.
+- **Navigation:** the same 14 links, grouped into "Chapters" and "Method & sources" menus plus History, Regions & Counties and an "Explore the map" button; phones keep the Menu button.
+- **Maps and charts:** one shared theme (`docs/assets/theme_core.js`): clay/teal diverging ramp, sand-to-plum sequential ramp (reversed in dark), missing values grey in light and diagonal-striped in dark; legends, tooltips, PNG export and chart colours follow the scheme. Maps still never fill missing values.
+- **Phones:** long sections on History, Explorer, Methodology, Sources and Limitations are collapsible with a one-line summary; the introduction, "In plain English" notes and view options stay open; links and county selection open the fold they point to. Desktop is unchanged (always open).
+- **Accessibility:** contrast measured for both schemes (text >= 7:1, accent text >= 4.5:1, control borders and focus ring >= 3:1); `tests/test_theme_core.py` guards them.
+- **Review follow-ups:** stacked cards for reference tables on phones; PNG export credit line wraps; tests for export background, tooltips and stacked tables in both schemes.
+- **Tests:** 164 pytest, browser smoke and accessibility audit pass in light and dark. No data, sources, findings or methodology changed.
+
+## Plain-language visualization pass (branch `feature/plain-language`, from `feature/interactive-maps`; NOT merged, NOT deployed)
+- **Maps and legends:** every map has a plain key (lightest, middle and darkest colour in the measure's units; linear or log; all periods or the selected one; capping stated; percentile detail in an expandable note), state abbreviations and dark state borders with a "State names" toggle, and tooltips giving county, state, measure, value, unit and period. No "above/below average" wording unless an average or median was calculated.
+- **Explanations:** "In plain English" blocks (what you are looking at, what is measured, main finding, why it matters) under maps, ranking lists, scatter plots, History charts, the Regions & Counties tables and the Methodology/Limitations pages; question-style titles; findings are computed from the data and avoid causal wording.
+- **County panels:** plain-English measure, rank among comparable counties, median county, trend, comparison box; the chapter-map card gained rank, median county and a link to the Map Explorer.
+- **State and U.S. comparison (new data):** published ACS 5-year medians and margins of error for U.S. and 50 states, DC, PR (`pipeline/state_national_acs.py`, `docs/data/acs_state_us.json`). Never averaged from counties. `pipeline/verify_acs.py` re-requests every county, state and U.S. value from the Census API: 0 differences (`audit/ACS_VERIFICATION.json`). Dollar-year wording follows the Census labels.
+- **Background notes:** 12 cited notes (`docs/data/context_notes.json`) in the county panel, chapters and Sources page, tagged documented fact / research finding / data pointer, each with stated limits.
+- **Accessibility:** colour-vision review (simulated protan/deutan/tritan); comparison lines also differ by dash pattern and marker shape.
+- **Tests:** 159 pytest plus extended browser smoke (including 375 px checks) and accessibility audit.
+- No existing data, sources, findings or methodology were changed; Connecticut and boundary-change exclusions and segment separation are unchanged.
+
+## Interactive map upgrade (branch `feature/interactive-maps`; NOT merged, NOT deployed)
+- **Maps:** every chapter map upgraded in place: zoom/pan (buttons, drag, pinch, Ctrl/Cmd+scroll, keyboard), county and state search, click/tap selection with a readout, shareable `#county=` links, full screen, PNG export. Touch targets are at least 44 px; plain scrolling still scrolls the page.
+- **Map Explorer** (`docs/map-explorer.html`, new): six datasets (QCEW 2001-2025, three separate Census population vintages, ACS 5-year windows, QCEW SIC 1990-2000 as context), indicator and base-year switching, optional real dollars, time slider with play/pause, selected-county panel with margins of error, comparison of up to four counties, CSV download.
+- **Geometry:** us-atlas 3.0.1 `counties-10m.json` (ISC licence; Census 2017 cartographic boundaries, 1:10m) vendored in `docs/data/geo/` with licence, attribution and sha256 (`audit/GEOMETRY_AUDIT.json`); topojson-client 3.1.0 vendored. Counties with data but no 2017 shape (Alaska 02063, 02066; Connecticut planning regions) are searchable, shown as "no map shape", never drawn.
+- **Integrity:** only published periods are offered; missing values stay missing (grey/blank); no interpolation; segments never chained; no growth across the 2000/2001 break; nominal default.
+- **Deferred:** browser location; components-of-change maps for 2000-2020 (pending independent validation of exports); address search; tract data (unavailable).
+- **Tests:** 134 pytest (was 117) plus extended browser smoke and accessibility audit.
+- No research findings, datasets or existing methodology changed.
+
 ## v1.0 repository-readiness cleanup (on `main`; `phase1-corrections` fast-forwarded to match)
 - **`real-data-audit.yml`:** the earlier failure was a shallow checkout (`git pull --rebase` on one commit gives add/add conflicts when a run starts from `main`). Now: full-history checkout; evidence is committed to the branch the run started from (`main` or `phase1-corrections`; any other branch skips the commit); only the evidence commit is replayed on top of newer commits with this run's files winning on conflict; push is never forced and retries up to five times. The other three bot workflows also got a full-history checkout.
 - **Run verified:** three dispatches from `main`; the last two committed evidence with no conflict (117 tests, browser smoke and accessibility audit passed on the runner).

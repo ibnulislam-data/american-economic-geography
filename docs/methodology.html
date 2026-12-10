@@ -9,6 +9,18 @@
 
 <div class="kicker">Technical documentation</div>
 <h1>Methodology and Data Documentation</h1>
+<div class="plain"><h2>In plain English</h2>
+<p>This page explains where every number on the site comes from and how it was handled. The short version: the site uses public data from the U.S. Census Bureau and the Bureau of Labor Statistics, shows the numbers as published, leaves gaps as gaps instead of guessing, and describes patterns without claiming to know their causes.</p>
+<details><summary>Plain-language glossary</summary><dl>
+<dt>ACS (American Community Survey)</dt><dd>A yearly Census Bureau survey of households. The 5-year version pools five years of answers so that small counties have enough responses. Its numbers are estimates, not exact counts.</dd>
+<dt>Margin of error</dt><dd>How far an estimate could be from the true value because only a sample was surveyed. The site uses the Census standard of 90% confidence: the true value is expected to lie within the estimate plus or minus the margin about nine times out of ten.</dd>
+<dt>QCEW (Quarterly Census of Employment and Wages)</dt><dd>A Bureau of Labor Statistics count of jobs and wages reported by employers covered by unemployment insurance. It counts jobs by where the work is located, not where workers live.</dd>
+<dt>Median</dt><dd>The middle value when everything is lined up from smallest to largest. Half are higher and half are lower. A median is not an average and cannot be rebuilt from county medians.</dd>
+<dt>Nominal and real dollars</dt><dd>Nominal dollars are the amounts as published. Real dollars adjust earlier amounts for general price increases so that they can be compared with later ones.</dd>
+<dt>Vintage</dt><dd>One release of the Census population estimates. A new vintage can revise earlier years, so vintages are never joined into one line.</dd>
+<dt>Percentile and clipped colour scale</dt><dd>The 5th percentile is the value that 5% of counties fall below. Map colours run from the 5th to the 95th percentile so a few extreme counties do not wash out the rest; those extreme counties get the end colour and keep their true values in the tooltip.</dd>
+<dt>FIPS code</dt><dd>The five-digit number that identifies each county, used to match records between sources.</dd>
+<dt>Spearman correlation</dt><dd>A measure of whether two lists tend to rise together. It describes a pattern and says nothing about cause.</dd></dl></details></div>
 <h2>Technology stack</h2>
 <ul class="tight">
 <li><b>Python 3 (pandas, NumPy, requests)</b> retrieves, cleans, merges and summarises the data (<code>pipeline/build_data.py</code>).</li>
@@ -64,6 +76,30 @@
 <li><b>Geography:</b> a county-year comparability table classifies every code (Connecticut not comparable; Broomfield, Bedford, Clifton Forge, Oglala Lakota, Kusilvak, Valdez-Cordova and Alaska changes flagged). Nothing is allocated or imputed.</li>
 <li><b>Validation:</b> see <code>audit/HISTORICAL_VALIDATION.md</code>, <code>audit/HISTORICAL_BUILD_REPORT.md</code> and <code>analysis/QCEW_BREAK_2000_2001.md</code>.</li>
 </ul>
+<h2>Interactive maps: boundaries, time and comparison</h2>
+<ul class="tight">
+<li><b>Boundaries.</b> County shapes are the Census Bureau's 2017 cartographic boundary files (1:10,000,000), redistributed by us-atlas 3.0.1 (ISC licence) and stored unchanged in the repository with a checksum. Where a county was created or recoded after 2017 the data table, not the shape, is authoritative: such counties are searchable but not drawn, and the maps say so.</li>
+<li><b>Time.</b> The Map Explorer steps through a dataset only at periods the source publishes. A county with no published value in a period is grey in that period; nothing is interpolated, carried forward or estimated. Employment and wages (QCEW, NAICS) are annual 2001&ndash;2025; population comes from three separate Census estimate vintages (2000&ndash;2010, 2010&ndash;2020, 2020&ndash;2025) that are never joined; ACS income, home value and rent are four non-overlapping 5-year windows, not annual data; QCEW 1990&ndash;2000 (SIC) is separate context and is never combined with the 2001+ series.</li>
+<li><b>Change since a base period.</b> Computed only between two published values of the same dataset, forward in time, with the same guards as the History view (no growth across the 2000/2001 classification break). Average wage per job is total annual wages divided by annual average employment for the same county and year.</li>
+<li><b>Colour scales.</b> One scale per view, fixed across all periods so frames are comparable: the 5th&ndash;95th percentile of all published values shown (logarithmic for counts and totals, symmetric around zero for changes).</li>
+<li><b>Real dollars.</b> Optional; CPI-U annual averages, expressed in the dollars of the dataset's last period. Not offered for counts or percentages.</li>
+<li><b>Comparison.</b> Up to four counties; lines break where a value is missing and are never bridged; the dashed line is the median county of each period. Optional index (first period with a value = 100) compares growth, not size.</li>
+<li><b>Not available.</b> Tract or neighbourhood data; annual income, home value or rent; house-price indices; business births and deaths; tax-return migration; components of population change before 2020 (not yet independently validated for mapping).</li>
+</ul>
+<h2>State and U.S. comparisons for income, home value and rent</h2>
+<div class="plain"><h2>In plain English</h2><p>When the county panel says a county's income is higher or lower than its state's or the nation's, the state and national figures are the numbers the Census Bureau itself published for the whole state or country. They are not averages of county numbers.</p></div>
+<ul class="tight">
+<li><b>Source and tables.</b> ACS 5-year estimates from the Census Data API: B19013 (median household income), B25077 (median home value), B25064 (median gross rent), each with its published 90% margin of error. County, state and U.S. figures come from the same release for each of the four windows (2005&ndash;2009, 2010&ndash;2014, 2015&ndash;2019, 2020&ndash;2024), so periods and variable definitions match.</li>
+<li><b>No aggregation.</b> A median of county medians is not the state median, so none is computed. County medians are never averaged or population-weighted. Totals such as population and jobs may be summed over counties, and the panel labels these &ldquo;counties combined&rdquo; and says how many counties are included.</li>
+<li><b>Dollar years.</b> The Census Bureau labels household income as &ldquo;inflation-adjusted dollars&rdquo; of the last year of the window (for example 2024 dollars for 2020&ndash;2024). Home value and gross rent are labelled simply &ldquo;dollars&rdquo; with no inflation adjustment stated. The site applies no further adjustment. Because county, state and U.S. values come from the same release they share the same dollar year, so comparisons within a window are like for like. Values from different windows are in different dollars; use the optional real view only to compare across windows.</li>
+<li><b>Margins of error.</b> Shown for the county and for the state and U.S. when published. When the gap between a county and the state or U.S. is no larger than the county's own margin of error, the panel says the data do not show a clear difference. This is a conservative rule of thumb, not a formal test, because a county is part of its state.</li>
+<li><b>Unavailable or non-comparable.</b> If the Census Bureau publishes no value, the panel says so. Connecticut's former counties have values for 2005&ndash;2019 only; its 2020&ndash;2024 geography (planning regions) is not matched to them. State and U.S. medians are shown only for the as-published view, not in the inflation-adjusted view. Counties are never ranked against places whose geography is not comparable.</li>
+<li><b>Verification.</b> <code>pipeline/verify_acs.py</code> re-requests every county, state and U.S. value from the Census API with a differently shaped request and compares it with the site's data; the result is in <code>audit/ACS_VERIFICATION.json</code>. Zero differences were found across all counties, states and windows.</li></ul>
+<h2>How to read map legends, tooltips and county panels</h2>
+<ul class="tight"><li>Each map key says what the lightest, middle and darkest colours mean, in the measure's own units, whether the scale is linear or logarithmic, and whether it covers all periods or only the one shown. A technical note lists the percentile range and capping.</li>
+<li>&ldquo;Above&rdquo; and &ldquo;below&rdquo; are used only against a stated reference such as the median county; the site never calls a county above or below &ldquo;average&rdquo; unless that average was calculated.</li>
+<li>Tooltips and panels give county, state, measure, value, unit and period. Ranks are among counties with a published value for the same period and comparable geography.</li>
+<li>Background notes under the maps are general, cited context tagged as documented fact, research finding or pointer to data this site does not include. They are not explanations for a particular county.</li></ul>
 <h2>Reproducing the results</h2>
 <pre><code>pip install -r requirements.txt
 pytest tests
@@ -74,8 +110,13 @@ python -m http.server --directory docs   # view the site at http://localhost:800
 <p>Existing files (an R script, Census county population data, processed migration datasets and IRS migration link inventories) are not part of this build. The folder <code>data/user-provided/</code> is the designated integration point.</p>
 </main>
 <div id="site-footer"></div>
-<script src="assets/chapters.js"></script>
+<script src="assets/theme_core.js"></script><script src="assets/chapters.js"></script>
 <script src="assets/history_core.js"></script>
 <script src="assets/history.js"></script>
+<script src="assets/map_core.js"></script>
+<script src="assets/legend_core.js"></script>
+<script src="assets/explain_core.js"></script>
+<script src="assets/context_core.js"></script>
+<script src="assets/map.js"></script>
 <script src="assets/app.js"></script>
 </body></html>

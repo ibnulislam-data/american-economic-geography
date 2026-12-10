@@ -79,7 +79,7 @@ def test_typology_labels_in_pipeline_match_map_colour_keys():
 def test_app_js_uses_the_shared_helpers_and_no_longer_defines_its_own():
     """Static guard: app.js must not reintroduce a local numeric-only formatter or tooltip."""
     app = (ROOT / "docs/assets/app.js").read_text()
-    assert "tipHtml(spec" in app and "window.fmtv" in app and "window.TYP" in app
+    assert "tipHtml(curSpec" in app and "window.fmtv" in app and "window.TYP" in app
     assert not re.search(r"const fmtv\s*=\s*\(f, v\)", app)
     assert "${fmtv(spec.fmt, r[spec.key])}" not in app
     if shutil.which("node"):

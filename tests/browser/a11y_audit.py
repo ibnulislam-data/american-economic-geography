@@ -32,7 +32,7 @@ out.landmarks={header:!!document.querySelector('header'),nav:!!document.querySel
 out.svgNoName=[...document.querySelectorAll('svg')].filter(s=>!s.getAttribute('aria-label')&&!s.getAttribute('aria-labelledby')&&!s.querySelector('title')&&s.getAttribute('aria-hidden')!=='true'&&s.getAttribute('role')!=='presentation').length;
 out.svgTotal=document.querySelectorAll('svg').length;
 out.svgWithRole=[...document.querySelectorAll('svg')].filter(s=>s.getAttribute('role')).length;
-out.noNameCtl=[...document.querySelectorAll('input,select,button,textarea,a[href]')].filter(e=>{const n=(e.getAttribute('aria-label')||e.innerText||e.value||'').trim();const lab=e.labels&&e.labels.length;const lb=e.getAttribute('aria-labelledby');return !n&&!lab&&!lb&&e.type!=='hidden'}).map(e=>e.tagName+'.'+e.className).slice(0,5);
+out.noNameCtl=[...document.querySelectorAll('input,select,button,textarea,a[href]')].filter(e=>{const n=(e.getAttribute('aria-label')||e.innerText||e.textContent||e.value||'').trim();const lab=e.labels&&e.labels.length;const lb=e.getAttribute('aria-labelledby');return !n&&!lab&&!lb&&e.type!=='hidden'}).map(e=>e.tagName+'.'+e.className).slice(0,5);
 out.tinyTargets=[...document.querySelectorAll('button,select,input:not([type=hidden]),a[href]')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.height<24||r.width<24)&&getComputedStyle(e).display!=='inline'}).map(e=>e.tagName+':'+(e.getAttribute('aria-label')||e.innerText||'').trim().slice(0,20)+':'+Math.round(e.getBoundingClientRect().width)+'x'+Math.round(e.getBoundingClientRect().height)).slice(0,8);
 out.liveRegions=document.querySelectorAll('[aria-live],[role=status],[role=alert]').length;
 out.mapSvgs=[...document.querySelectorAll('svg')].filter(s=>s.querySelectorAll('path').length>500).map(s=>({role:s.getAttribute('role'),label:s.getAttribute('aria-label'),tab:s.getAttribute('tabindex')}));
@@ -49,7 +49,7 @@ with sync_playwright() as pw:
             u=route.request.url
             if u.startswith("http://127"): route.continue_()
             elif "d3" in u: route.fulfill(body=d3,content_type="application/javascript")
-            else: route.fulfill(body="window.topojson={feature:()=>({features:[]}),mesh:()=>null};",content_type="application/javascript")
+            else: route.abort()
         if d3: ctx.route("**/*",r)
         for p in pages:
             pg=ctx.new_page(); pg.goto(f"http://127.0.0.1:{port}/{p}"); pg.wait_for_timeout(1300)

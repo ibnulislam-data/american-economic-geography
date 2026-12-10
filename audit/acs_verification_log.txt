@@ -1,0 +1,115 @@
+{
+  "vintages": {
+    "2005-2009": {
+      "window": "2005-2009",
+      "variables": {
+        "med_income": {
+          "id": "B19013_001",
+          "estimate_label": "Estimate!!Median household income in the past 12 months (in 2009 inflation-adjusted dollars)",
+          "concept": "MEDIAN HOUSEHOLD INCOME IN THE PAST 12 MONTHS (IN 2009 INFLATION-ADJUSTED DOLLARS)",
+          "moe_label": null
+        },
+        "med_home_value": {
+          "id": "B25077_001",
+          "estimate_label": "Estimate!!Median value (dollars)",
+          "concept": "MEDIAN VALUE (DOLLARS)",
+          "moe_label": null
+        },
+        "med_rent": {
+          "id": "B25064_001",
+          "estimate_label": "Estimate!!Median gross rent",
+          "concept": "MEDIAN GROSS RENT (DOLLARS)",
+          "moe_label": null
+        }
+      },
+      "state_compared": 159,
+      "county_compared": 9429,
+      "county_only_in_api": 234,
+      "county_only_in_site": 13
+    },
+    "2010-2014": {
+      "window": "2010-2014",
+      "variables": {
+        "med_income": {
+          "id": "B19013_001",
+          "estimate_label": "Estimate!!Median household income in the past 12 months (in 2014 Inflation-adjusted dollars)",
+          "concept": "MEDIAN HOUSEHOLD INCOME IN THE PAST 12 MONTHS (IN 2014 INFLATION-ADJUSTED DOLLARS)",
+          "moe_label": null
+        },
+        "med_home_value": {
+          "id": "B25077_001",
+          "estimate_label": "Estimate!!Median value (dollars)",
+          "concept": "MEDIAN VALUE (DOLLARS)",
+          "moe_label": null
+        },
+        "med_rent": {
+          "id": "B25064_001",
+          "estimate_label": "Estimate!!Median gross rent",
+          "concept": "MEDIAN GROSS RENT (DOLLARS)",
+          "moe_label": null
+        }
+      },
+      "state_compared": 159,
+      "county_compared": 9426,
+      "county_only_in_api": 234,
+      "county_only_in_site": 14
+    },
+    "2015-2019": {
+      "window": "2015-2019",
+      "variables": {
+        "med_income": {
+          "id": "B19013_001",
+          "estimate_label": "Estimate!!Median household income in the past 12 months (in 2019 inflation-adjusted dollars)",
+          "concept": "MEDIAN HOUSEHOLD INCOME IN THE PAST 12 MONTHS (IN 2019 INFLATION-ADJUSTED DOLLARS)",
+          "moe_label": null
+        },
+        "med_home_value": {
+          "id": "B25077_001",
+          "estimate_label": "Estimate!!Median value (dollars)",
+          "concept": "MEDIAN VALUE (DOLLARS)",
+          "moe_label": null
+        },
+        "med_rent": {
+          "id": "B25064_001",
+          "estimate_label": "Estimate!!Median gross rent",
+          "concept": "MEDIAN GROSS RENT (DOLLARS)",
+          "moe_label": null
+        }
+      },
+      "state_compared": 159,
+      "county_compared": 9426,
+      "county_only_in_api": 234,
+      "county_only_in_site": 14
+    },
+    "2020-2024": {
+      "window": "2020-2024",
+      "variables": {
+        "med_income": {
+          "id": "B19013_001",
+          "estimate_label": "Estimate!!Median household income in the past 12 months (in 2024 inflation-adjusted dollars)",
+          "concept": "Median Household Income in the Past 12 Months (in 2024 Inflation-Adjusted Dollars)",
+          "moe_label": null
+        },
+        "med_home_value": {
+          "id": "B25077_001",
+          "estimate_label": "Estimate!!Median value (dollars)",
+          "concept": "Median Value (Dollars)",
+          "moe_label": null
+        },
+        "med_rent": {
+          "id": "B25064_001",
+          "estimate_label": "Estimate!!Median gross rent",
+          "concept": "Median Gross Rent (Dollars)",
+          "moe_label": null
+        }
+      },
+      "state_compared": 159,
+      "county_compared": 9432,
+      "county_only_in_api": 234,
+      "county_only_in_site": 12
+    }
+  },
+  "mismatches": [],
+  "problems": [],
+  "n_mismatches": 0
+}

@@ -1,0 +1,78 @@
+{
+ "package": "us-atlas@3.0.1",
+ "license": "ISC",
+ "package_repository": {
+  "type": "git",
+  "url": "https://github.com/topojson/us-atlas.git"
+ },
+ "sha256": "145aaf5d1433352a6a1d8e86b5f149c7c653f9171baf14aaf75ee66575def1b0",
+ "bytes": 842143,
+ "gzip_bytes": 255556,
+ "topology_keys": [
+  "counties",
+  "states",
+  "nation"
+ ],
+ "bbox": [
+  -179.14733999999999,
+  -14.552548999999999,
+  179.77847,
+  71.352561
+ ],
+ "transform": {
+  "scale": [
+   0.003589293992939929,
+   0.0008590596905969058
+  ],
+  "translate": [
+   -179.14733999999999,
+   -14.552548999999999
+  ]
+ },
+ "county_features": 3231,
+ "state_features": 56,
+ "readme_source_lines": "['This repository provides a convenient redistribution of the [Census Bureau\u2019s](http://www.census.gov/) [cartographic boundary shapefiles](https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html), 2017 edition as TopoJSON. For earlier editions, see [past releases](h",
+ "geometry_not_in_counties_json": "['02261', '09001', '09003', '09005', '09007', '09009', '09011', '09013', '09015', '60010', '60020', '60050', '66010', '69085', '69100', '69110', '69120', '72001', '72003', '72005', '72007', '72009', '72011', '72013', '72015', '72017', '72019', '72021', '72023', '72025', '72027', '72029', '72031', '7",
+ "counties_json_not_in_geometry": [
+  "02063",
+  "02066",
+  "09110",
+  "09120",
+  "09130",
+  "09140",
+  "09150",
+  "09160",
+  "09170",
+  "09180",
+  "09190"
+ ],
+ "history_status_flagged_in_geometry": "{'02063': False, '02066': False, '02105': True, '02158': True, '02195': True, '02198': True, '02230': True, '02232': False, '02261': True, '02270': False, '02275': True, '02280': False, '08001': True, '08013': True, '08014': True, '08059': True, '08123': True, '09001': True, '09003': True, '09005': ",
+ "has_connecticut_planning_regions": [
+  "09110",
+  "09120",
+  "09130",
+  "09140",
+  "09150",
+  "09160",
+  "09170",
+  "09180",
+  "09190"
+ ],
+ "connecticut_counties_in_geometry": [
+  "09001",
+  "09003",
+  "09005",
+  "09007",
+  "09009",
+  "09011",
+  "09013",
+  "09015"
+ ],
+ "topojson_client": {
+  "package": "topojson-client@3.1.0",
+  "license": "ISC",
+  "sha256": "25cd02ae486cc5063e0215a4e4cfb15de83700c87ac48bac4d57dc6aaf3ebb89",
+  "bytes": 7169
+ },
+ "name_property_present": true
+}

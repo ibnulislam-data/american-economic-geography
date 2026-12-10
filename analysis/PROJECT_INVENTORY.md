@@ -51,3 +51,17 @@ Census Business Dynamics Statistics (BDS), FHFA House Price Index, IRS Statistic
 | limitations.html | 0 | 0 | 0 | 0 | 0 | 0 |
 | methodology.html | 0 | 0 | 0 | 0 | 5 | 0 |
 | sources.html | 0 | 0 | 0 | 0 | 0 | 0 |
+
+## D. Map Explorer (`docs/map-explorer.html`): separate datasets, each with only its published periods
+
+| Dataset | Periods offered | Counties with a series | Role |
+|---|---|---|---|
+| Employment and wages, QCEW NAICS | 25 annual (2001-2025) | 3,121 | headline |
+| Population, 2000-2010 intercensal | 11 points (July 1, 2000 to July 1, 2010) | 3,143 | headline; never joined to another vintage |
+| Population, 2010-2020 intercensal | 12 points (April 1, 2010 (estimates base) to April 1, 2020 (Census)) | 3,143 | headline; never joined to another vintage |
+| Population, 2020-2025 Vintage 2025 | 7 points (April 1, 2020 (estimates base) to July 1, 2025) | 3,144 | headline; never joined to another vintage |
+| ACS 5-year (income, home value, rent) | 4 windows (2005-2009, 2010-2014, 2015-2019, 2020-2024) | 3,156 | headline; margins of error shown; the 3,156 include Puerto Rico and retired codes that the map does not draw |
+| Employment and wages, QCEW SIC | 11 annual (1990-2000) | 3,119 | context only; not comparable with 2001+ |
+
+Not offered (no validated data in the project): annual income, home values or rents; house-price indices; business births and deaths; tax-return migration; population components of change before 2020.
+

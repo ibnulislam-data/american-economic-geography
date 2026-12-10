@@ -1,0 +1,32 @@
+name: verify-acs
+# Feature-branch-only: re-fetches ACS values from the official Census API (different request shape) and compares them with the site's
+# county values and the state/U.S. table; also records the Census Bureau's own variable labels (dollar-year wording).
+on:
+  push:
+    branches: [feature/plain-language]
+    paths: [".github/workflows/verify-acs.yml", "pipeline/verify_acs.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/feature/plain-language'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pandas requests
+      - run: python pipeline/verify_acs.py 2>&1 | tee audit/acs_verification_log.txt; exit ${PIPESTATUS[0]}
+      - name: Commit the audit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audit/ACS_VERIFICATION.json audit/acs_verification_log.txt
+          git commit -m "ACS verification audit (automated) [skip ci]" || exit 0
+          for i in 1 2 3; do git fetch origin feature/plain-language && git rebase -X theirs origin/feature/plain-language && git push origin HEAD:refs/heads/feature/plain-language && exit 0; sleep 5; done; exit 1

@@ -9,6 +9,7 @@
 
 <div class="kicker">Limitations</div>
 <h1>Limitations and Research Caveats</h1>
+<div class="plain"><h2>In plain English</h2><p>The site describes where things changed and by how much. It cannot say why. Survey numbers have uncertainty that is larger for small counties, different sources cover different years, and some places cannot be compared over time because their boundaries or codes changed. Where the data cannot support a statement, the site leaves it out.</p></div>
 <ul>
 <li><b>Descriptive, not causal.</b> The analysis documents patterns. It does not identify causes, and correlations here can reflect confounding, reverse causality or composition.</li>
 <li><b>Estimates, not counts.</b> Census population estimates and their migration components are model-based. ACS figures are survey estimates with sampling error, which is larger in small counties. County tooltips and profiles show 90% margins of error for income, home value and rent, and a significance filter greys out changes that cannot be distinguished from sampling noise.</li>
@@ -20,6 +21,7 @@
 <li><b>Components and the residual.</b> Census's residual is part of its published identity and is shown separately; it should not be read as migration or natural change.</li>
 <li><b>Price-to-income is a screening ratio.</b> It ignores interest rates, taxes, insurance, housing quality and renter households.</li>
 <li><b>Geography.</b> Boundary and code changes (for example, Connecticut's nine planning regions in the 2020&ndash;2025 Census, ACS 2020&ndash;2024 and QCEW 2025 data versus its eight former counties in the 2015&ndash;2019 ACS, the 2019 QCEW baseline and the map shapes) mean Connecticut has current values but no change measures; it appears grey on change maps. This is recorded, not approximated. Counties are administrative units of very different size.</li>
+<li><b>Map boundaries are from 2017.</b> The maps use the Census Bureau's 2017 cartographic boundary files (generalised at 1:10,000,000, so outlines are coarse at high zoom). Two Alaska areas created in 2019 (Chugach and Copper River census areas) and Connecticut's nine planning regions have data but no shape in that file: searching for them reports this, and nothing is drawn or estimated for them. The file's former Connecticut counties, territories and the retired Valdez-Cordova area have no matching data and are not coloured.</li>
 <li><b>The typology is a convention.</b> Median thresholds are arbitrary and results are sensitive to them.</li>
 <li><b>No forecast.</b> The 2035 table is a mechanical extrapolation of a short period that includes pandemic-era patterns.</li>
 <li><b>Time coverage.</b> The chapters use 2019&ndash;2025 windows (population April 2020&ndash;July 2025, ACS 2015&ndash;2019 vs 2020&ndash;2024, QCEW 2019&ndash;2025). The <a href="history.html">History view</a> adds 2000&ndash;2025 (employment and wages 2001&ndash;2025; population in separate Census segments; ACS 5-year windows from 2005&ndash;2009) and 1990&ndash;2000 as separate context. 1990&ndash;1999 county population files were validated but are not displayed.</li>
@@ -27,11 +29,19 @@
 <li><b>Historical employment panels are restricted.</b> They contain only counties with stable codes and boundaries and an observation every year; Connecticut and counties with documented boundary changes are excluded, and county sums do not equal national employment because QCEW has unallocated rows from 2001.</li>
 
 <li><b>Not yet included.</b> IRS migration data, BDS dynamics, FHFA price indexes, BEA income and industry composition, and the author's existing research files.</li>
+<li><b>State and U.S. comparisons.</b> The state and national income, home value and rent figures are the Census Bureau's published medians for the same 5-year window as the county value. Household income is in inflation-adjusted dollars of the window's last year and home value and rent are in dollars as labelled by the Census Bureau, so comparisons are valid within a window and not across windows without the real view. A county is part of its state, so a formal significance test between them is not valid; the panel uses a conservative margin-of-error rule of thumb. Connecticut's former counties have no 2020&ndash;2024 values to compare.</li>
+<li><b>Background notes are general.</b> The cited notes describe what published sources say about data definitions and general research. They do not explain any one county's pattern, and some point to data (such as FHFA, BEA or IRS series) that this site does not include.</li>
+<li><b>Colour and legends.</b> Colour scales are clipped at the 5th and 95th percentiles, so the darkest and lightest colours include every value beyond those points. Colour is never the only signal: tooltips, the county panel and text alternatives give the numbers.</li>
 </ul>
 </main>
 <div id="site-footer"></div>
-<script src="assets/chapters.js"></script>
+<script src="assets/theme_core.js"></script><script src="assets/chapters.js"></script>
 <script src="assets/history_core.js"></script>
 <script src="assets/history.js"></script>
+<script src="assets/map_core.js"></script>
+<script src="assets/legend_core.js"></script>
+<script src="assets/explain_core.js"></script>
+<script src="assets/context_core.js"></script>
+<script src="assets/map.js"></script>
 <script src="assets/app.js"></script>
 </body></html>

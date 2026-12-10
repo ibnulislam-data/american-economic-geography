@@ -19,9 +19,11 @@
   /* Map tooltip HTML for one county row r under map spec `spec`; r is undefined where the county has no data row. */
   /* Significance text for a change measure: 1 = significant at 90%, 0 = not, missing = not testable (a margin of error is missing). */
   const sigText = v => v == null ? "not testable (margin of error missing)" : v ? "yes" : "no";
-  const tipHtml = (spec, r) => {
+  /* ctx.label (optional) = the map's full title, which already names the measure, unit and period; tooltips repeat it so a number is never shown alone. */
+  const tipHtml = (spec, r, ctx) => {
     if (!r) return "No data";
-    let h = `<b>${esc(r.county)}, ${esc(r.state)}</b><br>${esc(fmtv(spec.fmt, r[spec.key]))}`;
+    const lab = ctx && ctx.label ? `<br><span class="tip-what">${esc(ctx.label)}:</span> ` : "<br>";
+    let h = `<b>${esc(r.county)}, ${esc(r.state)}</b>${lab}${ctx && ctx.label ? "<b>" : ""}${esc(fmtv(spec.fmt, r[spec.key]))}${ctx && ctx.label ? "</b>" : ""}`;
     if (spec.moe && r[spec.moe] != null && isFinite(r[spec.moe])) h += ` \u00b1 ${esc(fmtv(spec.fmt, r[spec.moe]))} <small>(90% margin of error)</small>`;
     if (spec.sigKey) h += `<br><small>Statistically significant change (90%): ${esc(sigText(r[spec.sigKey]))}</small>`;
     return h;
@@ -61,7 +63,7 @@
     if (r.typology == null) notes.push("Not placed in the growth/cost typology because at least one of its three indicators is missing.");
     return { sections: [["Population and migration", S1], ["Jobs and wages (BLS QCEW)", S2], ["Income and housing (ACS 5-year)", S3], ["Typology", [["Growth and cost group", r.typology == null ? "\u2014" : r.typology]]]], notes };
   };
-  const TYP = { "Growing, lower cost": "#2a9d8f", "Growing, higher cost": "#e9c46a", "Lagging, lower cost": "#8ab6d6", "Lagging, higher cost": "#c0504d" };
+  const TYP = (typeof window !== "undefined" && window.Theme) ? window.Theme.cur().typ : { "Growing, lower cost": "#2a9d8f", "Growing, higher cost": "#e9c46a", "Lagging, lower cost": "#8ab6d6", "Lagging, higher cost": "#c0504d" };
   const nums = a => a.filter(x => x != null && isFinite(x)).sort((x, y) => x - y);
   const med = a => { a = nums(a); const m = a.length >> 1; return a.length ? (a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2) : null; };
   const corr = (S, a, b) => { const c = S.correlations; if (!c) return null; const i = c.keys.indexOf(a), j = c.keys.indexOf(b); return i < 0 || j < 0 ? null : c.matrix[i][j]; };
@@ -85,7 +87,7 @@
       intro: ["Population change is the most visible sign of geographic redistribution, but it combines three different forces. Domestic migration moves people between places and sums to roughly zero nationally; international migration and natural change (births minus deaths) add to or subtract from the national total.",
               "This chapter uses Census Bureau Population Estimates Program (PEP) county estimates. These are model-based estimates anchored to the 2020 Census, not a count of movers and not tax-return data. IRS Statistics of Income migration data measure something different (changes of address on filed returns) and are not integrated in this version."],
       measures: [["Percent change", "Latest July 1 estimate divided by the April 2020 estimates base, minus one. Favors small places."], ["Absolute change", "Residents added or lost. Favors large places. Percent and absolute rankings tell different stories."], ["Net domestic migration rate", "Cumulative estimated net domestic migration from April 1, 2020 to July 1 of the latest year, as a percent of the April 2020 base. (Census reports the first period as April\u2013June 2020; it is included so components cover the same window as total change.)"], ["Net international migration rate", "Same construction using estimated net international migration."], ["Residual", "Census's residual: population change it does not attribute to births, deaths or migration. Natural change + international migration + domestic migration + residual = total change."]],
-      maps: [{ key: "pop_change_pct", label: "Population change, {pop} (%)", mode: "div", fmt: "pct" }, { key: "dom_mig_rate", label: "Net domestic migration, cumulative since 2020 (% of 2020 base)", mode: "div", fmt: "pct" }, { key: "intl_mig_rate", label: "Net international migration, cumulative since 2020 (% of 2020 base)", mode: "div", fmt: "pct" }, { key: "natural_rate", label: "Natural change (births minus deaths), cumulative (% of 2020 base)", mode: "div", fmt: "pct" }],
+      maps: [{ key: "pop_change_pct", label: "Population change, {pop} (%)", mode: "div", fmt: "pct" }, { key: "dom_mig_rate", label: "Net domestic migration, cumulative since 2020 (% of 2020 base)", lowWord: "Net outflow", highWord: "Net inflow", mode: "div", fmt: "pct" }, { key: "intl_mig_rate", label: "Net international migration, cumulative since 2020 (% of 2020 base)", lowWord: "Net outflow", highWord: "Net inflow", mode: "div", fmt: "pct" }, { key: "natural_rate", label: "Natural change (births minus deaths), cumulative (% of 2020 base)", lowWord: "More deaths than births", highWord: "More births than deaths", mode: "div", fmt: "pct" }],
       rankings: [["pop_gain_abs", "Largest absolute population gains", "int"], ["pop_loss_abs", "Largest absolute population losses", "int"], ["pop_gain_pct", "Fastest-growing counties (2020 base of 10,000+)", "pct"], ["pop_loss_pct", "Fastest-shrinking counties (2020 base of 10,000+)", "pct"]],
       scatters: [{ x: "natural_rate", y: "dom_mig_rate", xl: "Natural change (% of base)", yl: "Net domestic migration (% of base)" }],
       needs: ["pop_change_pct"],
@@ -155,7 +157,7 @@
       intro: ["The price-to-income ratio used here is median owner-occupied home value divided by median household income, both from the ACS 5-year estimates. It is a coarse screening measure, not a mortgage-payment or cost-of-living calculation.",
               "FHFA house price indexes and rent data would add price dynamics; they are listed as planned extensions."],
       measures: [["Price-to-income", "Median home value / median household income."], ["Median rent burden", "Median gross rent as a percent of household income (ACS B25071)."], ["Housing-minus-population gap", "Percent growth in housing units minus percent growth in ACS population over the same ACS windows."]],
-      maps: [{ key: "price_to_income", label: "Median home value / median household income (ACS latest)", mode: "seq", fmt: "ratio" }, { key: "rent_burden", label: "Median gross rent as % of household income (ACS latest)", mode: "seq", fmt: "plain" }, { key: "hu_vs_pop_gap", label: "Housing-unit growth minus population growth ({acs}, percentage points)", mode: "div", fmt: "pct" },
+      maps: [{ key: "price_to_income", label: "Median home value / median household income (ACS latest)", mode: "seq", fmt: "ratio" }, { key: "rent_burden", label: "Median gross rent as % of household income (ACS latest)", mode: "seq", fmt: "plain" }, { key: "hu_vs_pop_gap", lowWord: "Housing grew slower than population", highWord: "Housing grew faster than population", label: "Housing-unit growth minus population growth ({acs}, percentage points)", mode: "div", fmt: "pct" },
         { key: "home_value_change_pct", real: "home_value_change_real_pct", sig: "home_value_change_real_sig", label: "Change in median home value, {acs} (%, not inflation-adjusted)", labelReal: "Change in median home value, {acs} (%, real, CPI-U adjusted)", mode: "div", fmt: "pct" },
         { key: "rent_change_pct", real: "rent_change_real_pct", sig: "rent_change_real_sig", label: "Change in median gross rent, {acs} (%, not inflation-adjusted)", labelReal: "Change in median gross rent, {acs} (%, real, CPI-U adjusted)", mode: "div", fmt: "pct" },
         { key: "med_home_value", moe: "med_home_value_moe", label: "Median home value (ACS latest, $; tooltip shows margin of error)", mode: "seq", fmt: "usd" }, { key: "med_rent", moe: "med_rent_moe", label: "Median gross rent (ACS latest, $ per month; tooltip shows margin of error)", mode: "seq", fmt: "usd" }],

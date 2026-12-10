@@ -1,0 +1,27 @@
+name: vendor-geometry
+# One-off, feature-branch-only: downloads the pinned us-atlas package, vendors the county TopoJSON into docs/data/geo/,
+# writes audit/GEOMETRY_AUDIT.json and commits both back to this branch. Never touches main or phase1-corrections; never deploys.
+on:
+  push:
+    branches: [feature/interactive-maps]
+    paths: [".github/workflows/vendor-geometry.yml", "pipeline/vendor_geometry.py"]
+permissions:
+  contents: write
+jobs:
+  vendor:
+    if: github.ref == 'refs/heads/feature/interactive-maps'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: python3 pipeline/vendor_geometry.py 2>&1 | tee audit/geometry_run_log.txt
+      - name: Commit to the feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/geo docs/assets/vendor audit/GEOMETRY_AUDIT.json audit/geometry_run_log.txt
+          git commit -m "Vendor county geometry and audit it (automated) [skip ci]" || exit 0
+          for i in 1 2 3; do git fetch origin feature/interactive-maps && git rebase -X theirs origin/feature/interactive-maps && git push origin HEAD:refs/heads/feature/interactive-maps && exit 0; sleep 5; done; exit 1

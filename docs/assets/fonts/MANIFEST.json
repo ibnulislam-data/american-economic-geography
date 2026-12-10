@@ -1,0 +1,26 @@
+{
+ "source": "https://github.com/google/fonts/raw/main/ofl/",
+ "files": {
+  "Newsreader-Variable.woff2": {
+   "from": "newsreader/Newsreader[opsz,wght].ttf",
+   "bytes": 154244,
+   "sha256": "0a06562f5e698d019a707681c17a57ce2789ecb5b261d1e2d350f58bacdd272c"
+  },
+  "Newsreader-Italic-Variable.woff2": {
+   "from": "newsreader/Newsreader-Italic[opsz,wght].ttf",
+   "bytes": 175420,
+   "sha256": "84516927b7e7773214f616f7577491abe09b936d0d74c05c439a534c3ced2b34"
+  },
+  "Inter-Variable.woff2": {
+   "from": "inter/Inter[opsz,wght].ttf",
+   "bytes": 66672,
+   "sha256": "3c031c6886ba215a837f478d5f7d4f36a6ee0dace86abd19ef83d0fe764dcacd"
+  },
+  "OFL-Newsreader.txt": {
+   "from": "newsreader/OFL.txt"
+  },
+  "OFL-Inter.txt": {
+   "from": "inter/OFL.txt"
+  }
+ }
+}

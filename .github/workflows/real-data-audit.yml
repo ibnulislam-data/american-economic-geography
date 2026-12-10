@@ -60,6 +60,10 @@ jobs:
             echo "push rejected (newer commits arrived); retrying"; sleep 5
           done
           exit 1
+      - name: Keep the evidence as a downloadable artifact (needed on feature branches, where nothing is committed)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: audit-evidence, path: audit/, retention-days: 14 }
       - name: Fail the job if tests or the browser smoke test failed (evidence is already committed above)
         run: |
           if grep -qE "[0-9]+ (failed|error)" audit/pytest_output.txt; then echo "pytest reported failures"; exit 1; fi

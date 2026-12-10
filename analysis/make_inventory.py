@@ -37,4 +37,15 @@ if vi.exists():
     w("| Page | Map panels | Selectable map views | Charts | Bar lists | Tables | Dropdowns |\n|---|---|---|---|---|---|---|")
     for k, x in v.items():
         if k != "_totals": w(f"| {k} | {x['map_panels']} | {x['map_views']} | {x['charts']} | {x['bar_lists']} | {x['tables']} | {len(x['selects'])} |")
+# ---- D. Map Explorer datasets (read from docs/data/history.json: steps and county counts are counted, not typed)
+H2 = json.loads((ROOT / "docs/data/history.json").read_text())
+w("\n## D. Map Explorer (`docs/map-explorer.html`): separate datasets, each with only its published periods\n")
+w("| Dataset | Periods offered | Counties with a series | Role |\n|---|---|---|---|")
+def _n(vals): return len(vals)
+w(f"| Employment and wages, QCEW NAICS | {len(H2['emp_headline']['years'])} annual ({H2['emp_headline']['years'][0]}-{H2['emp_headline']['years'][-1]}) | {_n(H2['emp_headline']['values']):,} | headline |")
+for sid, lab in (("inter2000", "Population, 2000-2010 intercensal"), ("inter2010", "Population, 2010-2020 intercensal"), ("v2025", "Population, 2020-2025 Vintage 2025")):
+    s = H2["pop_segments"][sid]; w(f"| {lab} | {len(s['points'])} points ({s['points'][0]['label']} to {s['points'][-1]['label']}) | {_n(s['values']):,} | headline; never joined to another vintage |")
+w(f"| ACS 5-year (income, home value, rent) | {len(H2['acs']['windows'])} windows ({', '.join(H2['acs']['windows'])}) | {_n(H2['acs']['values']):,} | headline; margins of error shown; the 3,156 include Puerto Rico and retired codes that the map does not draw |")
+w(f"| Employment and wages, QCEW SIC | {len(H2['emp_sic_context']['years'])} annual ({H2['emp_sic_context']['years'][0]}-{H2['emp_sic_context']['years'][-1]}) | {_n(H2['emp_sic_context']['values']):,} | context only; not comparable with 2001+ |")
+w("\nNot offered (no validated data in the project): annual income, home values or rents; house-price indices; business births and deaths; tax-return migration; population components of change before 2020.\n")
 (ROOT / "analysis" / "PROJECT_INVENTORY.md").write_text("\n".join(L) + "\n"); print("written")

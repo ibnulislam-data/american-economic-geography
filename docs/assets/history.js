@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   const HC = window.HC, F = window.F;
-  const PAL = ["#b5532a", "#2a9d8f", "#7b5ea7", "#c9971c"];
+  const PAL = window.Theme.cur().hist;
   let A, H, D, ROWS, BYF, REG;        // AEG helpers, summary, county detail, rows, rows by fips, region by state
   const PICK = []; const subs = []; const redraw = () => subs.forEach(f => f());
   const nameOf = f => { const r = BYF.get(f); return r ? `${r.county}, ${r.state}` : f; };
@@ -71,8 +71,13 @@
       const series = [{ label: state.region === "All" ? "All stable counties (" + F.int(fl.length) + ")" : state.region + " (" + F.int(fl.length) + " counties)", color: "var(--accent)", bold: true, pts: HC.indexTo(yrs, adj(agg), base).map((v, i) => ({ x: yrs[i], y: v })) }];
       PICK.forEach((f, i) => { const a = blk.values[f]; series.push({ label: nameOf(f), color: PAL[i], pts: a ? HC.indexTo(yrs, adj(a), base).map((v, k) => ({ x: yrs[k], y: v })) : [] }); });
       const missingPicks = PICK.filter(f => !blk.values[f]);
-      const svg = lineChart({ series, x0: yrs[0], x1: yrs[n - 1], hline: 100, yFmt: fmtIdx, ylab: `Index, ${base} = 100`, shade, ticks: 6, aria: `${wage ? "Total wages" : "Employment"} indexed to ${base}=100, ${yrs[0]}–${yrs[n - 1]}, ${cls} classification`, data: { block: cls.toLowerCase() } });
-      return [svg, legend(series), missingPicks.length ? A.h("div", { class: "note" }, "Not in this panel (excluded because of a Connecticut or boundary-change status, or no observation): " + missingPicks.map(nameOf).join("; ") + ".") : null,
+      const svg = lineChart({ series, x0: yrs[0], x1: yrs[n - 1], hline: 100, yFmt: fmtIdx, ylab: `${wage ? "Total wages" : "Jobs"}, ${base} = 100`, shade, ticks: 6, aria: `${wage ? "Total wages" : "Employment"} indexed to ${base}=100, ${yrs[0]}–${yrs[n - 1]}, ${cls} classification`, data: { block: cls.toLowerCase() } });
+      const s0 = series[0].pts, a0 = s0[0] && s0[0].y, a1 = s0[s0.length - 1] && s0[s0.length - 1].y, chgTxt = (a0 != null && a1 != null) ? `${a1 >= a0 ? "up" : "down"} ${Math.abs(a1 - a0).toFixed(1)}%` : null;
+      const pl = A.plainBox({ what: `Lines show how ${wage ? "total wages paid" : "the number of jobs"} changed year by year. Every line starts at 100 in ${base}, so a line at 120 means 20% more than in ${base} and a line at 90 means 10% less.`,
+        measures: wage ? `Total wages are all pay (in dollars) that employers in the counties reported to unemployment insurance (BLS QCEW).${real ? " Here they are adjusted for inflation to " + base + " dollars." : " They are in nominal dollars, so part of any rise reflects higher prices."}` : "Jobs are the average number of workers at businesses covered by unemployment insurance (BLS QCEW). Self-employed people and some government and farm jobs are not counted.",
+        finding: chgTxt ? `For the thick line (${series[0].label}), ${wage ? "total wages" : "covered jobs"} in ${yrs[n - 1]} were ${chgTxt.replace(/^(up|down) /, "")} ${a1 >= a0 ? "higher" : "lower"} than in ${yrs[0]}. ${cls === "SIC" ? "This 1990\u20132000 series uses an older industry classification and cannot be joined to the 2001\u20132025 series." : ""}`.trim() : "",
+        why: "It shows whether the places in this group were, over a long run, adding or losing jobs and payroll. It describes what happened, not why." });
+      return [svg, legend(series), pl, missingPicks.length ? A.h("div", { class: "note" }, "Not in this panel (excluded because of a Connecticut or boundary-change status, or no observation): " + missingPicks.map(nameOf).join("; ") + ".") : null,
         A.h("p", { class: "src" }, `${sumBlock.classification} classification; ${sumBlock.role}. Source: ${sumBlock.source}. ${sumBlock.geography}. Missing values in this panel: ${F.int(sumBlock.missing_cells)} (none are filled). ${wage ? (real ? "Wages are deflated to " + base + " dollars with annual-average CPI-U (national index; single factor for all counties)." : "Wages are nominal dollars; they include general price growth.") : ""}`)];
     };
     const draw = () => {
@@ -88,10 +93,10 @@
     return A.h("section", { id: "employment" },
       A.h("h2", {}, "Employment and wages"),
       A.h("div", { class: "note ok" }, A.h("b", {}, "Headline series: 2001–2025 (NAICS). "), `Across ${F.int(E.n_counties)} counties with stable codes and boundaries and an observation in every year, covered employment changed ${F.pct(headG)} from 2001 to 2025 and ${F.pct(r.employment_pct)} from 2019 to 2025 (BLS QCEW annual averages). Total wages changed ${F.pct(wageG)} (2001–2025) and ${F.pct(r.wages_nominal_pct)} (2019–2025) in nominal dollars; adjusted with CPI-U they changed ${F.pct(HC.toReal(wageG, f))} and ${F.pct(r.wages_real_pct)}. These are descriptive totals for the stable-county panel, not national employment, and say nothing about causes.`),
-      card("Headline: employment and wages, 2001–2025", A.h("div", { class: "ctl" }, A.h("label", {}, "Measure: ", meas), badge("NAICS 2001–2025", "ok"), badge("2019–2025 shaded = recent developments")), out1),
+      card("How did jobs and wages change from 2001 to 2025?", A.h("div", { class: "ctl" }, A.h("label", {}, "Measure: ", meas), badge("NAICS 2001–2025", "ok"), badge("2019–2025 shaded = recent developments")), out1),
       A.h("h3", {}, "Why 2000 is shown separately"),
       A.h("div", { class: "note" }, `QCEW changed from SIC to NAICS industry classification in 2001, so growth across 2000→2001 is not calculated anywhere on this site. As an indicator of how large the break could be: the gap between QCEW and BLS Current Employment Statistics national employment growth was ${q.break_year_gap_pp.toFixed(2)} percentage points in 2001, versus a typical year-to-year spread of ${q.other_years_sd_pp.toFixed(2)} (rank ${q.rank_abs_among_years} of ${q.n_years} years), so no large all-industries level break is evident nationally. County-level change in 2001 (median ${F.pct(q.median_county_employment_growth["2001"])} vs ${F.pct(q.median_county_employment_growth["2000"])} in 2000) coincides with the 2001 recession and cannot be separated from any classification effect. See analysis/QCEW_BREAK_2000_2001.md.`),
-      card("Supplementary context: 1990–2000 (SIC classification), shown separately", A.h("div", { class: "ctl" }, badge("SIC 1990–2000 — not joined to the series above", "warn")), out2,
+      card("Earlier context: how did jobs and wages change from 1990 to 2000? (older industry classification, shown separately)", A.h("div", { class: "ctl" }, badge("SIC 1990–2000 — not joined to the series above", "warn")), out2,
         A.h("p", { class: "src" }, `Within this SIC period, employment of the ${F.int(S0.n_counties)}-county stable panel changed ${F.pct(sicG)} and nominal wages ${F.pct(sicGw)} from 1990 to 2000. These figures are not comparable in level or growth with the 2001–2025 series.`)));
   }
   function wageMapSpecs() {
@@ -129,8 +134,15 @@
     return A.h("section", { id: "population" }, A.h("h2", {}, "Population: separate census-anchored segments"),
       A.h("div", { class: "note ok" }, `Population change from the April 2020 estimates base to July 1, 2025 is ${F.pct(r.population_pct_apr2020_to_jul2025)} in the Vintage 2025 estimates (recent developments). Earlier decades come from different estimate vintages and are shown as separate panels.`),
       A.h("div", { class: "note" }, H.population_segment_rule + " No continuous 2010–2025 trend is drawn or implied."),
-      card("Population change inside each segment", A.h("p", { class: "src" }, "Dark line: all counties of that vintage (or the selected region); coloured lines: counties picked above. Each panel starts at 0% at its own segment start."), out, tbl),
-      card("Composition of change inside each segment", comp));
+      card("How did population change inside each estimate period?", A.h("p", { class: "src" }, "Dark line: all counties of that vintage (or the selected region); coloured lines: counties picked above. Each panel starts at 0% at its own segment start."), out, tbl),
+      A.plainBox({ what: "Three small charts, one for each period the Census Bureau estimated population for. Every line starts at 0% at the start of its own period.",
+        measures: "Percent change in the number of people living in an area since the start of that period. The three periods come from different Census estimate releases (vintages), so they are kept apart and are never joined into one line.",
+        finding: "Inside each period, the U.S. population changed by " + segs.map(s => `${pctOrDash(HC.segmentChange(s, s.national_total))} (${s.label})`).join("; ") + ". The periods have different lengths, so these numbers should not be compared directly.",
+        why: "It shows how fast the country, a region or a chosen county grew within each period." }),
+      card("Which components made up the population change in each period?", comp),
+      A.plainBox({ what: "Bars show the components of national population change inside each period: births minus deaths (natural change), people moving in from abroad (international migration), and the Census residual.", measures: "Each bar is a share of the population at the start of the period. The residual is the part of the change the Census Bureau's estimates cannot assign to births, deaths or migration. Moves between U.S. counties cancel out nationally.",
+        finding: segs.map(s => { const c = s.components, st = c.start_total, pc = v => (v / st * 100).toFixed(1) + "%"; return `${s.label}: natural change ${pc(c.natural)}, international migration ${pc(c.international)}, residual ${pc(c.residual)}`; }).join(". ") + ".",
+        why: "It separates growth recorded as births minus deaths, as international migration, and as statistical adjustment. It describes the estimates; it does not explain them." }));
   }
   function popMapSpecs() {
     return H.population_segments.map(s => ({ key: "h_pop_" + s.id, label: `Population change within segment: ${s.label} (%, ${s.start.split(", ").slice(0, 2).join(", ")} → ${s.end.split(", ").slice(0, 2).join(", ")})`, fmt: "pct", mode: "div" }));
@@ -161,8 +173,12 @@
     const m = hs.median_county, c0 = H.census2000_context;
     return A.h("section", { id: "income-housing" }, A.h("h2", {}, "Income and housing: ACS 5-year windows"),
       A.h("div", { class: "note ok" }, A.h("b", {}, "Main basis: ACS 5-year estimates, "), `four non-overlapping windows (${wlab.join(", ")}), ${F.int(hs.n_counties)} counties. Median county median household income: ${m.med_income.map(v => F.usd(v)).join(" → ")} (nominal, each window in its own final-year dollars). 2015–19 → 2020–24 is the recent comparison. Values are pooled 5-year samples with margins of error; they are not annual observations.`),
-      card("ACS windows: typical county and picked counties", A.h("p", { class: "src" }, "Dark line: median county; coloured lines: counties picked above. Use the “Dollars” toggle at the top of the page for real (CPI-U adjusted) values."), host),
-      card("How many county changes exceed the margins of error?", sigT),
+      card("How did typical income, home values and rents change across four time windows?", A.h("p", { class: "src" }, "Dark line: median county; coloured lines: counties picked above. Use the “Dollars” toggle at the top of the page for real (CPI-U adjusted) values."), host),
+      A.plainBox({ what: "Three small charts, one each for median household income, median home value and median monthly rent. The thick line is the median county: half of counties are above it and half below. Coloured lines are counties you picked.",
+        measures: "Each point is one ACS 5-year window (for example 2020\u20132024), not a single year. The four windows do not overlap. Figures are in the dollars of their own time unless you switch the Dollars toggle to inflation-adjusted.",
+        finding: ACSV.map(([k, label]) => { const a = m[k], f0 = a[0], f1 = a[a.length - 1]; return f0 != null && f1 != null ? `${label}: the median county went from $${Math.round(f0).toLocaleString("en-US")} (${wlab[0]}) to $${Math.round(f1).toLocaleString("en-US")} (${wlab[wlab.length - 1]}) in nominal dollars` : null; }).filter(Boolean).join("; ") + ". Nominal dollars include the effect of rising prices.",
+        why: "Income, home values and rents together show how much households earn and how much housing costs them." }),
+      card("Are the changes bigger than the uncertainty? (margins of error)", sigT),
       A.h("h3", {}, "Separate historical context: 2000 Census long-form"),
       A.h("div", { class: "note" }, A.h("b", {}, "Not comparable with ACS. "), `The 2000 long-form reports calendar-1999 household income and April 2000 housing values and rents from a different survey design (the ${F.int(c0.n_counties)}-county table below is values only). No growth rate between 2000 and any ACS window is calculated on this site. Median county values, for reference only: income ${F.usd(c0.median_county.med_hh_income_1999)} (1999), home value ${F.usd(c0.median_county.med_home_value_2000)}, gross rent ${F.usd(c0.median_county.med_gross_rent_2000)} (2000).`));
   }

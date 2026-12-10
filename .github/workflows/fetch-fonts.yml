@@ -1,0 +1,29 @@
+name: fetch-fonts
+# One-off, feature-branch-only: downloads Newsreader and Inter (SIL OFL) from google/fonts, subsets them to Latin
+# and commits the WOFF2 files under docs/assets/fonts/ so the site can self-host them. Never touches main.
+on:
+  push:
+    branches: [feature/visual-redesign]
+    paths: [".github/workflows/fetch-fonts.yml", "pipeline/fetch_fonts.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fonts:
+    if: github.ref == 'refs/heads/feature/visual-redesign'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install fonttools brotli
+      - run: python pipeline/fetch_fonts.py
+      - name: Commit to the feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/assets/fonts
+          git commit -m "Self-hosted Newsreader and Inter WOFF2 subsets (automated) [skip ci]" || exit 0
+          for i in 1 2 3; do git fetch origin feature/visual-redesign && git rebase -X theirs origin/feature/visual-redesign && git push origin HEAD:refs/heads/feature/visual-redesign && exit 0; sleep 5; done; exit 1
