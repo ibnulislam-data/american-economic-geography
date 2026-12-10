@@ -1,0 +1,50 @@
+{
+  "windows": {
+    "2005-2009_us": {
+      "rows": 1,
+      "missing_income": 0
+    },
+    "2005-2009_state": {
+      "rows": 52,
+      "missing_income": 0
+    },
+    "2010-2014_us": {
+      "rows": 1,
+      "missing_income": 0
+    },
+    "2010-2014_state": {
+      "rows": 52,
+      "missing_income": 0
+    },
+    "2015-2019_us": {
+      "rows": 1,
+      "missing_income": 0
+    },
+    "2015-2019_state": {
+      "rows": 52,
+      "missing_income": 0
+    },
+    "2020-2024_us": {
+      "rows": 1,
+      "missing_income": 0
+    },
+    "2020-2024_state": {
+      "rows": 52,
+      "missing_income": 0
+    }
+  },
+  "problems": [],
+  "rows": 212,
+  "us_income": {
+    "2005-2009": 51425.0,
+    "2010-2014": 53482.0,
+    "2015-2019": 62843.0,
+    "2020-2024": 80734.0
+  },
+  "state_rows_per_window": {
+    "2005-2009": 52,
+    "2010-2014": 52,
+    "2015-2019": 52,
+    "2020-2024": 52
+  }
+}
