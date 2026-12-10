@@ -120,6 +120,13 @@ with sync_playwright() as p:
     terr = {"60", "66", "69", "72", "78"}; expect = sum(1 for g in geo["objects"]["counties"]["geometries"] if int(str(g["id"]).zfill(5)[:2]) <= 56 and str(g["id"]).zfill(5)[:2] not in terr)
     mp = ctx.new_page(); merrs = []; mp.on("pageerror", lambda x: merrs.append(str(x))); mp.on("console", lambda m: merrs.append(m.text) if m.type == "error" else None)
     mp.goto(URL + "explorer.html", wait_until="networkidle"); mp.wait_for_selector(".map-stage .counties path")
+    ck = mp.locator(".map-key").first.text_content()
+    for need in ("What the colours mean", "Measure and period", "Grey means no published value"):
+        if need not in ck: fail(f"chapter map colour key missing: {need}")
+    if "logarithmic" in ck: fail("chapter map key wrongly claims a log scale")
+    mp.locator(".map-stage .counties path").nth(40).hover(force=True); mp.wait_for_timeout(300)
+    tiptxt = mp.evaluate("(document.querySelector('.tip')||{}).textContent||''")
+    if tiptxt and (":" not in tiptxt): fail(f"tooltip shows a number without naming the measure: {tiptxt!r}")
     n_paths = mp.locator(".map-stage .counties path").count(); report["interactions"]["map_county_shapes"] = n_paths
     if n_paths != expect: fail(f"map draws {n_paths} county shapes, expected {expect} (50 states and DC from the vendored file)")
     if kx(mp)[0] != 1: fail("map should start unzoomed")
@@ -201,6 +208,12 @@ with sync_playwright() as p:
     # ---- Map Explorer: dataset separation, time steps over published values only, animation, indicators, compare
     ap = ctx.new_page(); aerrs = []; ap.on("pageerror", lambda x: aerrs.append(str(x))); ap.on("console", lambda m: aerrs.append(m.text) if m.type == "error" else None)
     ap.goto(URL + "map-explorer.html", wait_until="networkidle"); ap.wait_for_selector(".map-stage .counties path"); ap.wait_for_timeout(1200)
+    # plain-language colour key (Map Explorer): words for low/middle/high, scale type, scope and a technical note
+    ktxt = ap.locator(".map-key").text_content()
+    for need in ("What the colours mean", "Lower (", "Middle range", "Higher (", "5th to 95th percentile", "every period", "Grey means no published value"):
+        if need not in ktxt: fail(f"Map Explorer colour key missing: {need}")
+    if ap.locator(".map-key details summary").count() != 1: fail("Map Explorer key lacks the expandable technical note")
+    if "percentile of all periods" in ap.locator(".map-stage svg").text_content(): fail("old jargon legend text still on the map")
     fam = ap.locator('select[aria-label="Dataset"]'); opts_ = fam.locator("option").all_inner_texts(); report["interactions"]["atlas_datasets"] = opts_
     if len(opts_) != 6: fail(f"expected 6 separate datasets, got {opts_}")
     for need in ("2000\u20132010", "2010\u20132020", "2020\u20132025", "ACS", "1990\u20132000", "2001\u20132025"):

@@ -109,3 +109,12 @@ body.map-lock{overflow:hidden}
 .map-wrap.map-full .map-stage{flex:1 1 auto;min-height:0;display:flex}
 .map-wrap.map-full .map-stage svg{height:100%;width:100%}
 .map-zoom{flex-wrap:wrap}
+
+/* plain-language map key */
+.map-key{margin:.6rem 0 0;font-size:.95rem}
+.map-key p{margin:.35rem 0}
+.map-key .key-what{margin-top:.2rem}
+.map-key details{margin:.4rem 0}
+.map-key summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.map-key .sw{display:inline-block;width:.9em;height:.9em;border:1px solid currentColor;vertical-align:-.1em}
+.tip-what{font-weight:400}

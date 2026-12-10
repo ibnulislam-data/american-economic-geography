@@ -99,7 +99,7 @@
     opts = opts || {};
     const avail = specs.filter(s => has(rows, s.key) || (s.real && has(rows, s.real)));
     if (!avail.length) return h("div", { class: "note" }, "The data needed for this map were not available in the latest pipeline run (see Methodology, data status).");
-    const note = h("div", {}), stage = h("div", { class: "map-wrap" }), host = h("div", {}, note, stage), sel = h("select", { "aria-label": "Map variable" });
+    const note = h("div", {}), stage = h("div", { class: "map-wrap" }), keyBox = h("div", { class: "map-key" }), host = h("div", {}, note, stage, keyBox), sel = h("select", { "aria-label": "Map variable" });
     const fillOpts = () => { const cur = sel.value || "0"; sel.replaceChildren(...avail.map((s, i) => h("option", { value: i }, fill(window.resolveSpec(s, VIEW).label, S)))); sel.value = cur; }; fillOpts();
     const box = h("div", { class: "viz" }, h("h3", {}, "County map"), h("div", { class: "ctl" }, h("label", {}, "Show: "), sel), host,
       h("p", { class: "src" }, "Grey = no matching data (including counties whose boundaries or codes changed between sources, e.g. Connecticut; boundaries are the Census Bureau's 2017 cartographic files, see data/geo/ATTRIBUTION.md). Colour scales are clipped at the 5th and 95th percentiles. Hover or tap a county for its value" + (opts.onSelect ? "; selecting one also opens its full profile." : ".") + " Cream = change not statistically significant at 90% (real dollars)."));
@@ -110,7 +110,7 @@
       note.replaceChildren(); stage.hidden = false; curSpec = spec;
       if (!ctrl) {
         if (!starting) { stage.textContent = "Loading map\u2026"; starting = window.AEGMap.create(stage, { base: BASE, rows, share: !!opts.share, hash: mapHash, onSelect: opts.onSelect,
-          onTip: (ev, r) => tip(ev, tipHtml(curSpec, r)), onTipHide: tipHide, cardHtml: r => tipHtml(curSpec, r) }); }
+          onTip: (ev, r) => tip(ev, tipHtml(curSpec, r, { label: fill(curSpec.label, S) })), onTipHide: tipHide, cardHtml: r => tipHtml(curSpec, r, { label: fill(curSpec.label, S) }) }); }
         try { ctrl = await starting; } catch (e) { stage.textContent = "County boundaries could not be loaded (data/geo/counties-10m.json)."; starting = null; return; }
         if (spec !== curSpec) return;     /* a newer choice arrived while loading */
       }
@@ -127,6 +127,21 @@
           g.append("rect").attr("x", 0).attr("y", -12).attr("width", 360).attr("height", 10).attr("fill", `url(#${id})`);
           g.append("text").attr("x", 0).attr("y", 14).text(fmtv(spec.fmt, lo)); g.append("text").attr("x", 360).attr("y", 14).attr("text-anchor", "end").text(fmtv(spec.fmt, hi));
         } } });
+      renderKey(spec, sc);
+    }
+    /* Plain-language key under the map (same words the Map Explorer uses). Built from the same colour domain the map is coloured with. */
+    function renderKey(spec, sc) {
+      const lc = window.LegendCore;
+      if (spec.mode === "cat") {
+        keyBox.replaceChildren(h("p", { class: "key-what" }, h("b", {}, "What the colours mean. "), fill(spec.label, S) + "."),
+          h("ul", { class: "tight" }, Object.entries(TYP).map(([k, c]) => h("li", {}, h("span", { class: "sw", style: "background:" + c, "aria-hidden": "true" }), " " + k))),
+          h("p", { class: "src" }, lc.describe({ mode: "cat" }).missing));
+        return;
+      }
+      const [lo, hi] = sc.domain, d = lc.describe({ mode: spec.mode === "div" ? "div" : "seq", log: false, lo, hi, fmt: v => fmtv(spec.fmt, v), scopeAll: false, lowWord: spec.lowWord, highWord: spec.highWord, sigNote: !!spec.sigKey });
+      keyBox.replaceChildren(h("p", { class: "key-what" }, h("b", {}, "What the colours mean. "), "Measure and period: " + fill(spec.label, S) + "."),
+        h("p", {}, d.summary), h("ul", { class: "tight" }, [d.low, d.mid, d.high].map(x => h("li", {}, x))), h("p", { class: "src" }, d.missing),
+        h("details", {}, h("summary", {}, "How the colour range is set (technical note)"), h("p", { class: "src" }, d.technical)));
     }
     sel.addEventListener("change", draw); onView(() => { fillOpts(); draw(); }); draw(); return box;
   }

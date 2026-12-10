@@ -41,7 +41,7 @@
     const ends = h("div", { class: "atlas-ends" }, h("span", {}), h("span", {}));
     const timeBar = h("div", { class: "viz atlas-time" }, h("div", { class: "atlas-time-row" }, playBtn, h("label", { class: "atlas-time-label" }, "Time: ", stepLabel), h("label", {}, "Speed: ", spd)), slider, ends,
       h("p", { class: "src" }, "The slider offers only periods with a published value. Nothing is filled in between them. Colours use one fixed scale for all periods, so frames can be compared."));
-    const mapHost = h("div", { class: "map-wrap" }); const mapBox = h("div", { class: "viz" }, h("h2", { style: "margin-top:0" }, h("span", { id: "atlas-title" }, "")), mapHost);
+    const mapHost = h("div", { class: "map-wrap" }), keyHost = h("div", { class: "map-key" }); const mapBox = h("div", { class: "viz" }, h("h2", { style: "margin-top:0" }, h("span", { id: "atlas-title" }, "")), mapHost, keyHost);
     const csvBtn = h("button", { type: "button", class: "mapbtn wide" }, "Download this view (CSV)");
     const panel = h("div", { class: "viz", id: "atlas-county", "aria-live": "polite" }), cmpBox = h("div", { class: "viz", id: "atlas-compare" });
     m.append(controls, note, timeBar, mapBox, cover, h("p", {}, csvBtn), panel, cmpBox,
@@ -69,7 +69,7 @@
 
     /* ---------- map ---------- */
     let ctrl = null, starting = null;
-    const rowDesc = r => { const v = valueOf(r.fips); return `<b>${esc(r.county)}, ${esc(r.state)}</b><br>${esc(fmt(v))}${v == null ? " <small>(no published value for this period)</small>" : ""}`; };
+    const rowDesc = r => { const v = valueOf(r.fips); return `<b>${esc(r.county)}, ${esc(r.state)}</b><br>${esc(st.ind.label + unitNote())}: <b>${esc(fmt(v))}</b><br><small>${esc(st.fam.steps[st.step].label)}${st.ind.type === "change" ? " vs " + esc(st.fam.steps[st.base].label) : ""}</small>${v == null ? " <small>(no published value for this period)</small>" : ""}`; };
     async function ensureMap() {
       if (ctrl) return ctrl;
       if (!starting) { mapHost.textContent = "Loading map…";
@@ -78,6 +78,21 @@
       try { ctrl = await starting; } catch (e) { mapHost.textContent = "County boundaries could not be loaded (data/geo/counties-10m.json)."; starting = null; throw e; }
       return ctrl;
     }
+    function keyInfo() {
+      if (!dom) return null;
+      return window.LegendCore.describe({ mode: dom.mode === "diverging" ? "div" : "seq", log: dom.mode === "log", lo: dom.lo, hi: dom.hi, fmt, scopeAll: true,
+        lowWord: st.ind.key === "pop_chg" || /chg$/.test(st.ind.key) ? "Decrease" : undefined, highWord: "Increase" });
+    }
+    function renderKey() {
+      const d = keyInfo();
+      if (!d) { keyHost.replaceChildren(h("p", { class: "src" }, "Not enough published values to draw a colour scale.")); return; }
+      keyHost.replaceChildren(
+        h("p", { class: "key-what" }, h("b", {}, "What the colours mean. "), `Measure: ${st.ind.label}${unitNote()}. Period: ${st.fam.steps[st.step].label}${st.ind.type === "change" ? " compared with " + st.fam.steps[st.base].label : ""}.`),
+        h("p", {}, d.summary),
+        h("ul", { class: "tight" }, [d.low, d.mid, d.high].map(x => h("li", {}, x))),
+        h("p", { class: "src" }, d.missing),
+        h("details", {}, h("summary", {}, "How the colour range is set (technical note)"), h("p", { class: "src" }, d.technical)));
+    }
     function legend(lg) {
       const up = Math.max(1, 960 / (mapHost.clientWidth || 960)), s = Math.min(2.2, up), x0 = (960 - 360 * s) / 2;
       const g = lg.attr("transform", `translate(${x0},${650 - 36 * s}) scale(${s})`).style("font", "12px sans-serif").style("fill", "currentColor");
@@ -85,14 +100,15 @@
       const id = "ag" + Math.random().toString(36).slice(2), grad = g.append("defs").append("linearGradient").attr("id", id);
       for (let i = 0; i <= 10; i++) { const t = i / 10, v = dom.mode === "log" ? Math.exp(Math.log(dom.lo) + t * (Math.log(dom.hi) - Math.log(dom.lo))) : dom.lo + t * (dom.hi - dom.lo); grad.append("stop").attr("offset", i * 10 + "%").attr("stop-color", colorOf(v)); }
       g.append("rect").attr("x", 0).attr("y", -12).attr("width", 360).attr("height", 10).attr("fill", `url(#${id})`);
-      g.append("text").attr("x", 0).attr("y", 14).text(fmt(dom.lo)); g.append("text").attr("x", 360).attr("y", 14).attr("text-anchor", "end").text(fmt(dom.hi));
-      g.append("text").attr("x", 180).attr("y", 14).attr("text-anchor", "middle").style("font-size", "10.5px").text(dom.mode === "log" ? "log scale; 5th–95th percentile of all periods" : "5th–95th percentile of all periods");
+      g.append("text").attr("x", 0).attr("y", 14).text(fmt(dom.lo) + (dom.mode === "diverging" ? " (lower)" : " or less")); g.append("text").attr("x", 360).attr("y", 14).attr("text-anchor", "end").text(fmt(dom.hi) + (dom.mode === "diverging" ? " (higher)" : " or more"));
+      g.append("text").attr("x", 180).attr("y", 14).attr("text-anchor", "middle").style("font-size", "10.5px").text(dom.mode === "diverging" ? "0 = no change" : dom.mode === "log" ? "middle (log scale)" : "middle range");
+      g.append("text").attr("x", 0).attr("y", -18).style("font-size", "10.5px").text(dom.mode === "diverging" ? "Red = decrease" : "Lighter = lower"); g.append("text").attr("x", 360).attr("y", -18).attr("text-anchor", "end").style("font-size", "10.5px").text(dom.mode === "diverging" ? "Blue = increase" : "Darker = higher");
     }
     async function draw() {
       document.getElementById("atlas-title").textContent = title();
       try { await ensureMap(); } catch (e) { return; }
       const step = st.step, key = st.ind.key;
-      ctrl.update({ colorOf: r => { if (!r) return NOFILL; const c = colorOf(valueOf(r.fips, step)); return c || NOFILL; }, label: title(), legend });
+      ctrl.update({ colorOf: r => { if (!r) return NOFILL; const c = colorOf(valueOf(r.fips, step)); return c || NOFILL; }, label: title(), legend }); renderKey();
       const n = AC.coverage(st.fam, st.ind, fips, step, opts());
       cover.textContent = `${n.toLocaleString("en-US")} of ${fips.length.toLocaleString("en-US")} counties have a published value for this view; the rest are grey. ${st.ind.type === "change" ? "Change is measured between two published values only." : ""}`;
     }

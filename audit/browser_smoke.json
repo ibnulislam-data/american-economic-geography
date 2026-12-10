@@ -10,19 +10,19 @@
    "console_errors": [],
    "bad_text": [],
    "svg_count": 12,
-   "chars": 17629
+   "chars": 19635
   },
   "map-explorer.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 1,
-   "chars": 3118
+   "chars": 3577
   },
   "explorer.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 1,
-   "chars": 7481
+   "chars": 7936
   },
   "methodology.html": {
    "console_errors": [],
@@ -52,13 +52,13 @@
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 4813
+   "chars": 5275
   },
   "chapters/employment.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 5340
+   "chars": 5806
   },
   "chapters/future.html": {
    "console_errors": [],
@@ -70,19 +70,19 @@
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 5895
+   "chars": 6163
   },
   "chapters/housing-affordability.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 5999
+   "chars": 6465
   },
   "chapters/population-migration.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 8480
+   "chars": 8935
   }
  },
  "interactions": {
@@ -148,7 +148,7 @@
    "Population, 2020\u20132025 (Vintage": 7
   },
   "atlas_compare_limit": "Comparison full (4)",
-  "atlas_png_bytes": 1077702,
+  "atlas_png_bytes": 1082783,
   "atlas_csv": {
    "rows": 3144,
    "with_value": 3118,
@@ -160,7 +160,7 @@
    "Change in median home value, ACS 5-yr 2015\u201319 to 2020\u201324 (%, real, CPI-U adjusted)"
   ],
   "not_significant_counties_on_map": 855,
-  "tooltip": "Richland County, Ohio\n+21.4%\nStatistically significant change (90%): yes",
+  "tooltip": "Richland County, Ohio\nChange in median home value, ACS 5-yr 2015\u201319 to 2020\u201324 (%, real, CPI-U adjusted): +21.4%\nStatistically significant change (90%): yes",
   "region_bars": 4,
   "detail_chars": 3030
  },
