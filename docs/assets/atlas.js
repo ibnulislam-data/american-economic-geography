@@ -3,8 +3,8 @@
  * population estimates, ACS); the logic that enforces the research rules lives in atlas_core.js. */
 (function () {
   "use strict";
-  const AC = window.AtlasCore, MC = window.MapCore, HC = window.HC, NOFILL = "#cfcfcf", LIMIT = 4;
-  const PALETTE = ["#0b4f6c", "#b5532a", "#3b7d23", "#7b3fa0"], DASH = ["", "8 4", "2 3", "10 3 2 3"], SYM = [d3.symbolCircle, d3.symbolSquare, d3.symbolTriangle, d3.symbolDiamond], GLYPH = ["\u25CF", "\u25A0", "\u25B2", "\u25C6"];  /* colour is never the only cue: each line also has its own dash pattern and marker shape */
+  const AC = window.AtlasCore, MC = window.MapCore, HC = window.HC, TH = window.Theme.cur(), NOFILL = TH.nofill, LIMIT = 4;
+  const PALETTE = TH.lines, DASH = ["", "8 4", "2 3", "10 3 2 3"], SYM = [d3.symbolCircle, d3.symbolSquare, d3.symbolTriangle, d3.symbolDiamond], GLYPH = ["\u25CF", "\u25A0", "\u25B2", "\u25C6"];  /* colour is never the only cue: each line also has its own dash pattern and marker shape */
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   window.renderAtlas = async function (ctx, A) {
@@ -59,8 +59,8 @@
       dom = AC.pooledDomain(st.fam, st.ind, fips, opts());
       if (!dom) { colorOf = () => NOFILL; return; }
       const { lo, hi, mode } = dom;
-      const sc = mode === "diverging" ? d3.scaleDiverging(d3.interpolateRdBu).domain([lo, 0, hi]).clamp(true)
-        : mode === "log" ? (v => v > 0 ? d3.interpolateYlGnBu(Math.max(0, Math.min(1, (Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo))))) : null) : d3.scaleSequential(d3.interpolateYlGnBu).domain([lo, hi]).clamp(true);
+      const sc = mode === "diverging" ? window.Theme.diverging(d3, lo, hi)
+        : mode === "log" ? (v => v > 0 ? window.Theme.unit(d3)(Math.max(0, Math.min(1, (Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo))))) : null) : window.Theme.sequential(d3, lo, hi);
       colorOf = v => v == null ? null : sc(v);
     }
     const valueOf = (fp, i) => AC.valueAt(st.fam, st.ind, fp, i == null ? st.step : i, opts());

@@ -28,7 +28,9 @@ def test_diverging_is_centred_on_zero_and_uses_custom_words():
     d = run("console.log(JSON.stringify(L.describe({mode:'div',lo:-5,hi:5,fmt:v=>v+'%',lowWord:'Net outflow',highWord:'Net inflow'})))")
     assert d["low"].startswith("Net outflow") and d["high"].startswith("Net inflow") and "(0)" in d["mid"]
     assert "centred on zero" in d["scale"] and "zero stays in the middle" in d["cap"]
-    assert "Red means net outflow" in d["summary"]
+    assert "Clay (orange-brown) means net outflow" in d["summary"] and "teal means net inflow" in d["summary"]
+    dk = run("console.log(JSON.stringify(L.describe({mode:'div',lo:-5,hi:5,fmt:v=>v+'%',lowWord:'Net outflow',highWord:'Net inflow',dark:true})))")
+    assert "Orange means net outflow" in dk["summary"] and "dark middle" in dk["summary"]
 
 def test_missing_text_never_calls_grey_zero_and_mentions_significance_only_when_used():
     a = run("console.log(JSON.stringify(L.describe({mode:'seq',lo:1,hi:2,fmt:String})))")["missing"]

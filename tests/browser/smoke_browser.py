@@ -53,7 +53,7 @@ with sync_playwright() as p:
     report["interactions"]["mobile_nav"] = {"links": nlinks}
     nctx.close()
     dctx = b.new_context(viewport={"width": 1280, "height": 800}); route_cdn(dctx); dpg = dctx.new_page(); dpg.goto(URL + "index.html"); dpg.wait_for_selector("#site-nav")
-    if dpg.locator("button.navtoggle").is_visible() or dpg.locator("#site-nav a:visible").count() != 14: fail("desktop: nav should show all 14 links without a Menu button")
+    if dpg.locator("button.navtoggle").is_visible() or dpg.locator("#site-nav a").count() != 14: fail("desktop: nav should contain all 14 links and no Menu button")
     dctx.close()
     # ---- mobile: no page may scroll sideways at phone width (regression for wide control labels)
     mctx = b.new_context(viewport={"width": 375, "height": 740}); route_cdn(mctx); report["interactions"]["mobile_overflow"] = {}
@@ -224,7 +224,9 @@ with sync_playwright() as p:
     mp.close()
     # touch: tap selects and shows the value card (no hover on phones); one finger must not be captured by the map
     tctx = b.new_context(viewport={"width": 375, "height": 740}, has_touch=True, is_mobile=True); route_cdn(tctx); tp = tctx.new_page()
-    tp.goto(URL + "explorer.html", wait_until="networkidle"); tp.wait_for_selector(".map-stage .counties path")
+    tp.goto(URL + "explorer.html", wait_until="networkidle"); tp.wait_for_selector(".map-stage .counties path", state="attached")
+    # on phones the long sections start folded: the person opens the map section with a tap
+    tp.evaluate("document.querySelectorAll('details.fold').forEach(d => { if (d.querySelector('.map-stage')) d.open = true; })"); tp.wait_for_selector(".map-stage .counties path")
     tp.locator(".map-stage .counties path").nth(1200).tap(force=True); tp.wait_for_timeout(500)
     if not tp.locator(".map-card .map-card-body").count(): fail("tapping a county did not select it")
     if tp.evaluate("getComputedStyle(document.querySelector('.map-stage')).touchAction") != "pan-x pan-y": fail("map must leave one-finger scrolling to the page")
@@ -363,7 +365,7 @@ with sync_playwright() as p:
     if "real" not in real_label.lower() or real_label == nominal_label: fail("real toggle did not change the map label")
     if "basis=real" not in pg.url: fail("view not recorded in URL hash")
     pg.check('input[type="checkbox"]'); pg.wait_for_timeout(1200)
-    cream = pg.locator('svg path[fill="#ece6d4"]').count(); report["interactions"]["not_significant_counties_on_map"] = cream
+    cream = pg.locator('svg path[fill="#F1ECDD"]').count(); report["interactions"]["not_significant_counties_on_map"] = cream
     if cream == 0: fail("significance filter shaded no counties")
     pg.check('input[name="weight"][value="resident"]'); pg.wait_for_timeout(500)
     if pg.locator("span.hl").count() == 0: fail("weighting toggle did not highlight resident column")

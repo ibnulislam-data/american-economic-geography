@@ -63,7 +63,7 @@
     if (r.typology == null) notes.push("Not placed in the growth/cost typology because at least one of its three indicators is missing.");
     return { sections: [["Population and migration", S1], ["Jobs and wages (BLS QCEW)", S2], ["Income and housing (ACS 5-year)", S3], ["Typology", [["Growth and cost group", r.typology == null ? "\u2014" : r.typology]]]], notes };
   };
-  const TYP = { "Growing, lower cost": "#2a9d8f", "Growing, higher cost": "#e9c46a", "Lagging, lower cost": "#8ab6d6", "Lagging, higher cost": "#c0504d" };
+  const TYP = (typeof window !== "undefined" && window.Theme) ? window.Theme.cur().typ : { "Growing, lower cost": "#2a9d8f", "Growing, higher cost": "#e9c46a", "Lagging, lower cost": "#8ab6d6", "Lagging, higher cost": "#c0504d" };
   const nums = a => a.filter(x => x != null && isFinite(x)).sort((x, y) => x - y);
   const med = a => { a = nums(a); const m = a.length >> 1; return a.length ? (a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2) : null; };
   const corr = (S, a, b) => { const c = S.correlations; if (!c) return null; const i = c.keys.indexOf(a), j = c.keys.indexOf(b); return i < 0 || j < 0 ? null : c.matrix[i][j]; };

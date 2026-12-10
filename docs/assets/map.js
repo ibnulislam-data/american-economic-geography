@@ -3,7 +3,7 @@
  * It draws whatever colours it is given. It never computes, fills or smooths data values. */
 (function () {
   "use strict";
-  const MC = window.MapCore, W = 960, H = 650, KMAX = 24;
+  const MC = window.MapCore, TH = window.Theme.cur(), W = 960, H = 650, KMAX = 24;
   let topoP;
   /* Boundaries are served from this site (vendored, checksummed), not from a CDN. */
   const loadTopo = base => topoP || (topoP = fetch(base + "data/geo/counties-10m.json").then(r => { if (!r.ok) throw new Error("geometry"); return r.json(); }));
@@ -16,9 +16,9 @@
     const feats = topojson.feature(topo, topo.objects.counties).features.filter(f => MC.isMapped(f.id));
     const stateFeats = topojson.feature(topo, topo.objects.states).features.filter(f => MC.isMapped(f.id + "000"));
     const by = new Map(o.rows.map(r => [r.fips, r])), shape = new Map(feats.map(f => [String(f.id).padStart(5, "0"), f]));
-    const path = d3.geoPath(d3.geoAlbersUsa().scale(1280).translate([480, 300]));
+    const path = d3.geoPath(d3.geoAlbersUsa().scale(1150).translate([480, 272]));
     const mapped = new Set(shape.keys());
-    let sel = null, colorOf = () => "#cfcfcf", describe = () => "", cur = d3.zoomIdentity;
+    let sel = null, colorOf = () => TH.nofill, describe = () => "", cur = d3.zoomIdentity;
 
     /* ---- structure ---- */
     const uid = "m" + Math.random().toString(36).slice(2, 7);
@@ -34,6 +34,10 @@
     host.replaceChildren(tools, svgN, hint, readout);
 
     const svg = d3.select(svgN).append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("preserveAspectRatio", "xMidYMid meet");
+    /* Missing values: a flat tone in light mode; a diagonal hatch in dark mode, so "no published value" can never be mistaken for a dark "no change" county. */
+    const hatchId = uid + "-hatch";
+    svg.append("defs").append("pattern").attr("id", hatchId).attr("width", 4).attr("height", 4).attr("patternUnits", "userSpaceOnUse").attr("patternTransform", "rotate(45)").html(`<rect width="4" height="4" fill="${TH.nofill}"/><line x1="0" y1="0" x2="0" y2="4" stroke="#857C69" stroke-width="1"/>`);
+    const fillOf = c => (TH.name === "dark" && (c == null || c === TH.nofill)) ? `url(#${hatchId})` : (c == null ? TH.nofill : c);
     const layer = svg.append("g").attr("class", "zl");
     const cg = layer.append("g").attr("class", "counties");
     const paths = cg.selectAll("path").data(feats).join("path").attr("d", path).attr("data-fips", d => String(d.id).padStart(5, "0"));
@@ -42,7 +46,7 @@
     const slab = layer.append("g").attr("class", "statelabels").attr("aria-hidden", "true");
     const sl = stateFeats.map(f => { const b = path.bounds(f), ab = MC.STATE_ABBR[String(f.id).padStart(2, "0")]; return ab ? { ab, c: path.centroid(f), w: b[1][0] - b[0][0], h: b[1][1] - b[0][1] } : null; }).filter(Boolean);
     slab.selectAll("text").data(sl).join("text").attr("x", d => d.c[0]).attr("y", d => d.c[1]).attr("text-anchor", "middle").attr("dominant-baseline", "central").text(d => d.ab)
-      .style("fill", "#1b1b1b").style("font", "700 10px sans-serif").style("stroke", "#fff").style("paint-order", "stroke").style("pointer-events", "none").style("opacity", ".82");
+      .style("fill", TH.label).style("font", "700 10px sans-serif").style("stroke", TH.labelHalo).style("paint-order", "stroke").style("pointer-events", "none").style("opacity", ".82");
     let labelsOn = true;
     const drawLabels = () => { const k = cur.k; slab.attr("display", labelsOn ? null : "none");
       slab.selectAll("text").attr("display", d => MC.labelFits(d.w, d.h, k) ? null : "none").style("font-size", 10 / k + "px").style("stroke-width", 2.4 / k + "px"); };
@@ -118,15 +122,15 @@
     /* ---- save the current view as a PNG: title, map as zoomed, legend, source line (drawn from what is on screen, nothing re-computed) ---- */
     async function exportPNG() {
       const NS = "http://www.w3.org/2000/svg", clone = svg.node().cloneNode(true); clone.setAttribute("xmlns", NS); clone.querySelectorAll(".hover").forEach(e => e.remove());
-      const css = document.createElementNS(NS, "style"); css.textContent = `.counties path{stroke:#fff;stroke-width:.3px;stroke-opacity:${cur.k >= 2.2 ? 0.8 : 0}}.mesh{fill:none;stroke:#2b2b2b;stroke-opacity:.55;stroke-width:.9px}.selected{fill:none;stroke:#e8590c;stroke-width:2.6px}.legend text{fill:#1c2733;font-family:sans-serif}`;
-      clone.insertBefore(css, clone.firstChild); const bg = document.createElementNS(NS, "rect"); bg.setAttribute("width", W); bg.setAttribute("height", H); bg.setAttribute("fill", "#fbfaf7"); clone.insertBefore(bg, css.nextSibling);
+      const css = document.createElementNS(NS, "style"); css.textContent = `.counties path{stroke:${TH.countyEdge};stroke-width:.3px;stroke-opacity:${cur.k >= 2.2 ? 0.8 : 0}}.mesh{fill:none;stroke:${TH.boundary};stroke-opacity:.55;stroke-width:.9px}.selected{fill:none;stroke:#e8590c;stroke-width:2.6px}.legend text{fill:${TH.fg};font-family:sans-serif}`;
+      clone.insertBefore(css, clone.firstChild); const bg = document.createElementNS(NS, "rect"); bg.setAttribute("width", W); bg.setAttribute("height", H); bg.setAttribute("fill", TH.bg); clone.insertBefore(bg, css.nextSibling);
       clone.setAttribute("width", W); clone.setAttribute("height", H);
       const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: "image/svg+xml;charset=utf-8" }));
       const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("render")); i.src = url; });
       const sc = 2, top = 64, bot = 40, cv = document.createElement("canvas"); cv.width = W * sc; cv.height = (H + top + bot) * sc; const g = cv.getContext("2d"); g.scale(sc, sc);
-      g.fillStyle = "#fbfaf7"; g.fillRect(0, 0, W, H + top + bot); g.fillStyle = "#1c2733"; g.font = "600 22px sans-serif";
+      g.fillStyle = TH.bg; g.fillRect(0, 0, W, H + top + bot); g.fillStyle = TH.fg; g.font = "600 22px sans-serif";
       const words = String(describe || "County map").split(" "); let line = "", y = 30; words.forEach(w => { if (g.measureText(line + w).width > W - 40) { g.fillText(line, 20, y); line = ""; y += 26; } line += w + " "; }); g.fillText(line, 20, y);
-      g.drawImage(img, 0, top); g.font = "13px sans-serif"; g.fillStyle = "#5b6672";
+      g.drawImage(img, 0, top); g.font = "13px sans-serif"; g.fillStyle = TH.name === "dark" ? "#B3AB9A" : "#5F5A4E";
       g.fillText(((typeof o.credit === "function" ? o.credit() : o.credit) || "American Economic Geography (descriptive research; not causal). Boundaries: U.S. Census Bureau 2017 cartographic files.") + (cur.k > 1 ? "  View zoomed." : ""), 20, H + top + 24);
       URL.revokeObjectURL(url);
       return new Promise(res => cv.toBlob(res, "image/png"));
@@ -139,7 +143,7 @@
     /* ---- public controller ---- */
     function update(u) {
       colorOf = u.colorOf; describe = u.label || "";
-      paths.attr("fill", d => colorOf(rowOf(d)));
+      paths.attr("fill", d => fillOf(colorOf(rowOf(d))));
       svg.attr("aria-label", u.label + ". Interactive: zoom and pan, hover or tap a county for its value.");
       lg.selectAll("*").remove(); if (u.legend) u.legend(lg);
       if (sel) select(sel, { silent: true });    /* refresh the card for the new indicator */

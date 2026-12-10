@@ -4,7 +4,7 @@
   const BASE = document.body.dataset.base || "", PAGE = document.body.dataset.page || "index";
   const C = window.CHAPTERS, F = window.F, W = window.W, med = window.med;
   const $ = (s, r = document) => r.querySelector(s);
-  const NOFILL = "#cfcfcf", TYP = window.TYP, fmtv = window.fmtv, tipHtml = window.tipHtml;  /* defined in chapters.js so they can be unit-tested */
+  const TH = window.Theme.cur(), NOFILL = TH.nofill, TYP = window.TYP, fmtv = window.fmtv, tipHtml = window.tipHtml;  /* defined in chapters.js so they can be unit-tested */
   const LABELS = ["Migration", "Business", "Jobs", "Housing", "Prosperity", "Future"];
   function h(tag, attrs, ...kids) {
     const e = document.createElement(tag);
@@ -55,11 +55,22 @@
   function shell(ctx) {
     const links = [["index.html", "Overview"], ...C.map((c, i) => ["chapters/" + c.slug + ".html", LABELS[i]]),
       ["history.html", "History"], ["map-explorer.html", "Map Explorer"], ["explorer.html", "Regions & Counties"], ["methodology.html", "Methodology"], ["sources.html", "Sources"], ["limitations.html", "Limitations"], ["conclusion.html", "Conclusion"]];
-    const nav = h("nav", { "aria-label": "Primary", id: "site-nav" }, links.map(([href, t]) => {
-      const a = h("a", { href: BASE + href }, t);
-      if (href.replace(/^chapters\//, "").replace(".html", "") === PAGE) a.setAttribute("aria-current", "page");
-      return a;
-    }));
+    const isCur = href => href.replace(/^chapters\//, "").replace(".html", "") === PAGE;
+    const link = ([href, t], cls) => { const a = h("a", { href: BASE + href, class: cls || "" }, t); if (isCur(href)) a.setAttribute("aria-current", "page"); return a; };
+    const by = href => links.find(l => l[0] === href);
+    const group = (label, items) => { const d = h("details", { class: "navgroup" }, h("summary", {}, label), h("div", { class: "menu" }, items.map(l => link(l)))); if (items.some(l => isCur(l[0]))) d.classList.add("has-current"); return d; };
+    
+    const pick = hrefs => hrefs.map(x => by(x));
+    const chapGroup = group("Chapters", pick(["index.html", ...C.map(c => "chapters/" + c.slug + ".html"), "conclusion.html"]));
+    const methGroup = group("Method & sources", pick(["methodology.html", "sources.html", "limitations.html"]));
+    const nav = h("nav", { "aria-label": "Primary", id: "site-nav" }, chapGroup, link(by("history.html")), link(by("explorer.html")), methGroup, link([by("map-explorer.html")[0], "Explore the map"], "navcta"));
+    /* dropdown groups: one open at a time on desktop; always open (as plain lists) inside the phone menu */
+    const groups = [...nav.querySelectorAll("details.navgroup")], phone = () => window.matchMedia("(max-width: 860px)").matches;
+    const sync = () => groups.forEach(g => { if (phone()) g.open = true; else if (g.dataset.p === "1") g.open = false; g.dataset.p = phone() ? "1" : "0"; });
+    groups.forEach(g => g.addEventListener("toggle", () => { if (g.open && !phone()) groups.forEach(o => { if (o !== g) o.open = false; }); }));
+    document.addEventListener("click", e => { if (!phone() && !nav.contains(e.target)) groups.forEach(g => { g.open = false; }); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !phone()) groups.forEach(g => { if (g.open) { g.open = false; g.querySelector("summary").focus(); } }); });
+    window.matchMedia("(max-width: 860px)").addEventListener("change", sync); sync();
     if (!document.querySelector("a.skip")) document.body.prepend(h("a", { class: "skip", href: "#main" }, "Skip to main content"));
     const hd = $("#site-header"); if (hd) hd.replaceWith(h("header", { class: "site" }, h("div", { class: "in" }, h("a", { class: "brand", href: BASE + "index.html" }, "American Economic Geography"), navToggle(nav, links), nav)));
     const ft = $("#site-footer"); if (ft) ft.replaceWith(h("footer", { class: "site" },
@@ -90,10 +101,10 @@
   /* ---------- map ---------- */
   function scaleFor(spec, vals) {
     const s = vals.filter(v => v != null && isFinite(v)).sort((a, b) => a - b), q = p => d3.quantile(s, p);
-    if (spec.mode === "div") { const m = Math.max(Math.abs(q(.05)), Math.abs(q(.95))) || 1; return { color: d3.scaleDiverging(d3.interpolateRdBu).domain([-m, 0, m]).clamp(true), domain: [-m, m] }; }
-    return { color: d3.scaleSequential(d3.interpolateYlGnBu).domain([q(.05), q(.95)]).clamp(true), domain: [q(.05), q(.95)] };
+    if (spec.mode === "div") { const m = Math.max(Math.abs(q(.05)), Math.abs(q(.95))) || 1; return { color: window.Theme.diverging(d3, -m, m), domain: [-m, m] }; }
+    return { color: window.Theme.sequential(d3, q(.05), q(.95)), domain: [q(.05), q(.95)] };
   }
-  const NS = "#ece6d4";   /* change measured but not statistically significant at 90% */
+  const NS = TH.ns;   /* change measured but not statistically significant at 90% */
   const mapHash = { get: k => window.MapCore.hashGet(location.hash, k), set: (k, v) => { try { history.replaceState(null, "", location.pathname + location.search + window.MapCore.hashSet(location.hash, k, v)); } catch (e) { /* non-critical */ } } };
   /* County card extras: where this county sits among the counties on THIS map, the median county, and a link to the full profile. Ranks use only counties that have a value on this map (Connecticut and boundary-changed counties have none, so they are not ranked). */
   function cardExtra(rows, spec, r) {
@@ -249,7 +260,7 @@
         h("p", { class: "src" }, "\u00b1 = 90% margin of error (ACS). Real = CPI-U adjusted (fallback index; see Methodology). Nominal and real changes are both shown; neither is a causal estimate."));
       if (ctx && ctx.hist && window.historyCountyBlock) { const slot = h("div", {}, h("p", { class: "src" }, "Loading historical record\u2026")); host.append(slot);
         loadHistory().then(D => slot.replaceChildren(window.historyCountyBlock(r.fips, AEG, ctx.hist, D))).catch(e => { slot.textContent = "Historical record unavailable: " + e.message; }); }
-      host.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      Fold.openFor(host); host.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
     return show;
   }
@@ -285,12 +296,31 @@
     const p = C[i - 1], n = C[i + 1];
     m.append(h("div", { class: "pager" }, p ? h("a", { href: p.slug + ".html" }, "\u2190 " + p.title) : h("a", { href: "../index.html" }, "\u2190 Overview"), n ? h("a", { href: n.slug + ".html" }, n.title + " \u2192") : h("a", { href: "../conclusion.html" }, "Conclusion \u2192")));
   }
+  /* Home page hero: a live, non-interactive county map of population change drawn from the same data and the same colour scale as the chapter maps. */
+  async function heroMap(ctx) {
+    const host = $("#hero-map"); if (!host || !ctx) { if (host) host.replaceChildren(); return; }
+    try {
+      const topo = await (await fetch(BASE + "data/geo/counties-10m.json")).json(), MC = window.MapCore;
+      const feats = topojson.feature(topo, topo.objects.counties).features.filter(f => MC.isMapped(f.id));
+      const by = new Map(ctx.rows.map(r => [r.fips, r])), path = d3.geoPath(d3.geoAlbersUsa().scale(1150).translate([480, 272]));
+      const sc = scaleFor({ mode: "div" }, ctx.rows.map(r => r.pop_change_pct)), m = sc.domain[1], dark = TH.name === "dark";
+      const svg = d3.create("svg").attr("viewBox", "0 0 960 560").attr("role", "img").attr("aria-label", "County map of population change since April 2020. Counties that gained people are teal; counties that lost people are clay. Use the Map Explorer to read any county.");
+      svg.append("defs").append("pattern").attr("id", "hero-hatch").attr("width", 4).attr("height", 4).attr("patternUnits", "userSpaceOnUse").attr("patternTransform", "rotate(45)").html(`<rect width="4" height="4" fill="${TH.nofill}"/><line x1="0" y1="0" x2="0" y2="4" stroke="#857C69" stroke-width="1"/>`);
+      svg.append("g").selectAll("path").data(feats).join("path").attr("d", path).attr("fill", d => { const r = by.get(String(d.id).padStart(5, "0")), v = r && r.pop_change_pct; return v == null || !isFinite(v) ? (dark ? "url(#hero-hatch)" : NOFILL) : sc.color(v); });
+      svg.append("path").attr("d", path(topojson.mesh(topo, topo.objects.states, (a, b) => a !== b))).attr("fill", "none").attr("stroke", TH.boundary).attr("stroke-opacity", .5).attr("stroke-width", .8);
+      const grad = `linear-gradient(90deg,${[0, .25, .5, .75, 1].map(t => sc.color(-m + 2 * m * t)).join(",")})`, f1 = x => (Math.round(x * 10) / 10).toFixed(1);
+      host.replaceChildren(svg.node(), h("div", { class: "hero-legend" }, h("b", {}, "Population change, April 2020 to July " + ctx.S.windows.pop_years[1]), h("span", { class: "bar-g", style: `background:${grad}`, "aria-hidden": "true" }), h("span", { class: "ends" }, h("span", {}, `Lost ${f1(m)}%+`), h("span", {}, "No change"), h("span", {}, `Gained ${f1(m)}%+`)),
+        h("span", {}, dark ? "Striped counties have no published value." : "Grey counties have no published value.")));
+    } catch (e) { host.replaceChildren(h("p", { class: "src" }, "The map could not be loaded here. Open the Map Explorer to see it.")); }
+  }
   function homePage(ctx) {
     const st = $("#stats"), cards = $("#chapter-cards"), status = $("#status");
     cards.append(...C.map(c => h("a", { class: "card", href: "chapters/" + c.slug + ".html" }, h("small", {}, "Chapter " + c.num), h("h3", {}, c.title), h("p", {}, c.short))),
       h("a", { class: "card", href: "map-explorer.html" }, h("small", {}, "Interactive"), h("h3", {}, "Map Explorer"), h("p", {}, "Zoom, search and step county maps through time; compare up to four counties. Only published periods are offered.")),
       h("a", { class: "card", href: "history.html" }, h("small", {}, "Long-run view"), h("h3", {}, "History: 2000\u20132025"), h("p", {}, "Employment, population, income and housing over time, with every source break shown; 1990s as separate context.")));
     if (!ctx) { status.append(noData()); return; }
+    heroMap(ctx);
+    { const n0 = ctx.S.national, w0 = ctx.S.windows, L = $("#hero-lede"); if (L && n0.counties_gaining != null) L.textContent = `Between April 2020 and July ${w0.pop_years[1]}, ${F.int(n0.counties_gaining)} of ${F.int(ctx.S.n_counties)} counties gained population. The chapters below look at jobs, housing and incomes.`; }
     const n = ctx.S.national, w = ctx.S.windows, s = (b, t) => h("div", { class: "stat" }, h("b", {}, b), h("span", {}, t));
     st.append(s(F.int(ctx.S.n_counties), "counties and county equivalents in the dataset"), s(F.pct((n.pop_latest / n.pop_base - 1) * 100, 2), `population change, April 2020 \u2192 July ${w.pop_years[1]} (Census PEP)`),
       s(F.int(n.counties_gaining), "counties gained population"), ...(n.emp_base ? [s(F.pct((n.emp_latest / n.emp_base - 1) * 100), `covered employment change, ${w.qcew[0]}\u2013${w.qcew[1]} (BLS QCEW)`)] : []));
@@ -353,6 +383,32 @@
     C.forEach(c => { if (!has(ctx.rows, c.needs[0]) || c.special === "scenario") return; r.append(h("h3", {}, `${c.num}. ${c.title}`), h("ul", { class: "tight" }, c.findings(ctx).map(t => h("li", { html: t })))); });
   }
 
+  /* ---------- collapsible sections on phones ----------
+   * Below 761 px each top-level section of the long pages folds into a row that still shows its heading and a one-line summary.
+   * The plain-English notes, view options and the first section stay open, so introductions and findings are never hidden.
+   * On larger screens every section stays open and the rows are not interactive. Headings stay real <h2> elements. */
+  const KEEP_OPEN = /plain english|view options|region comparison/i;
+  const Fold = (function () {
+    const mq = window.matchMedia("(max-width: 760px)");
+    const summaryOf = nodes => { const p = nodes.find(n => n.nodeType === 1 && /^(P|DIV)$/.test(n.tagName) && !n.querySelector("svg,table,button,select,input,label") && n.textContent.trim().length > 30); if (!p) return ""; const t = (p.tagName === "P" ? p.textContent : Array.from(p.children).map(c => c.textContent).join(" ")).trim().replace(/\s+/g, " "); return t.length > 110 ? t.slice(0, 107).replace(/\s+\S*$/, "") + "\u2026" : t; };
+    function wrap(h2, first) {
+      if (h2.closest("details.fold") || h2.parentElement !== document.getElementById("main")) return;
+      const kids = []; let n = h2.nextSibling;
+      while (n && !(n.nodeType === 1 && (/^H[12]$/.test(n.tagName) || n.classList.contains("pager") || n.tagName === "DETAILS" && n.classList.contains("fold")))) { kids.push(n); n = n.nextSibling; }
+      if (!kids.some(k => k.nodeType === 1)) return;
+      const d = h("details", { class: "fold" }), sum = h("summary", {}), body = h("div", { class: "fold-body" }), sm = summaryOf(kids);
+      h2.replaceWith(d); sum.append(h2); if (sm) sum.append(h("span", { class: "fold-sum" }, sm)); body.append(...kids); d.append(sum, body);
+      d.open = !mq.matches || first || KEEP_OPEN.test(h2.textContent); apply(d);
+    }
+    const apply = d => { const s = d.firstElementChild; if (!mq.matches) { d.open = true; s.tabIndex = -1; } else s.removeAttribute("tabindex"); };
+    function run() { const m = document.getElementById("main"); if (!m) return; const hs = [...m.children].filter(e => e.tagName === "H2" || (e.tagName === "DETAILS" && e.classList.contains("fold"))); let first = true; hs.forEach(e => { if (e.tagName === "H2") wrap(e, false); first = false; }); }
+    function openFor(el) { for (let d = el && el.closest && el.closest("details.fold"); d; d = d.parentElement && d.parentElement.closest("details.fold")) d.open = true; }
+    function start() { run(); mq.addEventListener("change", () => document.querySelectorAll("details.fold").forEach(apply)); let t; const m = document.getElementById("main"); if (m) new MutationObserver(() => { clearTimeout(t); t = setTimeout(run, 250); }).observe(m, { childList: true });
+      window.addEventListener("hashchange", () => openFor(document.getElementById(location.hash.slice(1)))); openFor(document.getElementById(location.hash.slice(1))); }
+    return { start, openFor };
+  })();
+  window.AEGFold = Fold;
+
   const AEG = { notesBox, loadNotes, noteEl, plainBox, h, table, tip, tipHide, mapViz, barList, VIEW, setView, onView, BASE, loadHistory };
   (async function () {
     const ctx = await loadData(); shell(ctx); const ld = document.getElementById("loading"); if (ld) ld.remove();
@@ -366,5 +422,6 @@
       else if (PAGE === "methodology") { methodPage(ctx); if (ctx) methodExtras(ctx); }
       else if (PAGE === "conclusion") conclusionPage(ctx);
     } catch (e) { console.error(e); $("#main").append(h("div", { class: "note" }, "A display error occurred: " + e.message)); }
+    if (["history", "explorer", "methodology", "sources", "limitations"].includes(PAGE)) Fold.start();
   })();
 })();

@@ -7,14 +7,22 @@
 <main id="main">
 <noscript><p class="note">This site draws its charts and maps with JavaScript. Without it you can still read the <a href="methodology.html">methodology</a>, <a href="sources.html">sources</a> and <a href="limitations.html">limitations</a> pages, but the data views will not appear. The underlying data are in the repository (<code>docs/data/</code>, <code>data/historical/</code>).</p></noscript>
 
-<div class="kicker">Economic geography research project</div>
-<h1>The Geographic Redistribution of Economic Activity and Prosperity in America</h1>
-<p class="lede">Where are people, businesses, jobs, and economic opportunities growing or declining across America, and how has the geographic distribution of prosperity changed?</p>
+<section class="hero" aria-labelledby="hero-title">
+<div class="hero-text">
+<div class="kicker">The Geographic Redistribution of Economic Activity and Prosperity in America</div>
+<h1 id="hero-title">America is being redrawn, one county at a time.</h1>
+<p class="lede" id="hero-lede">Where are people, businesses, jobs, and economic opportunities growing or declining across America, and how has the geographic distribution of prosperity changed?</p>
+<p class="about">This site compares where people, businesses, jobs, housing and incomes changed, county by county, using published U.S. Census Bureau and Bureau of Labor Statistics data. It shows patterns. It does not claim to explain them.</p>
+<div class="hero-cta"><a class="btn primary" href="chapters/population-migration.html">Start the story</a><a class="btn" href="map-explorer.html">Explore every county</a></div>
+</div>
+<div class="hero-map" id="hero-map" role="group" aria-label="Map of population change by county"><p class="src">Loading the map…</p></div>
+</section>
 <p>This project treats migration as one part of a larger question. Population, business establishments, employment, housing costs and incomes can move together or apart. A county can gain residents without gaining comparable opportunity, or gain jobs while becoming harder to afford. The six chapters below examine each dimension using U.S. county data and then combine them.</p>
 <div id="status"></div>
 <div class="stats" id="stats"></div>
 <h2>Six connected chapters</h2>
 <div class="grid" id="chapter-cards"></div>
+<section class="promo" aria-labelledby="promo-h"><div><div class="kicker">Interactive</div><h2 id="promo-h">Find your county. Compare it with four others.</h2><p>Search any county, press play to step through the years each source publishes, and see how it compares with its state and the nation. Only published values are shown.</p></div><a class="btn" href="map-explorer.html">Open the Map Explorer</a></section>
 <h2>What data are, and are not, in this version</h2>
 <div class="grid">
 <div class="card"><h3>Integrated</h3><ul class="tight"><li>Census Population Estimates Program: Vintage 2025 for the chapters; three separate vintage segments for 2000&ndash;2025 on the History page</li><li>American Community Survey 5-year estimates, with margins of error</li><li>BLS Quarterly Census of Employment and Wages (QCEW): employment, wages and establishments</li><li>BLS CPI-U, for an optional inflation-adjusted view</li><li>Census 2000 long-form values, as separate non-comparable context</li></ul></div>
@@ -31,7 +39,7 @@
 <div id="site-footer"></div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="assets/vendor/topojson-client.min.js"></script>
-<script src="assets/chapters.js"></script>
+<script src="assets/theme_core.js"></script><script src="assets/chapters.js"></script>
 <script src="assets/history_core.js"></script>
 <script src="assets/history.js"></script>
 <script src="assets/map_core.js"></script>

@@ -3,86 +3,86 @@
   "index.html": {
    "console_errors": [],
    "bad_text": [],
-   "svg_count": 0,
-   "chars": 3697
+   "svg_count": 1,
+   "chars": 4235
   },
   "history.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 12,
-   "chars": 27309
+   "chars": 27299
   },
   "map-explorer.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 1,
-   "chars": 4320
+   "chars": 4247
   },
   "explorer.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 1,
-   "chars": 10609
+   "chars": 10557
   },
   "methodology.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 0,
-   "chars": 17835
+   "chars": 17762
   },
   "sources.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 0,
-   "chars": 12709
+   "chars": 12636
   },
   "limitations.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 0,
-   "chars": 6661
+   "chars": 6588
   },
   "conclusion.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 0,
-   "chars": 9277
+   "chars": 9204
   },
   "chapters/business-dynamics.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 9875
+   "chars": 9823
   },
   "chapters/employment.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 11166
+   "chars": 11114
   },
   "chapters/future.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 0,
-   "chars": 5230
+   "chars": 5157
   },
   "chapters/geography-of-prosperity.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 11291
+   "chars": 11218
   },
   "chapters/housing-affordability.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 11374
+   "chars": 11301
   },
   "chapters/population-migration.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 15929
+   "chars": 15877
   }
  },
  "interactions": {
@@ -150,7 +150,7 @@
    "Population, 2020\u20132025 (Vintage": 7
   },
   "atlas_compare_limit": "Comparison full (4)",
-  "atlas_png_bytes": 1128459,
+  "atlas_png_bytes": 1019627,
   "atlas_csv": {
    "rows": 3144,
    "with_value": 3118,

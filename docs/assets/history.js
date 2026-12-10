@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   const HC = window.HC, F = window.F;
-  const PAL = ["#b5532a", "#2a9d8f", "#7b5ea7", "#c9971c"];
+  const PAL = window.Theme.cur().hist;
   let A, H, D, ROWS, BYF, REG;        // AEG helpers, summary, county detail, rows, rows by fips, region by state
   const PICK = []; const subs = []; const redraw = () => subs.forEach(f => f());
   const nameOf = f => { const r = BYF.get(f); return r ? `${r.county}, ${r.state}` : f; };

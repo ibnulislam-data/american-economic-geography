@@ -1,5 +1,15 @@
 # Changelog
 
+## Visual redesign (branch `feature/visual-redesign`, from `feature/plain-language`; NOT merged, NOT deployed)
+- **Identity:** bright, colourful light mode is the primary look (warm paper, clay, teal, sand, plum); the automatic dark mode is a matching alternative and does not limit the light palette. No manual toggle; the scheme is read at page load, so changing the system setting needs a reload.
+- **Type:** Newsreader (headings, prose) and Inter (controls, tables, notes), self-hosted as subset WOFF2 in `docs/assets/fonts/` with their OFL licences (`pipeline/fetch_fonts.py`); no external font requests.
+- **Home page:** map-first hero with a headline, plain explanation and a live county population-change map and key; "Start the story" and "Explore every county" buttons; Map Explorer promo.
+- **Navigation:** the same 14 links, grouped into "Chapters" and "Method & sources" menus plus History, Regions & Counties and an "Explore the map" button; phones keep the Menu button.
+- **Maps and charts:** one shared theme (`docs/assets/theme_core.js`): clay/teal diverging ramp, sand-to-plum sequential ramp (reversed in dark), missing values grey in light and diagonal-striped in dark; legends, tooltips, PNG export and chart colours follow the scheme. Maps still never fill missing values.
+- **Phones:** long sections on History, Explorer, Methodology, Sources and Limitations are collapsible with a one-line summary; the introduction, "In plain English" notes and view options stay open; links and county selection open the fold they point to. Desktop is unchanged (always open).
+- **Accessibility:** contrast measured for both schemes (text >= 7:1, accent text >= 4.5:1, control borders and focus ring >= 3:1); `tests/test_theme_core.py` guards them.
+- **Tests:** 164 pytest, browser smoke and accessibility audit pass in light and dark. No data, sources, findings or methodology changed.
+
 ## Plain-language visualization pass (branch `feature/plain-language`, from `feature/interactive-maps`; NOT merged, NOT deployed)
 - **Maps and legends:** every map has a plain key (lightest, middle and darkest colour in the measure's units; linear or log; all periods or the selected one; capping stated; percentile detail in an expandable note), state abbreviations and dark state borders with a "State names" toggle, and tooltips giving county, state, measure, value, unit and period. No "above/below average" wording unless an average or median was calculated.
 - **Explanations:** "In plain English" blocks (what you are looking at, what is measured, main finding, why it matters) under maps, ranking lists, scatter plots, History charts, the Regions & Counties tables and the Methodology/Limitations pages; question-style titles; findings are computed from the data and avoid causal wording.
