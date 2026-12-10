@@ -10,19 +10,19 @@
    "console_errors": [],
    "bad_text": [],
    "svg_count": 12,
-   "chars": 20211
+   "chars": 22952
   },
   "map-explorer.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 1,
-   "chars": 3689
+   "chars": 4320
   },
   "explorer.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 1,
-   "chars": 8080
+   "chars": 8729
   },
   "methodology.html": {
    "console_errors": [],
@@ -52,13 +52,13 @@
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 5419
+   "chars": 6116
   },
   "chapters/employment.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 5950
+   "chars": 6702
   },
   "chapters/future.html": {
    "console_errors": [],
@@ -70,19 +70,19 @@
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 6307
+   "chars": 7078
   },
   "chapters/housing-affordability.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 6609
+   "chars": 7296
   },
   "chapters/population-migration.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 9079
+   "chars": 9728
   }
  },
  "interactions": {

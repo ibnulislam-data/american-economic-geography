@@ -127,6 +127,9 @@ with sync_playwright() as p:
     if vis() != 0: fail("State names toggle did not hide the labels")
     mp.locator('button[aria-label="Show or hide state abbreviations"]').first.click(); mp.wait_for_timeout(200)
     if mp.evaluate("getComputedStyle(document.querySelector('.map-stage .statelabels text')).pointerEvents") != "none": fail("state labels must not intercept clicks")
+    pl = mp.locator(".map-key .plain").first.text_content()
+    for need in ("In plain English", "What am I looking at?", "What is measured?", "Main finding", "Why it matters", "does not show why"):
+        if need not in pl: fail(f"chapter map plain-English block missing: {need}")
     ck = mp.locator(".map-key").first.text_content()
     for need in ("What the colours mean", "Measure and period", "Grey means no published value"):
         if need not in ck: fail(f"chapter map colour key missing: {need}")
@@ -221,6 +224,9 @@ with sync_playwright() as p:
         if need not in ktxt: fail(f"Map Explorer colour key missing: {need}")
     if ap.locator(".map-key details summary").count() != 1: fail("Map Explorer key lacks the expandable technical note")
     if "percentile of all periods" in ap.locator(".map-stage svg").text_content(): fail("old jargon legend text still on the map")
+    pla = ap.locator(".map-key .plain").text_content()
+    for need in ("What am I looking at?", "Main finding", "Why it matters"):
+        if need not in pla: fail(f"Map Explorer plain-English block missing: {need}")
     fam = ap.locator('select[aria-label="Dataset"]'); opts_ = fam.locator("option").all_inner_texts(); report["interactions"]["atlas_datasets"] = opts_
     if len(opts_) != 6: fail(f"expected 6 separate datasets, got {opts_}")
     for need in ("2000\u20132010", "2010\u20132020", "2020\u20132025", "ACS", "1990\u20132000", "2001\u20132025"):

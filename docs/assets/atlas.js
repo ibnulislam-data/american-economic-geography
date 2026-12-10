@@ -83,6 +83,11 @@
       return window.LegendCore.describe({ mode: dom.mode === "diverging" ? "div" : "seq", log: dom.mode === "log", lo: dom.lo, hi: dom.hi, fmt, scopeAll: true,
         lowWord: st.ind.key === "pop_chg" || /chg$/.test(st.ind.key) ? "Decrease" : undefined, highWord: "Increase" });
     }
+    /* "In plain English": what the map shows, what is measured, the main finding (computed from the values on screen) and why it matters */
+    function plain() {
+      const e = window.ExplainCore.explainMap({ key: st.ind.key, mode: st.ind.scale === "diverging" ? "div" : "seq", label: st.ind.label }, rows.map(r => valueOf(r.fips)), fmt, title());
+      return h("div", { class: "plain" }, h("h3", {}, "In plain English"), h("dl", {}, [["What am I looking at?", e.what], ["What is measured?", e.measures], ["Main finding", e.finding + " This describes where values are high or low; it does not show why."], ["Why it matters", e.why]].filter(x => x[1]).map(([k, v]) => [h("dt", {}, k), h("dd", {}, v)]).flat()));
+    }
     function renderKey() {
       const d = keyInfo();
       if (!d) { keyHost.replaceChildren(h("p", { class: "src" }, "Not enough published values to draw a colour scale.")); return; }
@@ -91,7 +96,8 @@
         h("p", {}, d.summary),
         h("ul", { class: "tight" }, [d.low, d.mid, d.high].map(x => h("li", {}, x))),
         h("p", { class: "src" }, d.missing),
-        h("details", {}, h("summary", {}, "How the colour range is set (technical note)"), h("p", { class: "src" }, d.technical)));
+        h("details", {}, h("summary", {}, "How the colour range is set (technical note)"), h("p", { class: "src" }, d.technical)),
+        plain());
     }
     function legend(lg) {
       const up = Math.max(1, 960 / (mapHost.clientWidth || 960)), s = Math.min(2.2, up), x0 = (960 - 360 * s) / 2;

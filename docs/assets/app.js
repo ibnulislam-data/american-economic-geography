@@ -130,18 +130,23 @@
       renderKey(spec, sc);
     }
     /* Plain-language key under the map (same words the Map Explorer uses). Built from the same colour domain the map is coloured with. */
+    function plain(spec) {
+      const e = window.ExplainCore.explainMap(spec, rows.map(r => r[spec.key]), v => fmtv(spec.fmt, v), fill(spec.label, S));
+      return h("div", { class: "plain" }, h("h3", {}, "In plain English"), h("dl", {}, [["What am I looking at?", e.what], ["What is measured?", e.measures], ["Main finding", e.finding + " This describes where values are high or low; it does not show why."], ["Why it matters", e.why]].filter(x => x[1]).map(([k, v]) => [h("dt", {}, k), h("dd", {}, v)]).flat()));
+    }
     function renderKey(spec, sc) {
       const lc = window.LegendCore;
       if (spec.mode === "cat") {
         keyBox.replaceChildren(h("p", { class: "key-what" }, h("b", {}, "What the colours mean. "), fill(spec.label, S) + "."),
           h("ul", { class: "tight" }, Object.entries(TYP).map(([k, c]) => h("li", {}, h("span", { class: "sw", style: "background:" + c, "aria-hidden": "true" }), " " + k))),
-          h("p", { class: "src" }, lc.describe({ mode: "cat" }).missing));
+          h("p", { class: "src" }, lc.describe({ mode: "cat" }).missing), plain(spec));
         return;
       }
       const [lo, hi] = sc.domain, d = lc.describe({ mode: spec.mode === "div" ? "div" : "seq", log: false, lo, hi, fmt: v => fmtv(spec.fmt, v), scopeAll: false, lowWord: spec.lowWord, highWord: spec.highWord, sigNote: !!spec.sigKey });
       keyBox.replaceChildren(h("p", { class: "key-what" }, h("b", {}, "What the colours mean. "), "Measure and period: " + fill(spec.label, S) + "."),
         h("p", {}, d.summary), h("ul", { class: "tight" }, [d.low, d.mid, d.high].map(x => h("li", {}, x))), h("p", { class: "src" }, d.missing),
-        h("details", {}, h("summary", {}, "How the colour range is set (technical note)"), h("p", { class: "src" }, d.technical)));
+        h("details", {}, h("summary", {}, "How the colour range is set (technical note)"), h("p", { class: "src" }, d.technical)),
+        plain(spec));
     }
     sel.addEventListener("change", draw); onView(() => { fillOpts(); draw(); }); draw(); return box;
   }
