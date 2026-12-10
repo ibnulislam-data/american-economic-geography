@@ -40,8 +40,8 @@
    "id": "qcew-coverage",
    "kind": "Documented fact",
    "title": "What “covered employment” includes and leaves out",
-   "text": "The BLS Quarterly Census of Employment and Wages (QCEW) counts jobs covered by state unemployment insurance and covers more than 95 percent of U.S. jobs. It leaves out the self-employed and unpaid family members, some farm and domestic workers, railroad workers covered by their own system, members of the military, elected officials and some other groups. Wages are the pay reported by employers for jobs located in the county, not the income of people who live there.",
-   "limits": "A county that has many self-employed people or many military jobs will look smaller in QCEW than its true workforce.",
+   "text": "The BLS Quarterly Census of Employment and Wages (QCEW) covers more than 95 percent of U.S. jobs. It leaves out the self-employed and unpaid family members, some farm and domestic workers, railroad workers covered by their own unemployment insurance system, members of the military, elected officials and some other groups. Employers report jobs and wages by establishment, so counts are tied to where the employer's worksite is.",
+   "limits": "A county with many self-employed people or many military jobs will look smaller in QCEW than its true workforce. QCEW is organized by employer worksite, so it does not describe where workers live.",
    "sources": [
     {
      "title": "BLS: Quarterly Census of Employment and Wages overview",
@@ -83,7 +83,7 @@
    "id": "urban-rural",
    "kind": "Documented fact",
    "title": "Urban, rural and density are defined by Census criteria that changed",
-   "text": "For the 2020 Census, an urban area must have at least 5,000 people or at least 2,000 housing units. The 2010 criteria required at least 2,500 people. Since the definition changed, urban and rural counts from different censuses are not directly comparable.",
+   "text": "For the 2020 Census, an urban area must have at least 2,000 housing units or at least 5,000 people. The 2010 criteria used a minimum of 2,500 people, and the 2020 definition also moved from population density to housing-unit density. The Census Bureau's own comparison found that applying only the new population threshold to 2010 and 2016-2020 data would shift about 1,000 areas, with roughly 3.5 million people, from urban to rural. Urban and rural counts from different censuses are therefore not directly comparable.",
    "limits": "This site does not include a county density or urban-share measure.",
    "sources": [
     {
@@ -100,8 +100,8 @@
    "id": "housing-supply",
    "kind": "Research finding (authors state limits)",
    "title": "Housing prices and the cost of building",
-   "text": "Glaeser and Gyourko compare housing prices with the cost of producing a home. Where prices are far above production cost, they describe the gap as a kind of regulatory tax on building. They write that the evidence suggests, but does not definitively prove, that this implicit tax is higher in many areas than the harms from new construction that it is meant to address.",
-   "limits": "This is one research team's reading of the evidence for some metropolitan areas, not a finding about any particular county on this site.",
+   "text": "Glaeser and Gyourko argue that housing is well functioning when prices roughly equal the cost of producing a home. Where prices are well above production cost, they describe the gap as a regulatory tax. That tax could be an efficient way to account for the downsides of new construction, but they report that typical estimates put it far higher than most reasonable estimates of those downsides.",
+   "limits": "This is one research team's reading of the evidence, not a finding about any particular county on this site, and the abstract does not say how strong the evidence is for any single place.",
    "sources": [
     {
      "title": "Glaeser and Gyourko, The Economic Implications of Housing Supply (NBER Working Paper 23833; published in the Journal of Economic Perspectives, 2018)",
@@ -152,8 +152,8 @@
    "id": "irs-migration",
    "kind": "Where to look next",
    "title": "Tax-return migration data",
-   "text": "IRS Statistics of Income publishes county-to-county migration flows based on year-to-year address changes reported on individual income tax returns. They do not cover the full population: people who do not file a return are not included.",
-   "limits": "This site does not include IRS migration data, so it cannot compare them with Census estimates.",
+   "text": "IRS Statistics of Income publishes migration data by state and by county, with inflows and outflows, based on year-to-year address changes reported on individual income tax returns. The IRS users guide says the data do not represent the full U.S. population, since many people are not required to file a return, and that locations come from mailing addresses that may not reflect actual residence. The IRS also notes methodology changes in 2011-2012 and 2022-2023.",
+   "limits": "This site does not include IRS migration data, so it cannot compare them with Census estimates. Check the IRS page for which years are available at the county level.",
    "sources": [
     {
      "title": "IRS Statistics of Income: U.S. population migration data",
@@ -169,8 +169,8 @@
    "id": "bea-county",
    "kind": "Where to look next",
    "title": "County GDP and personal income",
-   "text": "The Bureau of Economic Analysis publishes GDP by county, with industry detail, and personal income by county. Personal income is income received by a county's residents from all sources before taxes, excluding capital gains.",
-   "limits": "This site does not include BEA data. Personal income counts where people live; QCEW wages count where jobs are located.",
+   "text": "The Bureau of Economic Analysis publishes GDP by county and personal income by county. BEA describes personal income as income received by individuals in a county from all sources before taxes, excluding capital gains and losses.",
+   "limits": "This site does not include BEA data. BEA's release does not state, in the text read here, whether the county assignment follows residence or workplace, so check its documentation before comparing with QCEW wages (which follow the employer's worksite).",
    "sources": [
     {
      "title": "BEA: GDP by County",

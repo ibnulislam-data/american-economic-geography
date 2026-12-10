@@ -103,3 +103,22 @@ def test_exported_state_table_has_every_state_and_no_county_derived_values():
     assert len(T["states"]) == 52 and T["windows"] == ["2005-2009", "2010-2014", "2015-2019", "2020-2024"]
     src = (ROOT / "pipeline/export_acs_state_us.py").read_text()
     assert "counties" not in src.split('"""')[2] and "mean(" not in src and ".median(" not in src      # copies published values only
+
+
+def test_acs_comparison_is_correct_for_every_county_indicator_and_period():
+    """Exhaustive: for every county, indicator and window with a published county value, the stated direction and gap match raw arithmetic against the published state and U.S. rows."""
+    out = node("""const T=require(%s); const f=fam('acs'); const res={n:0,bad:[],noState:0,noUS:0,flagged:0};
+      for (const fp of Object.keys(f.values)) for (const k of ['med_income','med_home_value','med_rent']) for (let s=0;s<4;s++){
+        const rec=f.values[fp][k]; const v=rec?rec[s]:null; if(v==null) continue; const moe=(f.values[fp][k+'_moe']||[])[s];
+        const c=X.acsCompare({key:k,step:s,v,moe,T,stateFips:fp.slice(0,2),stateName:'S',fmt:x=>String(Math.round(x))});
+        const st=T.states[fp.slice(0,2)], us=T.us; res.n++;
+        if(!st) res.noState++; if(us[k][s]==null) res.noUS++;
+        const lines=c.lines; const exp=[]; if(st&&st[k][s]!=null) exp.push([st[k][s],'S']); if(us[k][s]!=null) exp.push([us[k][s],'United States']);
+        if(lines.length!==exp.length){res.bad.push([fp,k,s,'line count']);continue}
+        exp.forEach(([e,name],i)=>{const L=lines[i]; const want=v>e?'higher by':v<e?'lower by':'equal to it'; const gap=Math.abs(v-e);
+          if(!L.startsWith(name+' median')||!L.includes(want)) res.bad.push([fp,k,s,'direction']);
+          if(v!==e && !L.includes(String(Math.round(gap)))) res.bad.push([fp,k,s,'gap']);
+          const clear=!(v!==e && moe!=null && gap<=moe); if(clear===L.includes('do not show a clear difference')) res.bad.push([fp,k,s,'moe rule']);});
+      }
+      res.bad=res.bad.slice(0,5); console.log(JSON.stringify(res))""" % json.dumps(str(ROOT / "docs/data/acs_state_us.json")))
+    assert out["n"] > 9000 and out["bad"] == [] and out["noState"] == 0 and out["noUS"] == 0, out

@@ -37,3 +37,16 @@ Not merged, not deployed, GitHub Pages not enabled. Branch is based on `feature/
 - Connecticut 2020-2024 planning regions have no matching 2017 shape or prior-county values; state-level CT estimates exist.
 - Typology colours rely on tooltip/key text for full CVD distinction.
 - Pre-existing: coarse 2017 boundaries; counties.json ~0.9 MB gzipped (used for names).
+
+## Final verification pass
+- **Run on exactly `1c4e3cd`:** `real-data-audit` run 48496796728, head SHA `1c4e3cde7e2cb06f68bcd646b61f0b97c9578070`: success. 159 pytest passed, browser smoke passed, accessibility audit passed. Link check: 63 URLs, 52 reachable; the 11 not reachable were 9 bls.gov/CDC pages that answer automated requests with 403 (all opened successfully by hand-style fetch during this review) and 2 code-fragment URLs (below).
+- **Background notes re-verified against the opened sources** (all 14 distinct URLs fetched). Corrections made where a note went beyond its source:
+  - `qcew-coverage`: BLS page does not say wages follow the worksite; reworded to employer worksite reporting and dropped the residence claim.
+  - `housing-supply`: the "suggests, but does not definitively prove" wording is not in the NBER abstract; replaced with the abstract's own claims.
+  - `irs-migration`: added the IRS guide's non-filer and mailing-address limits; removed any implication of full county coverage for all years.
+  - `bea-county`: removed the residence-vs-workplace statement (the release does not say), kept the quoted definition of personal income.
+  - `urban-rural`: added the Census blog's own comparison (about 1,000 areas, 3.5 million people shift to rural under the new population threshold).
+  - Unchanged and confirmed: pop-components, vintages, acs-moe, industry-mix, housing-migration, migration-trend, fhfa-hpi.
+- **The "two older broken Census links"** were not citations on the site. Both were half-written URL fragments in `pipeline/historical_validation.py` (a base path with a page name added in code) that the link checker read as complete URLs. They now join a host and a path in code, so no half URL appears. At the same time the geography citations were moved to the current canonical Census pages `county-changes/2000.html` and `county-changes/2010.html` (the old dotted form also worked); the "County Population Totals 2020-2025" link on Sources was already live (200).
+- **ACS comparisons across all periods:** new exhaustive test checks every county x indicator x window (over 9,000 combinations) against raw arithmetic with the published state and U.S. rows: direction, gap and margin-of-error rule. Every state has a published row.
+- **Browser (local, offline harness):** smoke passed (chapter-map card with rank, median county and Explorer link; Map Explorer panel with ACS state/U.S. comparison; Sources page notes; 375 px overflow checks) and accessibility audit passed.
