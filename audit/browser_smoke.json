@@ -10,19 +10,19 @@
    "console_errors": [],
    "bad_text": [],
    "svg_count": 12,
-   "chars": 19635
+   "chars": 20211
   },
   "map-explorer.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 1,
-   "chars": 3577
+   "chars": 3689
   },
   "explorer.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 1,
-   "chars": 7936
+   "chars": 8080
   },
   "methodology.html": {
    "console_errors": [],
@@ -52,13 +52,13 @@
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 5275
+   "chars": 5419
   },
   "chapters/employment.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 5806
+   "chars": 5950
   },
   "chapters/future.html": {
    "console_errors": [],
@@ -70,19 +70,19 @@
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 6163
+   "chars": 6307
   },
   "chapters/housing-affordability.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 6465
+   "chars": 6609
   },
   "chapters/population-migration.html": {
    "console_errors": [],
    "bad_text": [],
    "svg_count": 2,
-   "chars": 8935
+   "chars": 9079
   }
  },
  "interactions": {
@@ -127,6 +127,7 @@
   ],
   "series_after_pick": 2,
   "history_map_paths": 12584,
+  "state_labels_default": 44,
   "map_county_shapes": 3142,
   "map_search_first_hit": "Harris County, Texas",
   "map_stages": {
@@ -148,7 +149,7 @@
    "Population, 2020\u20132025 (Vintage": 7
   },
   "atlas_compare_limit": "Comparison full (4)",
-  "atlas_png_bytes": 1082783,
+  "atlas_png_bytes": 1128459,
   "atlas_csv": {
    "rows": 3144,
    "with_value": 3118,

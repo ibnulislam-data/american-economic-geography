@@ -102,7 +102,6 @@
       g.append("rect").attr("x", 0).attr("y", -12).attr("width", 360).attr("height", 10).attr("fill", `url(#${id})`);
       g.append("text").attr("x", 0).attr("y", 14).text(fmt(dom.lo) + (dom.mode === "diverging" ? " (lower)" : " or less")); g.append("text").attr("x", 360).attr("y", 14).attr("text-anchor", "end").text(fmt(dom.hi) + (dom.mode === "diverging" ? " (higher)" : " or more"));
       g.append("text").attr("x", 180).attr("y", 14).attr("text-anchor", "middle").style("font-size", "10.5px").text(dom.mode === "diverging" ? "0 = no change" : dom.mode === "log" ? "middle (log scale)" : "middle range");
-      g.append("text").attr("x", 0).attr("y", -18).style("font-size", "10.5px").text(dom.mode === "diverging" ? "Red = decrease" : "Lighter = lower"); g.append("text").attr("x", 360).attr("y", -18).attr("text-anchor", "end").style("font-size", "10.5px").text(dom.mode === "diverging" ? "Blue = increase" : "Darker = higher");
     }
     async function draw() {
       document.getElementById("atlas-title").textContent = title();
@@ -128,11 +127,19 @@
       const fp = st.sel, r = fp && byFips.get(fp);
       if (!r) { panel.replaceChildren(h("h2", { style: "margin-top:0" }, "Selected county"), h("p", { class: "src" }, "Click or tap a county, or search for one above the map, to see its values for every period and to add it to a comparison.")); return; }
       const v = valueOf(fp), mo = AC.moeAt(st.fam, st.ind, fp, st.step, opts()), stt = D.status && D.status[fp];
+      const cf = window.ContextCore.panelFacts({ AC, fam: st.fam, ind: st.ind, fips, fp, step: st.step, opts: opts(), fmt, status: D.status, stateFips: fp.slice(0, 2), stateName: r.state });
       const rowsT = st.fam.steps.map((s, i) => { const x = valueOf(fp, i), mm = AC.moeAt(st.fam, st.ind, fp, i, opts()); return [s.label, x == null ? "—" : fmt(x) + (mm != null ? " ± " + fmt(mm) : "")]; });
       const add = h("button", { type: "button", class: "mapbtn wide" }, st.cmp.includes(fp) ? "In the comparison" : st.cmp.length >= LIMIT ? `Comparison full (${LIMIT})` : "Add to comparison");
       add.disabled = st.cmp.includes(fp) || st.cmp.length >= LIMIT; add.addEventListener("click", () => { st.cmp.push(fp); syncHash(); renderPanel(); renderCompare(); });
       panel.replaceChildren(...[h("h2", { style: "margin-top:0" }, `${r.county}, ${r.state}`),
         h("p", {}, h("b", {}, fmt(v)), mo != null ? ` ± ${fmt(mo)} (90% margin of error)` : "", v == null ? " — no published value for this period." : "", h("span", { class: "src" }, " " + st.ind.label + unitNote() + ", " + st.fam.steps[st.step].label)),
+        h("p", { class: "src" }, h("b", {}, "What this measures: "), cf.measure),
+        h("div", { class: "atlas-says" }, h("h3", {}, "How this county compares"), h("ul", { class: "tight" }, [
+          "Rank: " + cf.rankText, cf.medianText,
+          cf.country && cf.country.unavailable ? "State and U.S. comparison: not shown. " + cf.country.unavailable + (st.fam.kind === "acs" ? " Official state and national ACS medians have not been added to the site yet." : "") : null,
+          cf.country && cf.country.value != null ? `All counties in this dataset combined: ${fmt(cf.country.value)} (${cf.country.n.toLocaleString("en-US")} of ${cf.country.total.toLocaleString("en-US")} counties; Puerto Rico, Connecticut and counties with documented boundary changes are left out; not an official national figure).` : null,
+          cf.state && cf.state.value != null ? `${r.state}, counties combined: ${fmt(cf.state.value)} (${cf.state.n} of ${cf.state.total} counties with the needed values).` : (cf.state && cf.state.unavailable && cf.country && cf.country.value != null ? `${r.state}: ${cf.state.unavailable}` : null)].filter(Boolean).map(x => h("li", {}, x))),
+          cf.trendNote ? h("p", { class: "src" }, cf.trendNote) : null),
         spark(fp, 360, 90), stt && HC.STATUS_TEXT[stt] && stt !== "stable_fips_no_documented_change" ? h("div", { class: "note" }, HC.STATUS_TEXT[stt]) : null,
         h("details", {}, h("summary", {}, "Values for every period (text alternative to the chart)"), tbl(["Period", "Value"], rowsT)), add].filter(Boolean));
     }
@@ -163,7 +170,14 @@
         out.push(h("details", { open: "" }, h("summary", {}, "Values by period (table)"), tbl(["Period", ...picks.map(f => byFips.get(f).county + ", " + byFips.get(f).state), ...(med ? ["Median county"] : [])],
           st.fam.steps.map((s, i) => [s.label, ...ser.map(a => a[i] == null ? "—" : index ? a[i].toFixed(1) : fmt(a[i])), ...(med ? [med[i] == null ? "—" : fmt(med[i])] : [])]))));
       }
-      cmpBox.replaceChildren(...out);
+      if (picks.length >= 2 || picks.length === 1) {
+        const cfx = window.ContextCore.compareFacts({ AC, fam: st.fam, ind: st.ind, fips, status: D.status, step: st.step, opts: opts(), fmt,
+          picks: picks.map((f, i) => ({ fp: f, name: byFips.get(f).county + ", " + byFips.get(f).state, v: valueOf(f), s: AC.seriesFor(st.fam, st.ind, f, opts()), st: D.status && D.status[f] })) });
+        out.splice(out.length - (picks.length ? 2 : 0), 0, h("div", { class: "atlas-says" }, h("h3", {}, `What the comparison shows (${st.fam.steps[st.step].label})`),
+          cfx.lines.length ? h("ul", { class: "tight" }, cfx.lines.map(x => h("li", {}, x))) : null, cfx.notes.length ? h("ul", { class: "tight src" }, cfx.notes.map(x => h("li", {}, x))) : null,
+          h("p", { class: "src" }, "Descriptive only. A difference between places does not show why they differ.")));
+      }
+      cmpBox.replaceChildren(...out.filter(Boolean));
     }
 
     /* ---------- CSV of exactly what the map shows (blank = no published value; nothing is filled) ---------- */

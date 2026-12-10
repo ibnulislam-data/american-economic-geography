@@ -120,6 +120,13 @@ with sync_playwright() as p:
     terr = {"60", "66", "69", "72", "78"}; expect = sum(1 for g in geo["objects"]["counties"]["geometries"] if int(str(g["id"]).zfill(5)[:2]) <= 56 and str(g["id"]).zfill(5)[:2] not in terr)
     mp = ctx.new_page(); merrs = []; mp.on("pageerror", lambda x: merrs.append(str(x))); mp.on("console", lambda m: merrs.append(m.text) if m.type == "error" else None)
     mp.goto(URL + "explorer.html", wait_until="networkidle"); mp.wait_for_selector(".map-stage .counties path")
+    vis = lambda: mp.evaluate("document.querySelector('.map-stage .statelabels').getAttribute('display') === 'none' ? 0 : [...document.querySelectorAll('.map-stage .statelabels text')].filter(t => t.getAttribute('display') !== 'none').length")
+    v0 = vis(); report["interactions"]["state_labels_default"] = v0
+    if not (10 <= v0 <= 45): fail(f"default view should label the larger states only, labelled {v0}")
+    mp.locator('button[aria-label="Show or hide state abbreviations"]').first.click(); mp.wait_for_timeout(200)
+    if vis() != 0: fail("State names toggle did not hide the labels")
+    mp.locator('button[aria-label="Show or hide state abbreviations"]').first.click(); mp.wait_for_timeout(200)
+    if mp.evaluate("getComputedStyle(document.querySelector('.map-stage .statelabels text')).pointerEvents") != "none": fail("state labels must not intercept clicks")
     ck = mp.locator(".map-key").first.text_content()
     for need in ("What the colours mean", "Measure and period", "Grey means no published value"):
         if need not in ck: fail(f"chapter map colour key missing: {need}")
@@ -263,6 +270,12 @@ with sync_playwright() as p:
     if ap.locator("#atlas-compare .atlas-chip").count() != 4: fail(f"comparison should hold exactly four counties, holds {ap.locator('#atlas-compare .atlas-chip').count()}")
     if ap.locator("#atlas-compare svg path[stroke-dasharray]").count() < 1: fail("median reference line missing from the comparison chart")
     if "cmp=" not in ap.url: fail("comparison not recorded in the URL")
+    ctxt = ap.inner_text("#atlas-compare")
+    for need in ("What the comparison shows", "is highest", "median county", "Descriptive only"):
+        if need not in ctxt: fail(f"comparison explanation missing: {need}")
+    ptx = ap.inner_text("#atlas-county")
+    for need in ("What this measures", "How this county compares", "Rank:"):
+        if need not in ptx: fail(f"county panel missing: {need}")
     ap.locator("#atlas-compare .atlas-chip button").first.click(); ap.wait_for_timeout(300)
     if ap.locator("#atlas-compare .atlas-chip").count() != 3: fail("could not remove a county from the comparison")
     ptxt = ap.inner_text("#atlas-county") + ap.inner_text("#atlas-compare")

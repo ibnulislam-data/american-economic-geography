@@ -68,3 +68,9 @@ def test_every_data_county_is_either_drawable_or_documented_as_unmapped():
     a = json.loads((ROOT / "audit" / "GEOMETRY_AUDIT.json").read_text()); assert unmapped == a["counties_json_not_in_geometry"]
     lim = (ROOT / "docs" / "limitations.html").read_text().lower() + (ROOT / "docs" / "data" / "geo" / "ATTRIBUTION.md").read_text().lower()
     assert "chugach" in lim and "planning region" in lim
+
+
+def test_state_labels_cover_every_mapped_state_and_only_show_where_they_fit():
+    out = node("console.log(JSON.stringify({n:Object.keys(M.STATE_ABBR).length, tx:M.STATE_ABBR['48'], dc:M.STATE_ABBR['11'], big:M.labelFits(120,100,1), small:M.labelFits(6,5,1), smallZoomed:M.labelFits(6,5,8)}))")
+    assert out["n"] == 51 and out["tx"] == "TX" and out["dc"] == "DC"
+    assert out["big"] is True and out["small"] is False and out["smallZoomed"] is True

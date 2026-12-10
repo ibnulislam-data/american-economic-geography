@@ -26,10 +26,10 @@
     const list = el("ul", { class: "map-suggest", id: uid + "-list", role: "listbox", hidden: "" });
     const btn = (label, text, cls) => el("button", { type: "button", class: "mapbtn " + (cls || ""), "aria-label": label, title: label }, text);
     const zin = btn("Zoom in", "+"), zout = btn("Zoom out", "−"), reset = btn("Reset view", "Reset", "wide");
-    const fsBtn = btn("Show the map full screen", "Full screen", "wide"), pngBtn = btn("Save the current map view as an image", "Save image", "wide"); fsBtn.setAttribute("aria-pressed", "false");
+    const stBtn = btn("Show or hide state abbreviations", "State names", "wide"), fsBtn = btn("Show the map full screen", "Full screen", "wide"), pngBtn = btn("Save the current map view as an image", "Save image", "wide"); fsBtn.setAttribute("aria-pressed", "false"); stBtn.setAttribute("aria-pressed", "true");
     const hint = el("p", { class: "map-hint", "aria-live": "polite" }, "Drag to pan. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. Or use the buttons, or the arrow keys, + and − when the map is focused.");
     const readout = el("div", { class: "map-card", role: "status", "aria-live": "polite" });
-    const tools = el("div", { class: "map-tools" }, el("div", { class: "map-find" }, input, list), el("div", { class: "map-zoom", role: "group", "aria-label": "Map controls" }, zin, zout, reset, fsBtn, pngBtn));
+    const tools = el("div", { class: "map-tools" }, el("div", { class: "map-find" }, input, list), el("div", { class: "map-zoom", role: "group", "aria-label": "Map controls" }, zin, zout, reset, stBtn, fsBtn, pngBtn));
     const svgN = el("div", { class: "map-stage", tabindex: "0", role: "group", "aria-label": "Interactive county map. Arrow keys pan, plus and minus zoom, 0 resets. Use the search box above to select a county by name." });
     host.replaceChildren(tools, svgN, hint, readout);
 
@@ -38,14 +38,23 @@
     const cg = layer.append("g").attr("class", "counties");
     const paths = cg.selectAll("path").data(feats).join("path").attr("d", path).attr("data-fips", d => String(d.id).padStart(5, "0"));
     layer.append("path").attr("class", "mesh").attr("d", path(topojson.mesh(topo, topo.objects.states, (a, b) => a !== b)));
+    /* state abbreviations: placed at each state's centre, shown only where the state is large enough on screen, never block clicks */
+    const slab = layer.append("g").attr("class", "statelabels").attr("aria-hidden", "true");
+    const sl = stateFeats.map(f => { const b = path.bounds(f), ab = MC.STATE_ABBR[String(f.id).padStart(2, "0")]; return ab ? { ab, c: path.centroid(f), w: b[1][0] - b[0][0], h: b[1][1] - b[0][1] } : null; }).filter(Boolean);
+    slab.selectAll("text").data(sl).join("text").attr("x", d => d.c[0]).attr("y", d => d.c[1]).attr("text-anchor", "middle").attr("dominant-baseline", "central").text(d => d.ab)
+      .style("fill", "#1b1b1b").style("font", "700 10px sans-serif").style("stroke", "#fff").style("paint-order", "stroke").style("pointer-events", "none").style("opacity", ".82");
+    let labelsOn = true;
+    const drawLabels = () => { const k = cur.k; slab.attr("display", labelsOn ? null : "none");
+      slab.selectAll("text").attr("display", d => MC.labelFits(d.w, d.h, k) ? null : "none").style("font-size", 10 / k + "px").style("stroke-width", 2.4 / k + "px"); };
     const hov = layer.append("path").attr("class", "hover"), selP = layer.append("path").attr("class", "selected");
     const lg = svg.append("g").attr("class", "legend");
 
     /* ---- zoom and pan ---- */
     const zoom = d3.zoom().scaleExtent([1, KMAX]).translateExtent([[0, 0], [W, H]]).extent([[0, 0], [W, H]])
       .filter(ev => ev.type === "wheel" ? (ev.ctrlKey || ev.metaKey) : ev.touches ? ev.touches.length >= 2 : !ev.button && ev.type !== "dblclick")
-      .on("zoom", ev => { cur = ev.transform; layer.attr("transform", cur); svg.classed("zoomed", cur.k >= 2.2); zin.disabled = cur.k >= KMAX - 1e-6; zout.disabled = cur.k <= 1 + 1e-6; reset.disabled = cur.k === 1 && cur.x === 0 && cur.y === 0; });
-    svg.call(zoom).on("dblclick.zoom", null);
+      .on("zoom", ev => { cur = ev.transform; layer.attr("transform", cur); svg.classed("zoomed", cur.k >= 2.2); drawLabels(); zin.disabled = cur.k >= KMAX - 1e-6; zout.disabled = cur.k <= 1 + 1e-6; reset.disabled = cur.k === 1 && cur.x === 0 && cur.y === 0; });
+    svg.call(zoom).on("dblclick.zoom", null); drawLabels();
+    stBtn.addEventListener("click", () => { labelsOn = !labelsOn; stBtn.setAttribute("aria-pressed", String(labelsOn)); drawLabels(); });
     let flash; svgN.addEventListener("wheel", ev => { if (!(ev.ctrlKey || ev.metaKey)) { hint.classList.add("flash"); clearTimeout(flash); flash = setTimeout(() => hint.classList.remove("flash"), 1800); } }, { passive: true });
     const go = (tr, ms) => (reduced() || !ms ? svg.call(zoom.transform, tr) : svg.transition().duration(ms).call(zoom.transform, tr));
     const toTr = t => d3.zoomIdentity.translate(t.x, t.y).scale(t.k);
@@ -109,7 +118,7 @@
     /* ---- save the current view as a PNG: title, map as zoomed, legend, source line (drawn from what is on screen, nothing re-computed) ---- */
     async function exportPNG() {
       const NS = "http://www.w3.org/2000/svg", clone = svg.node().cloneNode(true); clone.setAttribute("xmlns", NS); clone.querySelectorAll(".hover").forEach(e => e.remove());
-      const css = document.createElementNS(NS, "style"); css.textContent = `.counties path{stroke:#fff;stroke-width:.3px;stroke-opacity:${cur.k >= 2.2 ? 0.8 : 0}}.mesh{fill:none;stroke:#fff;stroke-width:.8px}.selected{fill:none;stroke:#e8590c;stroke-width:2.6px}.legend text{fill:#1c2733;font-family:sans-serif}`;
+      const css = document.createElementNS(NS, "style"); css.textContent = `.counties path{stroke:#fff;stroke-width:.3px;stroke-opacity:${cur.k >= 2.2 ? 0.8 : 0}}.mesh{fill:none;stroke:#2b2b2b;stroke-opacity:.55;stroke-width:.9px}.selected{fill:none;stroke:#e8590c;stroke-width:2.6px}.legend text{fill:#1c2733;font-family:sans-serif}`;
       clone.insertBefore(css, clone.firstChild); const bg = document.createElementNS(NS, "rect"); bg.setAttribute("width", W); bg.setAttribute("height", H); bg.setAttribute("fill", "#fbfaf7"); clone.insertBefore(bg, css.nextSibling);
       clone.setAttribute("width", W); clone.setAttribute("height", H);
       const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: "image/svg+xml;charset=utf-8" }));
