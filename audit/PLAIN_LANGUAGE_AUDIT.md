@@ -21,8 +21,9 @@ Not merged, not deployed, GitHub Pages not enabled. Branch is based on `feature/
 | Tests | 159 pytest; browser smoke and accessibility audit pass locally. |
 
 ## Verification
-- Runner `real-data-audit` run 48493906662: pytest passed, browser smoke passed; accessibility failed on a heading-level skip in my new Methodology/Limitations blocks (h1 -> h3). Fixed (h2); passes locally; re-run result is recorded below.
-- Link check (`pipeline/check_links.py`) runs inside the audit workflow; see `audit/LINK_CHECK.json` from the re-run.
+- Runner `real-data-audit` run 48493906662: pytest passed, browser smoke passed; accessibility failed on a heading-level skip in my new Methodology/Limitations blocks (h1 -> h3). Fixed (h2).
+- **Re-run 48495286060 (commit 057be44): success.** 159 pytest passed, browser smoke passed, accessibility audit passed (13+ pages, light and dark).
+- **Link check:** 64 URLs, 52 reachable. 403 responses from bls.gov and wonder.cdc.gov are the sites refusing automated requests (BLS pages were opened successfully by the search tool; the CDC copy of the Census methods statement was read the same way) and need a manual click. One of my new links (a 2018 Census MOE slide PDF) returned 404 and was removed; the 2025 Census statistical-testing instructions still support the 90%/1.645 statement. Two 404s (Census popest tables page, county-changes page) are older links in the project's existing text/pipeline, not new; they are left for your decision.
 
 ## Unresolved / not done
 - Rank/median on chapter-map cards cover only counties with a value on that map; chapter pages have no per-county history trend (the Explorer link provides it).

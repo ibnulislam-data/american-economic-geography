@@ -57,10 +57,6 @@
    "limits": "Smaller counties have larger margins. A change inside the margins of error may be noise.",
    "sources": [
     {
-     "title": "U.S. Census Bureau: Using ACS Estimates and Margins of Error (webinar slides)",
-     "url": "https://census.gov/content/dam/Census/programs-surveys/acs/guidance/training-presentations/20180418_MOE.pdf"
-    },
-    {
      "title": "U.S. Census Bureau: Instructions for Applying Statistical Testing to ACS Data",
      "url": "https://www2.census.gov/programs-surveys/acs/tech_docs/statistical_testing/2025_Instructions_for_Stat_Testing_ACS.pdf"
     }
